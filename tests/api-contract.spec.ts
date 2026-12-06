@@ -81,33 +81,44 @@ test.describe('Seeded world (summary file)', { tag: '@api' }, () => {
     expect(deliveryOrders.some((o) => o.billed === 'TEMPLE')).toBe(false);
   });
 
+  // The seeded numbers are read from the summary, never written here (section 3: ids and numbers come
+  // from the summary file). An order is found by who receives, who pays and which invoice holds it.
+  const findOrder = (receiver: string, billed: string, invoice: 'ISSUED' | 'DRAFT' | null) => {
+    const found = readSeedSummary().deliveryOrders.filter(
+      (o) => o.receiver === receiver && o.billed === billed && (invoice === null ? o.invoice === null : o.invoice?.status === invoice),
+    );
+    expect(found.length, `orders from ${receiver} billed to ${billed} on ${invoice ?? 'no invoice'}`).toBe(1);
+    return found[0]!;
+  };
+
   test('delivery orders: who receives, who pays and which invoice holds each', () => {
     const { deliveryOrders } = readSeedSummary();
-    const order = (number: string) => deliveryOrders.find((o) => o.number === number);
+    expect(deliveryOrders.length, 'four seeded orders').toBe(4);
 
     // Invoice statuses are upper case in the summary: ISSUED or DRAFT (section 3, "Case matters").
-    const issued = order('DO-20261109-0800-A7K');
-    expect([issued?.receiver, issued?.billed]).toEqual(['TEMPLE', 'ACME']);
-    expect(issued?.invoice?.status).toBe('ISSUED');
-    expect(issued?.invoice?.number).toBe('INV-20261109-090000');
+    const issued = findOrder('TEMPLE', 'ACME', 'ISSUED');
+    expect(issued.number).toMatch(/^DO-/);
+    expect(issued.invoice?.number).toMatch(/^INV-/);
 
-    const unbilledStall = order('DO-20261110-0830-B3M');
-    expect([unbilledStall?.receiver, unbilledStall?.billed, unbilledStall?.invoice]).toEqual(['STALL', 'ACME', null]);
+    const unbilledStall = findOrder('STALL', 'ACME', null);
+    expect(unbilledStall.number).toMatch(/^DO-/);
 
-    const onDraft = order('DO-20261110-0900-C9P');
-    expect([onDraft?.receiver, onDraft?.billed]).toEqual(['STALL', 'BETA']);
-    expect(onDraft?.invoice?.status).toBe('DRAFT');
-    expect(onDraft?.invoice?.number).toBeNull(); // a draft has no number yet
+    const onDraft = findOrder('STALL', 'BETA', 'DRAFT');
+    expect(onDraft.number).toMatch(/^DO-/);
+    expect(onDraft.invoice?.number).toBeNull(); // a draft has no number yet
 
-    const unbilledTemple = order('DO-20261111-0715-D2X');
-    expect([unbilledTemple?.receiver, unbilledTemple?.billed, unbilledTemple?.invoice]).toEqual(['TEMPLE', 'BETA', null]);
+    const unbilledTemple = findOrder('TEMPLE', 'BETA', null);
+    expect(unbilledTemple.number).toMatch(/^DO-/);
+
+    expect(new Set(deliveryOrders.map((o) => o.number)).size, 'every order has its own number').toBe(4);
   });
 
   test('invoices: one ISSUED (billed to ACME) and one DRAFT (billed to BETA)', () => {
     const { invoices } = readSeedSummary();
     const issued = invoices.filter((i) => i.status === 'ISSUED');
     const drafts = invoices.filter((i) => i.status === 'DRAFT');
-    expect(issued.map((i) => [i.number, i.billed])).toEqual([['INV-20261109-090000', 'ACME']]);
+    expect(issued.map((i) => i.billed)).toEqual(['ACME']);
+    expect(issued[0]?.number, 'the issued invoice is the one on the issued order').toBe(findOrder('TEMPLE', 'ACME', 'ISSUED').invoice?.number);
     expect(drafts.map((i) => i.billed)).toEqual(['BETA']);
     expect(invoices.length, 'no other invoices').toBe(2);
   });
