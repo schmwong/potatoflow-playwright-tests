@@ -117,6 +117,31 @@ export async function expectError(res: APIResponse, code: ErrorCode): Promise<vo
   expect(looksTechnical(JSON.stringify(body)), 'no technical wording in the answer').toBe(false);
 }
 
+/** The HTTP status the contract lists for each business refusal (section 4, "Routes the screens call"). */
+const REFUSAL_STATUS = { NOT_ALLOWED: 403, NOT_FOUND: 404, STALE_VIEW: 409, INVALID: 422 } as const;
+
+/** A business refusal: `{ ok: false, code }` with the status listed for that code. Returns the body for further checks. */
+export async function expectRefusal(res: APIResponse, code: keyof typeof REFUSAL_STATUS): Promise<Record<string, any>> {
+  const body = await readJson(res);
+  expect(res.status(), `status for ${code}`).toBe(REFUSAL_STATUS[code]);
+  expect(body.ok, 'a refusal says ok is false').toBe(false);
+  expect(errorCodeOf(body), 'refusal code').toBe(code);
+  expect(looksTechnical(JSON.stringify(body)), 'no technical wording in the answer').toBe(false);
+  return body;
+}
+
+/**
+ * A request that was refused and did nothing, where the contract does not say which of its two codes
+ * applies: BAD_REQUEST (400, an unreadable value) or INVALID (422, a readable value that is not allowed).
+ */
+export async function expectRefused(res: APIResponse): Promise<void> {
+  const body = await readJson(res);
+  expect([400, 422], 'status of a refused request').toContain(res.status());
+  expect(['BAD_REQUEST', 'INVALID'], 'code of a refused request').toContain(errorCodeOf(body));
+  expect(body.ok === true, 'a refused request does not say ok').toBe(false);
+  expect(looksTechnical(JSON.stringify(body)), 'no technical wording in the answer').toBe(false);
+}
+
 /**
  * UNAUTHENTICATED and DEVICE_UNKNOWN are deliberately vague: a test must not expect the server to say
  * which one it is (contract section 4). Assert only that the person was turned away by one of them.
