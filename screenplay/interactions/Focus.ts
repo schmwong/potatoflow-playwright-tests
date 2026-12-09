@@ -1,12 +1,14 @@
 /**
- * @fileoverview Interaction: move keyboard focus to a target without pressing it.
+ * @fileoverview Focus: atomic interaction, move keyboard focus to a target without pressing it.
  * @module interactions/Focus
+ * @category Interactions
  */
 import type { Actor } from '../core/Actor';
-import type { Task, Target } from '../core/types';
+import type { Interaction } from '../core/Interaction';
+import type { Target } from '../core/Target';
 import { BrowseTheWeb } from '../abilities/BrowseTheWeb';
 
-export class Focus implements Task {
+export class Focus implements Interaction {
   private constructor(
     private readonly target: Target,
     private readonly what: string,
@@ -16,11 +18,11 @@ export class Focus implements Task {
     return new Focus(target, what);
   }
 
-  describe(): string {
-    return `moves focus to ${this.what}`;
+  getStepName(): string {
+    return `Move focus to ${this.what}`;
   }
 
   async performAs(actor: Actor): Promise<void> {
-    await this.target(actor.abilityTo(BrowseTheWeb).page).focus();
+    await this.target(actor.abilityTo(BrowseTheWeb).getPage()).focus();
   }
 }

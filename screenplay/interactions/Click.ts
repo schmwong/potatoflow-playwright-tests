@@ -1,27 +1,32 @@
 /**
- * @fileoverview Interaction: one click on a target.
+ * @fileoverview Click: atomic interaction, press one target.
  * @module interactions/Click
+ * @category Interactions
+ *
+ * Locator exception: generic, parameterised by a `Target` (a factory from `ui/locators/`), no domain knowledge.
+ *
+ * @example await actor.attemptsTo(Click.on(OrdersLocators.newOrder, 'New order'));
  */
 import type { Actor } from '../core/Actor';
-import type { Task, Target } from '../core/types';
+import type { Interaction } from '../core/Interaction';
+import type { Target } from '../core/Target';
 import { BrowseTheWeb } from '../abilities/BrowseTheWeb';
 
-export class Click implements Task {
+export class Click implements Interaction {
   private constructor(
     private readonly target: Target,
     private readonly what: string,
   ) {}
 
-  /** @param what a few words for the report: "the Clear selection button". Never a value read from the page. */
   static on(target: Target, what: string): Click {
     return new Click(target, what);
   }
 
-  describe(): string {
-    return `clicks ${this.what}`;
+  getStepName(): string {
+    return `Click ${this.what}`;
   }
 
   async performAs(actor: Actor): Promise<void> {
-    await this.target(actor.abilityTo(BrowseTheWeb).page).click();
+    await this.target(actor.abilityTo(BrowseTheWeb).getPage()).click();
   }
 }

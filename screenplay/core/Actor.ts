@@ -1,34 +1,41 @@
 /**
- * @fileoverview Actor: the "who" in a scenario.
+ * @fileoverview Actor: the "who" in a test. Has abilities, attempts tasks, asks questions, performs checks,
+ * and remembers values for later tasks (alone, or shared with other actors).
  * @module core/Actor
+ * @category Core
  *
- * An actor has abilities, attempts tasks, asks questions and performs checks. It can also remember a few
- * things for later steps of the same scenario, under typed keys so a recalled value has the right type.
- *
- * Differences from the older template this was modernised from: abilities are keyed by class (not
- * `constructor.name`, which breaks when code is minified or renamed); memory is keyed by a typed
- * `MemoryKey<T>` (not `Map<string, any>`); and a failed `recall` says what was missing.
+ * Modernised from the template: abilities are keyed by their class (not `constructor.name`, which breaks when
+ * code is renamed or minified); memory is `unknown`-typed with a typed `recalls<T>`; `mustRecall` throws
+ * with a clear message instead of returning `undefined`.
  */
-import type { Ability, AbilityType, Check, Question, Task } from './types';
-import { step } from './step';
+import { test } from '@playwright/test';
+import type { Ability } from './Ability';
+import type { Check } from './Check';
+import type { Question } from './Question';
+import type { Task } from './Task';
 
-/** A typed slot in an actor's memory. `T` is carried by the key so `recall` returns the right type. */
-export class MemoryKey<T> {
-  declare readonly valueType?: T;
-  private constructor(readonly label: string) {}
-  static of<T>(label: string): MemoryKey<T> {
-    return new MemoryKey<T>(label);
-  }
-}
+/** A class of ability, even one with a private constructor (it is built by a static factory). */
+type AbilityClass<T extends Ability> = Function & { prototype: T };
 
 export class Actor {
-  private readonly abilities = new Map<object, Ability>();
-  private readonly memory = new Map<MemoryKey<unknown>, unknown>();
+  private readonly abilities = new Map<Function, Ability>();
+  private readonly memory: Map<string, unknown>;
 
-  private constructor(readonly name: string) {}
+  private constructor(
+    private readonly name: string,
+    memory?: Map<string, unknown>,
+  ) {
+    this.memory = memory ?? new Map();
+  }
 
+  /** An actor with private memory. */
   static named(name: string): Actor {
     return new Actor(name);
+  }
+
+  /** An actor that shares memory with every other actor given the same Map. */
+  static namedWithSharedMemory(name: string, sharedMemory: Map<string, unknown>): Actor {
+    return new Actor(name, sharedMemory);
   }
 
   whoCan(...abilities: Ability[]): this {
@@ -36,17 +43,15 @@ export class Actor {
     return this;
   }
 
-  abilityTo<T extends Ability>(type: AbilityType<T>): T {
-    const ability = this.abilities.get(type as object);
-    if (!ability) {
-      throw new Error(`${this.name} has no ability to ${(type as { name?: string }).name ?? 'do that'}. Give it with whoCan().`);
-    }
+  abilityTo<T extends Ability>(type: AbilityClass<T>): T {
+    const ability = this.abilities.get(type);
+    if (!ability) throw new Error(`${this.name} cannot ${type.name}. Give the ability with whoCan() in the fixture.`);
     return ability as T;
   }
 
   async attemptsTo(...tasks: Task[]): Promise<void> {
     for (const task of tasks) {
-      await step(`${this.name} ${task.describe()}`, () => task.performAs(this));
+      await test.step(task.getStepName?.() ?? task.constructor.name, () => task.performAs(this));
     }
   }
 
@@ -56,17 +61,26 @@ export class Actor {
 
   async checks(...checks: Check[]): Promise<void> {
     for (const check of checks) {
-      await step(`${this.name} checks that ${check.describe()}`, () => check.performedBy(this));
+      await test.step(check.getStepName?.() ?? check.constructor.name, () => check.performedBy(this));
     }
   }
 
-  remember<T>(key: MemoryKey<T>, value: T): void {
+  remember<T>(key: string, value: T): void {
     this.memory.set(key, value);
   }
 
-  recall<T>(key: MemoryKey<T>): T {
-    if (!this.memory.has(key)) throw new Error(`${this.name} does not remember "${key.label}" yet.`);
+  recalls<T>(key: string): T | undefined {
+    return this.memory.get(key) as T | undefined;
+  }
+
+  /** Like `recalls`, but a missing value is an error that names the key. */
+  mustRecall<T>(key: string): T {
+    if (!this.memory.has(key)) throw new Error(`${this.name} does not remember "${key}" yet.`);
     return this.memory.get(key) as T;
+  }
+
+  forgetEverything(): void {
+    this.memory.clear();
   }
 
   toString(): string {

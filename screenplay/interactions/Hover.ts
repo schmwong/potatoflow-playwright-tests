@@ -1,12 +1,14 @@
 /**
- * @fileoverview Interaction: rest the mouse on a target.
+ * @fileoverview Hover: atomic interaction, rest the mouse on a target.
  * @module interactions/Hover
+ * @category Interactions
  */
 import type { Actor } from '../core/Actor';
-import type { Task, Target } from '../core/types';
+import type { Interaction } from '../core/Interaction';
+import type { Target } from '../core/Target';
 import { BrowseTheWeb } from '../abilities/BrowseTheWeb';
 
-export class Hover implements Task {
+export class Hover implements Interaction {
   private constructor(
     private readonly target: Target,
     private readonly what: string,
@@ -16,11 +18,11 @@ export class Hover implements Task {
     return new Hover(target, what);
   }
 
-  describe(): string {
-    return `rests the mouse on ${this.what}`;
+  getStepName(): string {
+    return `Rest the mouse on ${this.what}`;
   }
 
   async performAs(actor: Actor): Promise<void> {
-    await this.target(actor.abilityTo(BrowseTheWeb).page).hover();
+    await this.target(actor.abilityTo(BrowseTheWeb).getPage()).hover();
   }
 }

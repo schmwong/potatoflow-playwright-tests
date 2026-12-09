@@ -57,6 +57,10 @@ export class BrowseTheWeb {
   }
 
   /** Use a page that already exists. Call `instrument()` before the first navigation if the page needs it. */
+  getPage(): Page {
+    return this.page;
+  }
+
   static using(page: Page): BrowseTheWeb {
     return new BrowseTheWeb(page);
   }

@@ -27,5 +27,3 @@ logs/
 .idea/
 .vscode/
 
-# Generated from features/ by playwright-bdd (npm run bddgen)
-.features-gen/

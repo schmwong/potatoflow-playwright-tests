@@ -5,22 +5,22 @@
   "description": "End-to-end tests for the PotatoFlow PWA. Black box: reached only through docs/contract/.",
   "type": "module",
   "scripts": {
-    "bddgen": "bddgen",
-    "test": "bddgen && playwright test",
+    "test": "playwright test",
+    "test:unit": "playwright test -c playwright.unit.config.ts",
     "test:api": "playwright test --project=api",
-    "test:bdd": "bddgen && playwright test --project=bdd",
-    "test:smoke": "bddgen && playwright test --grep @smoke",
-    "test:sanity": "bddgen && playwright test --grep @sanity",
-    "test:integration": "bddgen && playwright test --grep @integration",
-    "test:e2e": "bddgen && playwright test --grep @e2e",
-    "list": "bddgen && playwright test --list",
+    "test:ui": "playwright test --project=ui",
+    "test:smoke": "playwright test tests/001_smoke",
+    "test:sanity": "playwright test tests/002_sanity",
+    "test:integration": "playwright test tests/003_integration",
+    "test:e2e": "playwright test tests/004_e2e",
+    "list": "playwright test --list",
     "check": "node scripts/check-structure.mjs",
+    "docs:inventory": "node scripts/list-components.mjs",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",
     "@types/node": "^24.19.2",
-    "playwright-bdd": "9.2.1",
     "typescript": "~5.9.3"
   },
   "engines": {
