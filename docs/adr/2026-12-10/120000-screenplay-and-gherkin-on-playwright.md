@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Superseded by `150000-screenplay-in-the-spec-code.md` (2026-12-10). The Gherkin and step-definition layer was replaced by Given/When/Then in the spec code.
 
 ## Context
 
