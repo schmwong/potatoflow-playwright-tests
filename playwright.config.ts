@@ -1,6 +1,7 @@
 import os from 'node:os';
 import path from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
+import { defineBddProject } from 'playwright-bdd';
 
 /**
  * The run harness (contract section 1) starts a throw-away server and database and sets E2E_BASE_URL:
@@ -14,6 +15,20 @@ import { defineConfig, devices } from '@playwright/test';
  * E2E_BROWSER_CHANNEL=chrome (or msedge) uses the installed browser instead of Playwright's Chromium.
  */
 const channel = process.env.E2E_BROWSER_CHANNEL || undefined;
+const desktopChrome = { ...devices['Desktop Chrome'], ...(channel ? { channel } : {}) };
+
+/**
+ * The Gherkin features (features/**) and their steps (steps/**), compiled by `npm run bddgen` into
+ * `.features-gen/` (git-ignored) and run as ordinary Playwright tests. A wide window with a mouse is the
+ * desktop layout the screens are described for (contract 5.5). Isolation is the harness's: one throw-away
+ * server and database per run, on a loopback address; scenarios keep apart through their own contexts.
+ */
+const bdd = defineBddProject({
+  name: 'bdd',
+  features: 'features/**/*.feature',
+  steps: ['steps/**/*.steps.ts', 'screenplay/fixtures/bdd.ts'],
+  outputDir: '.features-gen',
+});
 
 export default defineConfig({
   testDir: './tests',
@@ -41,7 +56,9 @@ export default defineConfig({
     {
       name: 'ui',
       testMatch: /ui-.*\.spec\.ts$/,
-      use: { ...devices['Desktop Chrome'], ...(channel ? { channel } : {}) },
+      use: desktopChrome,
     },
+    // The Screenplay + Gherkin scenarios. Tiers are tags on the features: @smoke, @sanity, @integration, @e2e.
+    { ...bdd, use: desktopChrome },
   ],
 });
