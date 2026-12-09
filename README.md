@@ -56,11 +56,27 @@ npm run e2e:serve -- npm --prefix <path-to-this-repo> test
 
 | Command (in this repo) | What it runs |
 |------------------------|--------------|
-| `npm test` | everything |
+| `npm test` | everything (generates the Gherkin specs first) |
 | `npm run test:api` | HTTP contract suite only (no browser) |
-| `npm run test:smoke` | browser smoke suite (`@smoke`) |
+| `npm run test:bdd` | the Gherkin scenarios (`features/`) only |
+| `npm run test:smoke` / `test:sanity` / `test:integration` / `test:e2e` | one tier, by tag |
+| `npm run bddgen` | compiles `features/` into `.features-gen/` (git-ignored) |
 | `npm run list` | lists the tests without a server |
-| `npm run typecheck` | type-checks the specs |
+| `npm run check` | structure guard: removed ids only in one list; exactly one tier tag per test |
+| `npm run typecheck` | type-checks the specs, screenplay and steps |
+
+### Layout and tiers
+
+- `features/{smoke,sanity,integration,e2e}/`: Gherkin, in business words. `steps/`: thin step definitions.
+- `screenplay/`: actors, abilities, tasks, interactions, questions, checks, `ui/targets.ts` (every selector) and
+  `ui/removed-ids.ts` (ids the contract removed). `tests/`: the HTTP specs and shared support.
+- Tier tags (one per test): `@smoke` boots and loads; `@sanity` one rule of a screen; `@integration` state across
+  screens or screen against server; `@e2e` a whole journey. Orthogonal tags: `@api`, `@rbac`, `@needs-identity`,
+  `@pending`, `@fresh-browser`.
+- Signed-in browser scenarios need `E2E_STORAGE_STATE_<PERSON>` (for example `..._MANAGER_ANNA`) pointing to a stored
+  browser state file, which the contract does not yet provide; without it they are skipped with the reason. Keep such
+  files out of git (`playwright/.auth/` is ignored).
+- See `docs/adr/2026-12-10/120000-screenplay-and-gherkin-on-playwright.md` for why.
 
 Without `E2E_BASE_URL` the run stops at once with a plain message, and a non-loopback address is
 refused. Set `E2E_BROWSER_CHANNEL=chrome` (or `msedge`) to use the installed browser instead of the
