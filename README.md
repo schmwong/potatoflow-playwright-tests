@@ -56,27 +56,27 @@ npm run e2e:serve -- npm --prefix <path-to-this-repo> test
 
 | Command (in this repo) | What it runs |
 |------------------------|--------------|
-| `npm test` | everything (generates the Gherkin specs first) |
-| `npm run test:api` | HTTP contract suite only (no browser) |
-| `npm run test:bdd` | the Gherkin scenarios (`features/`) only |
-| `npm run test:smoke` / `test:sanity` / `test:integration` / `test:e2e` | one tier, by tag |
-| `npm run bddgen` | compiles `features/` into `.features-gen/` (git-ignored) |
+| `npm test` | everything that needs the server (HTTP and browser) |
+| `npm run test:unit` | unit specs for the Screenplay pieces (no server, no browser) |
+| `npm run test:api` | HTTP specs only (the `api` project, no browser) |
+| `npm run test:ui` | browser specs only (the `ui` project) |
+| `npm run test:smoke` / `test:sanity` / `test:integration` / `test:e2e` | one tier folder |
 | `npm run list` | lists the tests without a server |
-| `npm run check` | structure guard: removed ids only in one list; exactly one tier tag per test |
-| `npm run typecheck` | type-checks the specs, screenplay and steps |
+| `npm run check` | structure guard: removed ids, one tier tag per test, locator policy, one describe per file, one When and one Then per test |
+| `npm run typecheck` | type-checks the specs and the Screenplay code |
 
 ### Layout and tiers
 
-- `features/{smoke,sanity,integration,e2e}/`: Gherkin, in business words. `steps/`: thin step definitions.
-- `screenplay/`: actors, abilities, tasks, interactions, questions, checks, `ui/targets.ts` (every selector) and
-  `ui/removed-ids.ts` (ids the contract removed). `tests/`: the HTTP specs and shared support.
-- Tier tags (one per test): `@smoke` boots and loads; `@sanity` one rule of a screen; `@integration` state across
-  screens or screen against server; `@e2e` a whole journey. Orthogonal tags: `@api`, `@rbac`, `@needs-identity`,
-  `@pending`, `@fresh-browser`.
-- Signed-in browser scenarios need `E2E_STORAGE_STATE_<PERSON>` (for example `..._MANAGER_ANNA`) pointing to a stored
-  browser state file, which the contract does not yet provide; without it they are skipped with the reason. Keep such
-  files out of git (`playwright/.auth/` is ignored).
-- See `docs/adr/2026-12-10/120000-screenplay-and-gherkin-on-playwright.md` for why.
+- `tests/000_unit_test`, `001_smoke`, `002_sanity/<module>`, `003_integration/<module>`, `004_e2e/<flow>`: plain Playwright specs that read as
+  `given(actor).wasAbleTo(...)`, `when(actor).performs(...)`, `then(actor).shouldSee(...)`. HTTP-only specs sit in an `api` folder inside their tier.
+- `screenplay/`: `core` (Actor and the interfaces), `abilities` (`BrowseTheWeb`, `CallAPI`), `interactions`, `tasks/<domain>`, `questions/<domain>`,
+  `checks`, `bdd`, `fixtures`, `support`, and `ui/locators` (every selector) with `ui/removed-ids.ts` (ids the contract removed).
+- Tier tags (one per test): `@smoke` boots and loads; `@sanity` one rule of a feature; `@integration` parts that must agree; `@e2e` a whole journey.
+  Other tags: `@api`, `@rbac`, `@needs-identity`, `@pending`, `@fresh-browser`, and one per domain.
+- Signed-in browser tests need `E2E_STORAGE_STATE_<PERSON>` (for example `..._MANAGER_ANNA`) pointing to a stored browser state file, which the
+  contract does not yet provide; without it they are skipped with the reason. Keep such files out of git (`playwright/.auth/` is ignored).
+- Rules and the reasons: `docs/01-strategy/README.md` and `docs/adr/2026-12-10/150000-screenplay-in-the-spec-code.md`.
+  Component inventory: `docs/03-api-reference/README.md`. Counts: `docs/06-report/TEST_INVENTORY.md`.
 
 Without `E2E_BASE_URL` the run stops at once with a plain message, and a non-loopback address is
 refused. Set `E2E_BROWSER_CHANNEL=chrome` (or `msedge`) to use the installed browser instead of the
