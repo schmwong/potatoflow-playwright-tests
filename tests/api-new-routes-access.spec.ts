@@ -33,7 +33,7 @@ const MANAGER_POSTS: [string, Json][] = [
   [ROUTES.alreadyPaid, { doId: 'e2e-any-order', seenRevisionId: 'e2e-any-revision', paymentMode: 'cash' }],
 ];
 
-test.describe('Who may call the new routes', { tag: '@api' }, () => {
+test.describe('Who may call the new routes', { tag: ['@api', '@integration', '@rbac'] }, () => {
   for (const who of [anna, vic]) {
     for (const route of ADMIN_GETS) {
       test(`${who.personId} (${who.role}) cannot read ${route}`, async ({ request }) => {
@@ -61,7 +61,7 @@ test.describe('Who may call the new routes', { tag: '@api' }, () => {
   }
 });
 
-test.describe('The new routes turn away anyone who is not signed in as themselves', { tag: '@api' }, () => {
+test.describe('The new routes turn away anyone who is not signed in as themselves', { tag: ['@api', '@integration', '@rbac'] }, () => {
   const gets: [string, Person][] = [...ADMIN_GETS.map((r): [string, Person] => [r, admin]), ...MANAGER_GETS.map((r): [string, Person] => [r, anna])];
   const posts: [string, Json, Person][] = [
     ...ADMIN_POSTS.map(([r, b]): [string, Json, Person] => [r, b, admin]),
@@ -87,7 +87,7 @@ test.describe('The new routes turn away anyone who is not signed in as themselve
   }
 });
 
-test.describe('The new routes refuse what they cannot read, plainly', { tag: '@api' }, () => {
+test.describe('The new routes refuse what they cannot read, plainly', { tag: ['@api', '@integration', '@rbac'] }, () => {
   const posts: [string, Person][] = [
     ...ADMIN_POSTS.map(([r]): [string, Person] => [r, admin]),
     ...MANAGER_POSTS.map(([r]): [string, Person] => [r, anna]),

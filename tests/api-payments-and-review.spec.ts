@@ -14,7 +14,7 @@ import { readSeedSummary } from './support/seed';
 
 const { admin, anna, ben, vic } = PEOPLE;
 
-test.describe('What needs a look (review/open)', { tag: '@api' }, () => {
+test.describe('What needs a look (review/open)', { tag: ['@api', '@integration'] }, () => {
   for (const manager of [anna, ben]) {
     test(`${manager.personId} (manager) reads the list, and a fresh run has nothing that needs a look`, async ({ request }) => {
       const res = await apiGet(request, ROUTES.reviewOpen, { as: manager });
@@ -32,7 +32,7 @@ test.describe('What needs a look (review/open)', { tag: '@api' }, () => {
   }
 });
 
-test.describe('Already Paid: what is refused', { tag: '@api' }, () => {
+test.describe('Already Paid: what is refused', { tag: ['@api', '@integration'] }, () => {
   /** An order that is on no invoice, found in the summary (section 3), never by a written number. */
   const unbilled = () => {
     const found = readSeedSummary().deliveryOrders.find((o) => o.invoice === null);

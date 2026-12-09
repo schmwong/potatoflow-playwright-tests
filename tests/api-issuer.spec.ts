@@ -78,7 +78,7 @@ function expectWaiting(issuer: Json, who: Person | null): void {
 const asAdmin = (request: APIRequestContext, route: string, body: Json = {}) => apiPost(request, route, body, { as: admin });
 const claim = (request: APIRequestContext, who: Person) => apiPost(request, ROUTES.claim, {}, { as: who });
 
-test.describe('The computer that issues invoices', { tag: '@api' }, () => {
+test.describe('The computer that issues invoices', { tag: ['@api', '@integration'] }, () => {
   // The order matters: the first claim of a run is only "immediate" while nobody has ever held it, and
   // only this file changes the holder. One database per run, one worker, so the tests run in this order.
   test.describe.serial('who holds it, who waits, and what the admin decides', () => {

@@ -62,7 +62,7 @@ test.describe('Readiness', { tag: ['@api', '@smoke'] }, () => {
   });
 });
 
-test.describe('Seeded world (summary file)', { tag: '@api' }, () => {
+test.describe('Seeded world (summary file)', { tag: ['@api', '@sanity'] }, () => {
   test('the four documented people, with their roles and devices', () => {
     const { people } = readSeedSummary();
     for (const p of Object.values(PEOPLE)) {
@@ -124,7 +124,7 @@ test.describe('Seeded world (summary file)', { tag: '@api' }, () => {
   });
 });
 
-test.describe('Sign-in is refused plainly', { tag: '@api' }, () => {
+test.describe('Sign-in is refused plainly', { tag: ['@api', '@sanity'] }, () => {
   test('no Authorization header', async ({ request }) => {
     await expectTurnedAway(await apiGet(request, PULL, { deviceId: PEOPLE.anna.deviceId, params: FIRST_PAGE }));
   });
@@ -146,7 +146,7 @@ test.describe('Sign-in is refused plainly', { tag: '@api' }, () => {
   });
 });
 
-test.describe('sync/pull: the query is required', { tag: '@api' }, () => {
+test.describe('sync/pull: the query is required', { tag: ['@api', '@sanity'] }, () => {
   test('after=0 reads from the start', async ({ request }) => {
     const res = await pull(request, PEOPLE.anna, { after: 0, limit: 500 });
     expect(res.status()).toBe(200);
@@ -181,7 +181,7 @@ test.describe('sync/pull: the query is required', { tag: '@api' }, () => {
   });
 });
 
-test.describe('sync/pull by role', { tag: '@api' }, () => {
+test.describe('sync/pull by role', { tag: ['@api', '@sanity', '@rbac'] }, () => {
   for (const who of [PEOPLE.anna, PEOPLE.ben, PEOPLE.vic]) {
     test(`${who.personId} (${who.role}) reads, and is told the role`, async ({ request }) => {
       const res = await pull(request, who, FIRST_PAGE);
@@ -228,7 +228,7 @@ test.describe('sync/pull by role', { tag: '@api' }, () => {
   }
 });
 
-test.describe('People routes: who may call them', { tag: '@api' }, () => {
+test.describe('People routes: who may call them', { tag: ['@api', '@sanity', '@rbac'] }, () => {
   for (const who of [PEOPLE.anna, PEOPLE.vic]) {
     test(`${who.personId} (${who.role}) cannot list people`, async ({ request }) => {
       await expectError(await apiGet(request, USERS, { as: who }), 'NOT_ALLOWED');
@@ -270,7 +270,7 @@ test.describe('People routes: who may call them', { tag: '@api' }, () => {
   });
 });
 
-test.describe('People routes: changing people', { tag: '@api' }, () => {
+test.describe('People routes: changing people', { tag: ['@api', '@sanity'] }, () => {
   const stamp = Date.now();
   const name = `E2E Tester ${stamp}`;
   const renamed = `E2E Renamed ${stamp}`;
@@ -394,7 +394,7 @@ test.describe('People routes: changing people', { tag: '@api' }, () => {
   });
 });
 
-test.describe('Errors are plain', { tag: '@api' }, () => {
+test.describe('Errors are plain', { tag: ['@api', '@sanity'] }, () => {
   test('a body that is not JSON is BAD_REQUEST, never a 500', async ({ request }) => {
     await expectError(await apiPostRaw(request, `${USERS}/add`, '{ this is not json', { as: PEOPLE.admin }), 'BAD_REQUEST');
   });
