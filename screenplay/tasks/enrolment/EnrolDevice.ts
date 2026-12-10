@@ -12,6 +12,8 @@
  *     next enrolment (another worker's, or the next try) is not kept waiting.
  *  4. Pick the person's tile, `profile-<userId>`, and wait for the screen they land on.
  *  5. In the seven-year world, wait for the first sync: the orders total on the first screen reaches the seeded count.
+ *     `leavingTheFirstCatchUpRunning()` skips that wait and the wait for "Up to date": the person is on the first screen
+ *     and the first catch-up may still be running, for a test of what a person sees during it.
  *
  * Run it once per browser context and person (a worker-scoped fixture), never once per test: a browser keeps its
  * sign-in for the life of its context, and the admin can be set up once per run only.
@@ -42,6 +44,7 @@ export class EnrolDevice implements Task {
   private constructor(
     private readonly person: string,
     private readonly ordersAfterFirstSync: number | undefined,
+    private readonly waitForTheCatchUp = true,
   ) {}
 
   /** Enrol this browser as `person`, a name from the seed summary (`MANAGER_ANNA`, `VIEWER_VIC`, `ADMIN`, `MANAGER_MEI`). */
@@ -51,7 +54,12 @@ export class EnrolDevice implements Task {
 
   /** Then wait until the orders total on the first screen reaches `orders` (the seven-year world's first sync). */
   thenWaitForTheFirstSyncOf(orders: number): EnrolDevice {
-    return new EnrolDevice(this.person, orders);
+    return new EnrolDevice(this.person, orders, this.waitForTheCatchUp);
+  }
+
+  /** Stop on the first screen as soon as it shows, with the first catch-up possibly still running. */
+  leavingTheFirstCatchUpRunning(): EnrolDevice {
+    return new EnrolDevice(this.person, undefined, false);
   }
 
   getStepName(): string {
@@ -72,7 +80,8 @@ export class EnrolDevice implements Task {
     }
 
     const { userId } = actor.mustRecall<Pairing>(MEMORY.pairing);
-    await actor.attemptsTo(PickTheProfile.of(userId));
+    const pick = PickTheProfile.of(userId);
+    await actor.attemptsTo(this.waitForTheCatchUp ? pick : pick.withoutWaitingForTheCatchUp());
     actor.remember(MEMORY.signedInAs, userId);
 
     if (this.ordersAfterFirstSync !== undefined) {

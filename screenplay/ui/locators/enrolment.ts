@@ -40,7 +40,15 @@ export const LandingLocators = {
   syncStatus: byTestId('sync-status'),
   /** The sync line once caught up: "Up to date, <time>" (it reads "Syncing…" through the first catch-up). */
   syncCaughtUp: ((page) => page.getByTestId('sync-status-text').filter({ hasText: /^\s*Up to date/ })) as Target,
+  /** The sync line through the first catch-up: "Syncing…" (contract changelog 2026-11-28). */
+  syncing: ((page) => page.getByTestId('sync-status-text').filter({ hasText: /^\s*Syncing/ })) as Target,
 } as const;
+
+/**
+ * The test ids of the first screen's two chart totals, `centre-total-<chart>` (contract 5.2b "Two charts"). They grow
+ * through the first catch-up (contract changelog 2026-11-28). Plain ids, for the ability's number recorder.
+ */
+export const FIRST_SCREEN_TOTAL_IDS = { orders: 'centre-total-orders', invoices: 'centre-total-invoices' } as const;
 
 /** The loading screen's failure: "PotatoFlow could not open." with the product's own Retry (contract 5.5, "Opening the app"). */
 export const StartupLocators = {

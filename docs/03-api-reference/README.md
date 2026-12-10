@@ -34,6 +34,7 @@ One Playwright action on one element. They take a Target from `ui/locators`.
 | File | What it is |
 |------|------------|
 | `interactions/Click.ts` | Click: atomic interaction, press one target. |
+| `interactions/CloseTheTab.ts` | CloseTheTab: atomic interaction, close the actor's browser tab, as a person closes it. |
 | `interactions/EmulateMotion.ts` | EmulateMotion: atomic interaction, set the browser's `prefers-reduced-motion`. |
 | `interactions/Fill.ts` | Fill: atomic interaction, type into one field. |
 | `interactions/Focus.ts` | Focus: atomic interaction, move keyboard focus to a target without pressing it. |
@@ -42,6 +43,7 @@ One Playwright action on one element. They take a Target from `ui/locators`.
 | `interactions/Pairing.ts` | Pairing interactions: one call each to the enrolment helper (`POST /enrol`, `/approve`, `/abandon`). |
 | `interactions/Pause.ts` | Pause: atomic interaction, let time pass on purpose. |
 | `interactions/Press.ts` | Press: atomic interaction on the keyboard: press a key, or hold one down and let go. |
+| `interactions/RecordTheNumbers.ts` | RecordTheNumbers: atomic interaction, start writing down every number some elements show, so a later question can say whether a number ever went the wrong way while the actor moved between screens. |
 | `interactions/ReloadPage.ts` | ReloadPage: atomic interaction, reload the page (what is kept on this computer must survive it). |
 | `interactions/TurnWheel.ts` | TurnWheel: atomic interaction, turn the mouse wheel where the mouse already is. |
 | `interactions/WaitFor.ts` | WaitFor: atomic interaction, wait until a target is on the screen (or reads a number big enough). |
@@ -60,6 +62,9 @@ What a person does, grouped by domain. A task composes interactions and other ta
 | `tasks/invoices/PressThenConfirm.ts` | PressThenConfirm: task, press a button that asks "are you sure" and press its confirm. |
 | `tasks/invoices/UndoTheVoid.ts` | UndoTheVoid: undo a voided invoice and confirm. |
 | `tasks/invoices/VoidTheInvoice.ts` | VoidTheInvoice: void the open invoice and confirm. |
+| `tasks/local-database/OpenTheAppWhileAnotherTabHasIt.ts` | OpenTheAppWhileAnotherTabHasIt: in a second tab of a browser whose first tab has the app open, load the app and wait for the loading screen to say it could not open. |
+| `tasks/local-database/PressRetryOnTheLoadingScreen.ts` | PressRetryOnTheLoadingScreen: press the product's own Retry on "PotatoFlow could not open." (`startup-retry`, contract 5.5, "Opening the app"). |
+| `tasks/local-database/VisitTheOrdersAndComeBack.ts` | VisitTheOrdersAndComeBack: from the first screen, open Delivery orders, go Back to the first screen, and stay there until the sync line reads "Up to date". |
 | `tasks/navigation/GoBackToTheFirstScreen.ts` | GoBackToTheFirstScreen: press Back on whichever list is open. |
 | `tasks/navigation/OpenTheApp.ts` | OpenTheApp: load the app. |
 | `tasks/navigation/OpenTheInvoicesList.ts` | OpenTheInvoicesList: from the first screen, open the invoices. |
@@ -132,6 +137,8 @@ What a person sees. Self-validating; they compose checks.
 | `questions/common/TextOf.ts` | TextOf: data question, the words of a target as a person reads them. |
 | `questions/enrolment/SetupCode.ts` | SetupCode: the two-digit number the set-up screen shows while a pairing window is open. |
 | `questions/invoices/TheInvoices.ts` | TheInvoices: Questions about the invoice list and an open invoice: where each invoice sits, that a number never changes, and that a note does not repeat its badge (contract 2026-12-09 (a), 2026-12-10 (d)). |
+| `questions/local-database/TheFirstScreenTotals.ts` | TheFirstScreenTotals: what the first screen's two chart totals (`centre-total-orders`, `centre-total-invoices`) showed while they were recorded (`RecordTheNumbers`). |
+| `questions/local-database/TheLoadingScreen.ts` | TheLoadingScreen: what a tab shows after it was refused the local database and Retry was pressed. |
 | `questions/orders/TheCustomerLock.ts` | TheCustomerLock: Questions about the customer lock on ticks, the gathered group and the move bar (contract 5.2b, 2026-12-10 (d)). |
 | `questions/orders/TheOrderCard.ts` | TheOrderCard: Questions about one delivery order card of a customer: its hierarchy, its 48 px touch targets, and where its order sits (contract 5.2b, 2026-12-10 (d)). |
 | `questions/orders/TheOrderList.ts` | TheOrderList: Questions about the delivery order list as a whole: its order, its timeline style, what a viewer and a manager are offered. |
@@ -203,4 +210,4 @@ Every selector lives here.
 | `ui/locators/timeline.ts` | Locators for the Classic scrubber, a keyboard slider since 2026-12-10 (contract 5.2d). |
 | `ui/removed-ids.ts` | Test ids and words the app no longer has, so no scenario can quietly depend on them again. |
 
-130 files.
+137 files.

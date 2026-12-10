@@ -17,4 +17,5 @@ export const MEMORY = {
   theSeedSummary: 'the seed summary file, read',
   pairing: 'the pairing window opened for this browser',
   signedInAs: 'the id of the person this browser is signed in as',
+  leftDuringTheCatchUp: 'whether the first screen was left while the first catch-up was still running',
 } as const;

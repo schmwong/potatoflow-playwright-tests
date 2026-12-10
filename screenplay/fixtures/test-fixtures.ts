@@ -10,10 +10,13 @@
  *   (`enrolment.fixture.ts`, contract section 3). The page is kept for the whole worker; the actor is new for each test,
  *   with a fresh memory, and the page is put back to a known start first (`BrowseTheWeb.startAfresh()`).
  * - `apiActor(person)`: an actor who calls the HTTP routes as a seeded person (or as nobody, with `null`).
+ * - `freshBrowser`: a browser of the test's own, enrolled as the manager for this test only, with a second tab on
+ *   request. For tests of the local database (a second tab, a closed tab, the first catch-up), which must not be run
+ *   on a worker's shared page. Each costs an enrolment (about six a minute are allowed), so use it sparingly.
  *
  * The run itself is isolated by the harness (one throw-away server and database per run on a loopback address).
  */
-import type { Page } from '@playwright/test';
+import type { BrowserContext, Page } from '@playwright/test';
 import { BrowseTheWeb } from '../abilities/BrowseTheWeb';
 import { CallAPI } from '../abilities/CallAPI';
 import { Actor } from '../core/Actor';
@@ -22,6 +25,14 @@ import { seedWorld } from '../../tests/support/env';
 import type { Person } from '../../tests/support/people';
 import { seededPerson } from '../../tests/support/seed';
 import { managerOf, SEEDED_PEOPLE, test as enrolmentTest, type SeededPersonName } from './enrolment.fixture';
+
+/** A browser of the test's own (see `freshBrowser` above). Its contexts are closed when the test ends. */
+export interface FreshBrowser {
+  /** Enrol a new browser as the manager of this run's world. The actor is on the first screen, caught up unless asked not to wait. */
+  ofTheManager(options?: { leaveTheFirstCatchUpRunning?: boolean }): Promise<Actor>;
+  /** A second, blank tab of the same browser as `actor`: it shares the sign-in and the local database. */
+  secondTabOf(actor: Actor): Promise<Actor>;
+}
 
 interface Fixtures {
   /** A browser with nothing stored. */
@@ -32,6 +43,8 @@ interface Fixtures {
   viewer: Actor;
   /** An actor who calls the HTTP routes as `person`, or as nobody when `null`. */
   apiActor: (person: Person | null) => Actor;
+  /** A browser of the test's own, enrolled on request. */
+  freshBrowser: FreshBrowser;
 }
 
 export const test = enrolmentTest.extend<Fixtures>({
@@ -60,6 +73,19 @@ export const test = enrolmentTest.extend<Fixtures>({
       }
       return actor;
     });
+  },
+
+  freshBrowser: async ({ enrolledBrowsers }, use) => {
+    const contexts: BrowserContext[] = [];
+    await use({
+      ofTheManager: async (options) => {
+        const { context, actor } = await enrolledBrowsers.enrolAFreshContext(managerOf(seedWorld()), options?.leaveTheFirstCatchUpRunning ?? false);
+        contexts.push(context);
+        return actor;
+      },
+      secondTabOf: async (actor) => Actor.named(`${actor} (second tab)`).whoCan(await actor.abilityTo(BrowseTheWeb).inANewTab()),
+    });
+    for (const context of contexts) await context.close();
   },
 });
 

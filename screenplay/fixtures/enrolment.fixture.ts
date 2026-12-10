@@ -67,6 +67,21 @@ export class EnrolledBrowsers {
     for (const context of this.contexts) await context.close();
   }
 
+  /**
+   * A browser of its own for one test: a new context enrolled as `person`, not shared with any other test. For a test
+   * that opens a second tab, closes a tab, or needs the first catch-up still running, none of which a worker's shared
+   * page may be put through. With `leaveTheFirstCatchUpRunning` the actor is on the first screen as soon as it shows.
+   * The caller closes the context at the end of the test.
+   */
+  async enrolAFreshContext(person: SeededPersonName, leaveTheFirstCatchUpRunning: boolean): Promise<{ context: BrowserContext; actor: Actor }> {
+    const context = await this.browser.newContext({ ...devices['Desktop Chrome'], baseURL: baseUrl() });
+    const browse = await BrowseTheWeb.using(await context.newPage()).instrument();
+    const actor = Actor.named(`The new browser of ${person}`).whoCan(browse, this.control);
+    const enrol = EnrolDevice.as(person);
+    await actor.attemptsTo(leaveTheFirstCatchUpRunning ? enrol.leavingTheFirstCatchUpRunning() : enrol);
+    return { context, actor };
+  }
+
   private async enrol(person: SeededPersonName): Promise<Page> {
     const context = await this.browser.newContext({ ...devices['Desktop Chrome'], baseURL: baseUrl() });
     this.contexts.push(context);
