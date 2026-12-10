@@ -1,6 +1,6 @@
 /**
- * @fileoverview Locators for the screens, the set-up screen, the first screen, the account menu and the
- * pinned stack. Contract: docs/contract/e2e-contract.md, section 5 (the app is one page at "/").
+ * @fileoverview Locators for the screens, the first screen, the account menu and the pinned stack. The set-up
+ * screen and the picker are in `enrolment.ts`. Contract: docs/contract/e2e-contract.md, section 5 (the app is one page at "/").
  * @module ui/locators/shell
  */
 import type { Target } from '../../core/Target';
@@ -14,11 +14,6 @@ export const ScreenLocators = {
   order: byTestId('screen-order'),
   invoices: byTestId('screen-invoices'),
   invoice: byTestId('screen-invoice'),
-} as const;
-
-export const SetupLocators = {
-  problem: byTestId('setup-problem'),
-  tryAgain: byTestId('setup-try-again'),
 } as const;
 
 export const HomeLocators = {

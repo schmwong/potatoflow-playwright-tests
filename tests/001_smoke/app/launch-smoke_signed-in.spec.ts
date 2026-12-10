@@ -3,8 +3,7 @@
  * 2026-12-10 (d) toolbar is as promised.
  * @category Smoke Tests
  *
- * Needs a signed-in browser (`E2E_STORAGE_STATE_<PERSON>`); a contract run has none yet, so these skip with the reason
- * stated (contract section 2, "Missing").
+ * The browsers are signed in through the run's enrolment helper, once per worker and person (`enrolment.fixture.ts`).
  */
 import { test } from '../../../screenplay/fixtures/test-fixtures';
 import { given, then, when } from '../../../screenplay/bdd/BddHelpers';

@@ -15,4 +15,6 @@ export const MEMORY = {
   policyAtTheStart: 'the invoice policy before the test changed it',
   blockSizeAtTheStart: 'the number block size of a computer before the test changed it',
   theSeedSummary: 'the seed summary file, read',
+  pairing: 'the pairing window opened for this browser',
+  signedInAs: 'the id of the person this browser is signed in as',
 } as const;

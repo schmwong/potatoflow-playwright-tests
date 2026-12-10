@@ -4,6 +4,7 @@
  * @module questions/account/TheAccountMenu
  * @category Questions
  */
+import { VIEW_PREFERENCES_KEY } from '../../abilities/BrowseTheWeb';
 import { CheckAgainstNote } from '../../checks/CheckAgainstNote';
 import { CheckBrowser } from '../../checks/CheckBrowser';
 import { CheckElement } from '../../checks/CheckElement';
@@ -77,7 +78,7 @@ export const TheAccountMenu = {
   /** The density is kept in local storage, so it survives a reload. */
   keepsTheDensityInLocalStorage: (density: Density) =>
     Observation.that(`local storage keeps the density ${density}`, (actor) =>
-      actor.checks(CheckBrowser.keepsInLocalStorage('potatoflow.view-prefs', 'density', density)),
+      actor.checks(CheckBrowser.keepsInLocalStorage(VIEW_PREFERENCES_KEY, 'density', density)),
     ),
 
   /** The page did not cancel a wheel turned with Control held, so the browser's own zoom works. */

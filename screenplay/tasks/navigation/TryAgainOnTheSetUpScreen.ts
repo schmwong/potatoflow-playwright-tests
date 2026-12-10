@@ -6,7 +6,7 @@
 import type { Actor } from '../../core/Actor';
 import type { Task } from '../../core/Task';
 import { Click } from '../../interactions/Click';
-import { SetupLocators } from '../../ui/locators/shell';
+import { SetupLocators } from '../../ui/locators/enrolment';
 
 export class TryAgainOnTheSetUpScreen implements Task {
   static now(): TryAgainOnTheSetUpScreen {

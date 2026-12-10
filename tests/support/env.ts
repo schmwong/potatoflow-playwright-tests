@@ -14,3 +14,9 @@ export function requireEnv(name: string): string {
 export const baseUrl = (): string => requireEnv('E2E_BASE_URL').replace(/\/+$/, '');
 export const appRelease = (): string => requireEnv('E2E_APP_RELEASE');
 export const schemaVersion = (): string => requireEnv('E2E_SCHEMA_VERSION');
+
+/** The enrolment helper (contract section 3, "Signing a browser in"). Its own loopback port; never opened in a page. */
+export const controlUrl = (): string => requireEnv('E2E_CONTROL_URL').replace(/\/+$/, '');
+
+/** Which seeded world this run started on: `e2e` (the small fixed one, the default) or `uat` (the seven-year one). */
+export const seedWorld = (): 'e2e' | 'uat' => (process.env.E2E_SEED_WORLD === 'uat' ? 'uat' : 'e2e');

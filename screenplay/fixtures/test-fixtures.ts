@@ -5,51 +5,47 @@
  *
  * Every spec imports `test` and `expect` from here, never from `@playwright/test`.
  *
- * - `visitor`: a browser with nothing stored (whoever opens the app for the first time).
- * - `manager`, `viewer`: a seeded person with a signed-in browser (a `storageState` file named by
- *   `E2E_STORAGE_STATE_<PERSON>`). A contract run cannot enrol a browser as a seeded person (contract section 2,
- *   "Missing"), so without that file the test is skipped, with the reason stated.
- * - `apiActor(person)`: an actor who calls the HTTP routes as a seeded person (or as nobody, with `null`). Always
- *   possible in a contract run.
+ * - `visitor`: a browser with nothing stored (whoever opens the app for the first time). Its own page and context per test.
+ * - `manager`, `viewer`: a seeded person whose browser was signed in the real way, through the run's enrolment helper
+ *   (`enrolment.fixture.ts`, contract section 3). The page is kept for the whole worker; the actor is new for each test,
+ *   with a fresh memory, and the page is put back to a known start first (`BrowseTheWeb.startAfresh()`).
+ * - `apiActor(person)`: an actor who calls the HTTP routes as a seeded person (or as nobody, with `null`).
  *
- * Each test gets its own page, context and request context, so nothing is shared between tests. The run itself
- * is isolated by the harness (one throw-away server and database per run on a loopback address).
+ * The run itself is isolated by the harness (one throw-away server and database per run on a loopback address).
  */
-import { devices, test as base, type BrowserContext } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { BrowseTheWeb } from '../abilities/BrowseTheWeb';
 import { CallAPI } from '../abilities/CallAPI';
 import { Actor } from '../core/Actor';
-import { baseUrl } from '../../tests/support/env';
+import { MEMORY } from '../support/memory';
+import { seedWorld } from '../../tests/support/env';
 import type { Person } from '../../tests/support/people';
-import { noBrowserIdentityReason, PROFILES, storageStateFor, type RoleProfile } from './identities';
+import { seededPerson } from '../../tests/support/seed';
+import { managerOf, SEEDED_PEOPLE, test as enrolmentTest, type SeededPersonName } from './enrolment.fixture';
 
 interface Fixtures {
   /** A browser with nothing stored. */
   visitor: Actor;
-  /** The seeded manager (Anna), signed in. Skips the test when no browser identity is supplied. */
+  /** The manager of this run's world (Anna, or Mei in the seven-year world), signed in. */
   manager: Actor;
-  /** The seeded viewer (Vic), signed in. Skips the test when no browser identity is supplied. */
+  /** Vic, a viewer, signed in. */
   viewer: Actor;
   /** An actor who calls the HTTP routes as `person`, or as nobody when `null`. */
   apiActor: (person: Person | null) => Actor;
 }
 
-export const test = base.extend<Fixtures>({
+export const test = enrolmentTest.extend<Fixtures>({
   visitor: async ({ page }, use) => {
     const browse = await BrowseTheWeb.using(page).instrument();
     await use(Actor.named('The visitor').whoCan(browse));
   },
 
-  manager: async ({ browser }, use) => {
-    const { actor, context } = await signedIn('Anna', 'manager', browser);
-    await use(actor);
-    await context.close();
+  manager: async ({ managerPage }, use) => {
+    await signedIn(managerPage, managerOf(seedWorld()), 'manager', use);
   },
 
-  viewer: async ({ browser }, use) => {
-    const { actor, context } = await signedIn('Vic', 'viewer', browser);
-    await use(actor);
-    await context.close();
+  viewer: async ({ vicPage }, use) => {
+    await signedIn(vicPage, SEEDED_PEOPLE.vic, 'viewer', use);
   },
 
   apiActor: async ({ request }, use) => {
@@ -67,14 +63,18 @@ export const test = base.extend<Fixtures>({
   },
 });
 
-async function signedIn(name: string, role: RoleProfile, browser: import('@playwright/test').Browser): Promise<{ actor: Actor; context: BrowserContext }> {
-  const state = storageStateFor(PROFILES[role]);
-  if (!state) {
-    test.skip(true, noBrowserIdentityReason(role));
+/** A new actor for this test on the worker's signed-in page, which is first put back to a known start. */
+async function signedIn(page: Page, name: SeededPersonName, role: string, use: (actor: Actor) => Promise<void>): Promise<void> {
+  const person = seededPerson(name);
+  const browse = BrowseTheWeb.using(page);
+  await browse.startAfresh();
+  const actor = Actor.named(`${person.displayName} (${role})`).whoCan(browse);
+  actor.remember(MEMORY.signedInAs, person.userId);
+  try {
+    await use(actor);
+  } finally {
+    browse.release();
   }
-  const context = await browser.newContext({ ...devices['Desktop Chrome'], baseURL: baseUrl(), storageState: state });
-  const browse = await BrowseTheWeb.using(await context.newPage()).instrument();
-  return { actor: Actor.named(`${name} (${role})`).whoCan(browse), context };
 }
 
 export { expect } from '@playwright/test';
