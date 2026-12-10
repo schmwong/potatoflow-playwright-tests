@@ -1,0 +1,80 @@
+/**
+ * @fileoverview CheckText: atomic checks on the words of an element, written so a failure counts or compares
+ * and does not quote the page.
+ * @module checks/CheckText
+ * @category Checks
+ */
+import { expect, type Locator } from '@playwright/test';
+import { BrowseTheWeb } from '../abilities/BrowseTheWeb';
+import type { Actor } from '../core/Actor';
+import type { Check } from '../core/Check';
+import type { Target } from '../core/Target';
+
+type Assertion = (locator: Locator, actor: Actor, message: string) => Promise<void>;
+
+export class CheckText implements Check {
+  private constructor(
+    private readonly target: Target,
+    private readonly what: string,
+    private readonly sentence: string,
+    private readonly assertion: Assertion,
+  ) {}
+
+  static of(target: Target, what: string) {
+    const make = (sentence: string, assertion: Assertion): CheckText => new CheckText(target, what, sentence, assertion);
+    return {
+      /** The words of the first match fit the pattern. */
+      matches: (pattern: RegExp): CheckText =>
+        make('has the words expected', async (locator, _actor, message) => {
+          await expect.poll(async () => pattern.test((await locator.first().innerText()).trim()), { message }).toBe(true);
+        }),
+      /** At least one match, and the words of every match are exactly this. */
+      everyIs: (words: string): CheckText =>
+        make('has exactly the words expected on every match', async (locator, _actor, message) => {
+          await expect.poll(async () => {
+            const all = (await locator.allInnerTexts()).map((text) => text.trim());
+            return all.length > 0 && all.every((text) => text === words);
+          }, { message }).toBe(true);
+        }),
+      /** The words of the first match are exactly what the actor noted under the key. */
+      isTheNoted: (key: string): CheckText =>
+        make('is as noted', async (locator, actor, message) => {
+          const noted = actor.mustRecall<string>(key);
+          await expect.poll(async () => (await locator.first().innerText()).trim(), { message }).toBe(noted);
+        }),
+      /** The words of the first match contain what the actor noted under the key. */
+      containsTheNoted: (key: string): CheckText =>
+        make('carries the noted words', async (locator, actor, message) => {
+          const noted = actor.mustRecall<string>(key);
+          await expect.poll(async () => (await locator.first().innerText()).includes(noted), { message }).toBe(true);
+        }),
+      /** The words of the badge (a target inside) appear once in the words of the first match, not twice. */
+      showsOnce: (badge: Target): CheckText =>
+        make('shows its status words once', async (locator, actor, message) => {
+          const badgeLocator = badge(actor.abilityTo(BrowseTheWeb).getPage());
+          await expect(badgeLocator, `${message} (one badge)`).toHaveCount(1);
+          const badgeWords = (await badgeLocator.innerText()).trim();
+          const whole = await locator.first().innerText();
+          // A count only: the words themselves stay out of the failure message.
+          expect(whole.split(badgeWords).length - 1, message).toBe(1);
+        }),
+      /**
+       * No match's words fit the pattern. There may be no match at all: since 2026-12-10 (d) a desktop invoice card
+       * carries a note only when it has something to add ("Edit in progress", "Changes to …"), so none is a pass.
+       */
+      noMatchFits: (pattern: RegExp): CheckText =>
+        make('has no words that repeat its badge', async (locator, _actor, message) => {
+          const all = (await locator.allInnerTexts()).map((text) => text.trim());
+          expect(all.filter((text) => pattern.test(text)).length, message).toBe(0);
+        }),
+    };
+  }
+
+  getStepName(): string {
+    return `Check that ${this.what} ${this.sentence}`;
+  }
+
+  async performedBy(actor: Actor): Promise<void> {
+    await this.assertion(this.target(actor.abilityTo(BrowseTheWeb).getPage()), actor, `Expected ${this.what} ${this.sentence}`);
+  }
+}

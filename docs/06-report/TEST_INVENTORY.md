@@ -1,0 +1,43 @@
+# Test inventory
+
+**Last updated:** 2026-12-10  **Last run:** 2026-12-10, through the harness: 197 passed, 0 failed, 2 skipped (199 tests); unit specs 19 passed.
+
+The signed-in browser tests run on browsers signed in through the run's enrolment helper. The 2 skips are the `@pending`
+placeholders, not written yet. A skip is never counted as a pass.
+
+## Summary by tier
+
+| Tier | Folder | HTTP (no browser) | Browser | Passed | Skipped | Failed |
+|------|--------|-------------------|---------|--------|---------|--------|
+| Unit | `tests/000_unit_test/` | 0 | 0 (no server) | 19 | 0 | 0 |
+| Smoke | `tests/001_smoke/` | 1 | 9 | 10 | 0 | 0 |
+| Sanity | `tests/002_sanity/` | 42 | 30 | 72 | 0 | 0 |
+| Integration | `tests/003_integration/` | 102 | 11 | 111 | 2 | 0 |
+| E2E | `tests/004_e2e/` | 0 | 4 | 4 | 0 | 0 |
+| **Total (server runs)** | | **145** | **54** | **197** | **2** | **0** |
+
+Browser smoke: 5 fresh-browser tests and 4 signed-in tests.
+
+## Browser tests by module
+
+| Module | Folder | Tests | Needs identity |
+|--------|--------|-------|----------------|
+| Fresh browser | `001_smoke/app` | 5 | no |
+| Signed-in app | `001_smoke/app` | 4 | yes |
+| Customer lock on ticks | `002_sanity/customer-lock` | 10 | yes |
+| List cards and touch targets | `002_sanity/cards` | 7 | yes |
+| Sticky headers and the Classic scrubber | `002_sanity/timeline` | 7 | yes |
+| Account menu | `002_sanity/account-menu` | 6 | yes |
+| View preferences | `003_integration/view-preferences` | 6 | yes |
+| What each role sees | `003_integration/role-enforcement` | 3 | yes |
+| Not written yet (`@pending`, `test.fixme`) | `003_integration/pending` | 2 | yes |
+| Order to invoice | `004_e2e/order-to-invoice` | 4 | yes |
+
+Each sanity module has its `TEST_COVERAGE_PLAN.md` and `TEST_IMPLEMENTATION.md`.
+
+## Pass-rate history
+
+| Date | Passed | Failed | Skipped | Total | Notes |
+|------|--------|--------|---------|-------|-------|
+| 2026-12-10 | 150 | 0 | 49 | 199 | Screenplay in the spec code; HTTP specs rewritten; no signed-in browser identity |
+| 2026-12-10 | 197 | 0 | 2 | 199 | Browsers signed in through the enrolment helper (contract (e)); only the 2 `@pending` skip |

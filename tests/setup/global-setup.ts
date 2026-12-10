@@ -1,4 +1,4 @@
-import { appRelease, baseUrl, requireEnv, schemaVersion } from './env';
+import { appRelease, baseUrl, requireEnv, schemaVersion } from '../support/env';
 
 /**
  * Runs once before the tests (not for --list). Fails with a plain sentence, never a stack of detail:

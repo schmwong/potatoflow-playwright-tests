@@ -6,9 +6,16 @@
   "type": "module",
   "scripts": {
     "test": "playwright test",
+    "test:unit": "playwright test -c playwright.unit.config.ts",
     "test:api": "playwright test --project=api",
-    "test:smoke": "playwright test --project=ui --grep @smoke",
+    "test:ui": "playwright test --project=ui",
+    "test:smoke": "playwright test tests/001_smoke",
+    "test:sanity": "playwright test tests/002_sanity",
+    "test:integration": "playwright test tests/003_integration",
+    "test:e2e": "playwright test tests/004_e2e",
     "list": "playwright test --list",
+    "check": "node scripts/check-structure.mjs",
+    "docs:inventory": "node scripts/list-components.mjs",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
