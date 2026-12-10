@@ -8,6 +8,7 @@ export const MEMORY = {
   glidesSoFar: 'how many cards had glided',
   density: 'the density of the order list',
   invoiceNumber: 'the number of an invoice',
+  invoiceTotal: 'the sum the total of an invoice shows',
   theAnswer: 'the latest answer from the server',
   theFirstAnswer: 'the first answer from the server',
   everythingPulled: 'the text of every bundle pulled',
