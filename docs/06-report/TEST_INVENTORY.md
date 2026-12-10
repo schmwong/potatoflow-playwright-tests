@@ -1,7 +1,7 @@
 # Test inventory
 
 **Last updated:** 2026-12-11  **Last run:** 2026-12-11, through the harness against the paired application branch
-`fix/db-worker-opfs-lock-and-zero-state`, contract 2026-12-11 (c): 201 passed, 0 failed, 2 skipped (203 tests); unit specs 19 passed.
+`fix/desktop-invoice-sheet-editor`, contract 2026-12-11 (d): 206 passed, 0 failed, 2 skipped (208 tests); unit specs 19 passed.
 
 The signed-in browser tests run on browsers signed in through the run's enrolment helper. The 2 skips are the `@pending`
 placeholders, not written yet. A skip is never counted as a pass.
@@ -12,10 +12,10 @@ placeholders, not written yet. A skip is never counted as a pass.
 |------|--------|-------------------|---------|--------|---------|--------|
 | Unit | `tests/000_unit_test/` | 0 | 0 (no server) | 19 | 0 | 0 |
 | Smoke | `tests/001_smoke/` | 1 | 9 | 10 | 0 | 0 |
-| Sanity | `tests/002_sanity/` | 42 | 30 | 72 | 0 | 0 |
+| Sanity | `tests/002_sanity/` | 42 | 35 | 77 | 0 | 0 |
 | Integration | `tests/003_integration/` | 102 | 15 | 115 | 2 | 0 |
 | E2E | `tests/004_e2e/` | 0 | 4 | 4 | 0 | 0 |
-| **Total (server runs)** | | **145** | **58** | **201** | **2** | **0** |
+| **Total (server runs)** | | **145** | **63** | **206** | **2** | **0** |
 
 Browser smoke: 5 fresh-browser tests and 4 signed-in tests.
 
@@ -29,6 +29,7 @@ Browser smoke: 5 fresh-browser tests and 4 signed-in tests.
 | List cards and touch targets | `002_sanity/cards` | 7 | yes |
 | Sticky headers and the Classic scrubber | `002_sanity/timeline` | 7 | yes |
 | Account menu | `002_sanity/account-menu` | 6 | yes |
+| Editing an issued invoice on the paper | `002_sanity/invoice-edit` | 5 | yes |
 | View preferences | `003_integration/view-preferences` | 6 | yes |
 | What each role sees | `003_integration/role-enforcement` | 3 | yes |
 | The local database across tabs and through the first catch-up | `003_integration/local-database` | 4 | yes (a browser of the test's own) |
@@ -45,3 +46,4 @@ Each sanity module has its `TEST_COVERAGE_PLAN.md` and `TEST_IMPLEMENTATION.md`.
 | 2026-12-10 | 197 | 0 | 2 | 199 | Browsers signed in through the enrolment helper (contract (e)); only the 2 `@pending` skip |
 | 2026-12-11 | 199 | 0 | 3 | 202 | Second-tab Retry and first catch-up totals added, run against `fix/db-worker-opfs-lock-and-zero-state`; the third skip waits for the contract |
 | 2026-12-11 | 201 | 0 | 2 | 203 | Contract 2026-12-11 (c): the `in-use` reason asserted, and Retry while the first tab is open; only the 2 `@pending` skip |
+| 2026-12-11 | 206 | 0 | 2 | 208 | Contract 2026-12-11 (d): an issued invoice edited on the paper on a desktop (5 sanity tests); only the 2 `@pending` skip |
