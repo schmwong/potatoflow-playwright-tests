@@ -50,9 +50,16 @@ export const LandingLocators = {
  */
 export const FIRST_SCREEN_TOTAL_IDS = { orders: 'centre-total-orders', invoices: 'centre-total-invoices' } as const;
 
-/** The loading screen's failure: "PotatoFlow could not open." with the product's own Retry (contract 5.5, "Opening the app"). */
+/**
+ * The loading screen's failure with the product's own Retry (contract 5.5, "Opening the app"). Since 2026-12-11 (c)
+ * `startup-error` always carries `data-reason` (`in-use`, `open-failed`, `connection`), and its words are the `h1` and the
+ * `p` inside it, which have no test ids of their own (contract section 3, "When the local records are in use").
+ */
 export const StartupLocators = {
   failed: byTestId('startup-failed'),
+  error: byTestId('startup-error'),
+  errorHeading: ((page) => page.getByTestId('startup-error').locator('h1')) as Target,
+  errorSentence: ((page) => page.getByTestId('startup-error').locator('p')) as Target,
   retry: byTestId('startup-retry'),
 } as const;
 

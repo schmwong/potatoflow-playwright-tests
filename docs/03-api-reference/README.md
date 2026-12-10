@@ -138,7 +138,7 @@ What a person sees. Self-validating; they compose checks.
 | `questions/enrolment/SetupCode.ts` | SetupCode: the two-digit number the set-up screen shows while a pairing window is open. |
 | `questions/invoices/TheInvoices.ts` | TheInvoices: Questions about the invoice list and an open invoice: where each invoice sits, that a number never changes, and that a note does not repeat its badge (contract 2026-12-09 (a), 2026-12-10 (d)). |
 | `questions/local-database/TheFirstScreenTotals.ts` | TheFirstScreenTotals: what the first screen's two chart totals (`centre-total-orders`, `centre-total-invoices`) showed while they were recorded (`RecordTheNumbers`). |
-| `questions/local-database/TheLoadingScreen.ts` | TheLoadingScreen: what a tab shows after it was refused the local database and Retry was pressed. |
+| `questions/local-database/TheLoadingScreen.ts` | TheLoadingScreen: why a tab was refused the local database, and what it shows after Retry. |
 | `questions/orders/TheCustomerLock.ts` | TheCustomerLock: Questions about the customer lock on ticks, the gathered group and the move bar (contract 5.2b, 2026-12-10 (d)). |
 | `questions/orders/TheOrderCard.ts` | TheOrderCard: Questions about one delivery order card of a customer: its hierarchy, its 48 px touch targets, and where its order sits (contract 5.2b, 2026-12-10 (d)). |
 | `questions/orders/TheOrderList.ts` | TheOrderList: Questions about the delivery order list as a whole: its order, its timeline style, what a viewer and a manager are offered. |

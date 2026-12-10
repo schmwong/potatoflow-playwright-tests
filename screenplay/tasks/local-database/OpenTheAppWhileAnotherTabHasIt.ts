@@ -5,8 +5,8 @@
  * @category Tasks
  *
  * The first tab holds the local database (contract section 3, "OPFS lock"), so the second shows `startup-failed`
- * with the product's Retry (contract 5.5, "Opening the app"). The app may try again by itself for a while before it
- * says so, hence the long wait.
+ * with the product's Retry (contract 5.5, "Opening the app"). The app tries 7 times over about 6 s before it says so
+ * (contract section 3, "When the local records are in use"); the contract asks to allow at least 15 s.
  */
 import type { Actor } from '../../core/Actor';
 import type { Task } from '../../core/Task';
@@ -14,8 +14,8 @@ import { OpenApp } from '../../interactions/OpenApp';
 import { WaitFor } from '../../interactions/WaitFor';
 import { StartupLocators } from '../../ui/locators/enrolment';
 
-/** How long the loading screen may keep trying before it gives up and shows Retry. */
-const GIVES_UP_WITHIN_MS = 60_000;
+/** How long the loading screen may keep trying before it gives up and shows Retry (about 7 s; at least 15 s allowed). */
+const GIVES_UP_WITHIN_MS = 30_000;
 
 export class OpenTheAppWhileAnotherTabHasIt implements Task {
   static now(): OpenTheAppWhileAnotherTabHasIt {
