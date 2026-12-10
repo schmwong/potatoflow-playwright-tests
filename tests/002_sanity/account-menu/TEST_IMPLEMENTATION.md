@@ -1,6 +1,6 @@
 # Account menu: test implementation
 
-**Suite:** Sanity (`tests/002_sanity/account-menu/`)  **Status:** Written; not yet run against a signed-in browser  **Updated:** 2026-12-10
+**Suite:** Sanity (`tests/002_sanity/account-menu/`)  **Status:** Complete; runs against a browser signed in through the enrolment helper  **Updated:** 2026-12-10
 
 **File:** `account_menu.spec.ts` (6 tests, tags `@sanity`, `@needs-identity`, `@account`, fixture `manager`). `beforeEach` opens the app.
 

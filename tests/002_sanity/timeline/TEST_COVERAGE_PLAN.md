@@ -26,4 +26,4 @@ Tests 4 to 6 skip, with the reason stated, when the world has orders in a single
 ## Gaps and questions for the contract
 
 - The Ruler timeline's slider behaviour is not described as a slider; it is not covered here.
-- The seven-year keyset jump needs a seed that spans years (see `tests/003_integration/pending/`).
+- The seven-year jump (`orders-back-to-latest`) can now run on the seven-year world (`npm run e2e:serve:uat`); it is not written yet (see `tests/003_integration/pending/`). The End, Home and ArrowDown tests need the list to span two months: in the small world the orders the suite makes do that.

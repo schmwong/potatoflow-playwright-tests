@@ -73,8 +73,9 @@ npm run e2e:serve -- npm --prefix <path-to-this-repo> test
   `checks`, `bdd`, `fixtures`, `support`, and `ui/locators` (every selector) with `ui/removed-ids.ts` (ids the contract removed).
 - Tier tags (one per test): `@smoke` boots and loads; `@sanity` one rule of a feature; `@integration` parts that must agree; `@e2e` a whole journey.
   Other tags: `@api`, `@rbac`, `@needs-identity`, `@pending`, `@fresh-browser`, and one per domain.
-- Signed-in browser tests need `E2E_STORAGE_STATE_<PERSON>` (for example `..._MANAGER_ANNA`) pointing to a stored browser state file, which the
-  contract does not yet provide; without it they are skipped with the reason. Keep such files out of git (`playwright/.auth/` is ignored).
+- Signed-in browser tests sign a browser in the real way through the run's enrolment helper (`E2E_CONTROL_URL`), once per worker and
+  person (`screenplay/fixtures/enrolment.fixture.ts`). There is no stored browser state: a signed-in browser cannot be saved and replayed.
+  `npm run e2e:serve:uat -- <test command>` in the application repository runs the same tests on the seven-year world.
 - Rules and the reasons: `docs/01-strategy/README.md` and `docs/adr/2026-12-10/150000-screenplay-in-the-spec-code.md`.
   Component inventory: `docs/03-api-reference/README.md`. Counts: `docs/06-report/TEST_INVENTORY.md`.
 

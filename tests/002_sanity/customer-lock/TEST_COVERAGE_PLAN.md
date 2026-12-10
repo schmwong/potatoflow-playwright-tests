@@ -1,7 +1,7 @@
 # Customer lock on ticks: test coverage plan
 
 **Suite:** Sanity (`tests/002_sanity/customer-lock/`)  **Source:** contract 5.2b, "Customer lock on ticks" (2026-12-10 (d))
-**Test cases:** 10  **Fixture:** `manager` (skips with a stated reason without a browser identity)  **Updated:** 2026-12-10
+**Test cases:** 10  **Fixture:** `manager` (enrolled once per worker)  **Updated:** 2026-12-10
 
 Ticking a delivery order on a draft invoice locks the list to that customer. Ticking, gathering and letting go write nothing.
 Background for every test (Given): the manager has 2 orders for customer Alpha and 1 for customer Beta, and has the delivery orders open.
@@ -31,5 +31,4 @@ Background for every test (Given): the manager has 2 orders for customer Alpha a
 
 ## Gaps and questions for the contract
 
-- A contract run cannot enrol a browser as a seeded person, so these tests skip until `E2E_STORAGE_STATE_MANAGER_ANNA` names a state file.
-- The ids of the order sheet and the Move to Existing Draft dialog (`billed-name`, `orders-move-target`, `orders-move-confirm`, ...) are used as written in the contract; they have not been run against a signed-in browser.
+- The ids of the order sheet and the Move to Existing Draft chooser (`billed-name`, `order-address`, `orders-move-target`, `orders-move-confirm`, ...) were seen on the live screens on 2026-12-10 and pass.

@@ -1,6 +1,6 @@
 # Customer lock on ticks: test implementation
 
-**Suite:** Sanity (`tests/002_sanity/customer-lock/`)  **Status:** Written; not yet run against a signed-in browser  **Updated:** 2026-12-10
+**Suite:** Sanity (`tests/002_sanity/customer-lock/`)  **Status:** Complete; runs against a browser signed in through the enrolment helper  **Updated:** 2026-12-10
 
 **File:** `orders_customer-lock.spec.ts` (10 tests, tags `@sanity`, `@needs-identity`, `@orders`, fixture `manager`).
 `beforeEach` is the Background: customers are built by `CustomerBuilder`, orders are made through the screens, and the app is reloaded to the order list.

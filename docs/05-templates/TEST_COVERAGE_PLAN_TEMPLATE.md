@@ -39,7 +39,7 @@ One When and one Then per test (or per `test.step`). Several preconditions go in
 
 | Scenario | Fixture | Notes |
 |----------|---------|-------|
-| A signed-in manager | `manager` | Skips with a stated reason when no browser identity is supplied |
+| A signed-in manager | `manager` | Anna (Mei in the seven-year world), enrolled once per worker; a new actor per test |
 | A browser with nothing stored | `visitor` | Runs in every contract run |
 | HTTP routes as a seeded person | `apiActor(person)` | Always possible in a contract run |
 

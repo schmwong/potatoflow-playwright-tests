@@ -63,11 +63,25 @@ Naming: `{domain}-smoke_{scope}.spec.ts`, `{domain}_{feature}.spec.ts`, `{domain
 
 ## Identity and isolation
 
-The harness gives one throw-away server and database per run on a loopback address. Each test gets its own page, browser context
-and request context. Seeded people reach the server by the `Authorization` header in `E2E_AUTH_<PERSON>`. A **signed-in browser**
-needs a Playwright storage state in `E2E_STORAGE_STATE_<PERSON>`; a contract run cannot enrol a browser as a seeded person
-(contract section 2, "Missing"), so tests that need one skip with that reason stated, and run when the variable is supplied.
-Whether a storage state also carries the app's origin-private storage is not verified.
+The harness gives one throw-away server and database per run on a loopback address. HTTP specs reach the server as a seeded person
+with the `Authorization` header in `E2E_AUTH_<PERSON>` (HTTP only).
+
+A **signed-in browser** is made the real way (contract section 3, "Signing a browser in"): `EnrolDevice` asks the run's enrolment
+helper (`E2E_CONTROL_URL`, the `UseControlApi` ability) to open a pairing window, opens the app, reads `setup-code`, approves it,
+and picks the person's tile. It cannot be saved and replayed: the device keys are non-extractable `CryptoKey`s, the token rotates and
+the data lives in OPFS, none of which `storageState` carries. So:
+
+- **One context and one page per (worker, person)**, enrolled on first use and kept for the whole worker
+  (`screenplay/fixtures/enrolment.fixture.ts`: `annaPage`, `benPage`, `vicPage`, `adminPage`, `meiPage`, `managerPage`). The server allows
+  about six enrolments a minute and the admin once per run; a worker restarted after a failure enrols again.
+- **A new actor per test** (`manager`, `viewer` in `test-fixtures.ts`, as the kit's actor fixtures), on that page, after
+  `BrowseTheWeb.startAfresh()` has left the app, forgotten the view preferences and dropped any emulated motion. Each test opens the app
+  in its Given; a set-up browser opens on the picker, so `OpenTheApp` and `ReloadThePage` pick the person again.
+- **The OPFS lock**: one PotatoFlow page per context. `PickTheProfile` waits for the sync line to read "Up to date" before a test
+  goes on, and `WaitForTheAppToOpen` presses the product's Retry if a load still meets "PotatoFlow could not open.".
+- The **visitor** keeps a fresh context per test: it is the browser nobody is set up on.
+
+In the seven-year world (`npm run e2e:serve:uat`) the manager is Mei, not Anna, and enrolment waits for the first sync.
 
 Tests that need orders make their own through the screens, billed to a customer built by `CustomerBuilder`, so tests never meet
 each other's orders.

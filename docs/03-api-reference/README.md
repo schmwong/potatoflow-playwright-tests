@@ -25,6 +25,7 @@ What an actor can do: drive a browser, call the HTTP routes.
 |------|------------|
 | `abilities/BrowseTheWeb.ts` | BrowseTheWeb: the ability to drive one browser page. |
 | `abilities/CallAPI.ts` | CallAPI: the ability to call the app's HTTP routes as one seeded person (contract section 3: identity is the `E2E_AUTH_<PERSON>` header, added on each call, never stored on the context). |
+| `abilities/UseControlApi.ts` | UseControlApi: the ability to play the person who approves a new browser, through the run's enrolment helper at `E2E_CONTROL_URL` (contract section 3, "Signing a browser in"). |
 
 ## Interactions
 
@@ -38,9 +39,12 @@ One Playwright action on one element. They take a Target from `ui/locators`.
 | `interactions/Focus.ts` | Focus: atomic interaction, move keyboard focus to a target without pressing it. |
 | `interactions/Hover.ts` | Hover: atomic interaction, rest the mouse on a target. |
 | `interactions/OpenApp.ts` | OpenApp: atomic interaction, load the app at "/" (the app is one page; screens are not addresses). |
+| `interactions/Pairing.ts` | Pairing interactions: one call each to the enrolment helper (`POST /enrol`, `/approve`, `/abandon`). |
+| `interactions/Pause.ts` | Pause: atomic interaction, let time pass on purpose. |
 | `interactions/Press.ts` | Press: atomic interaction on the keyboard: press a key, or hold one down and let go. |
 | `interactions/ReloadPage.ts` | ReloadPage: atomic interaction, reload the page (what is kept on this computer must survive it). |
 | `interactions/TurnWheel.ts` | TurnWheel: atomic interaction, turn the mouse wheel where the mouse already is. |
+| `interactions/WaitFor.ts` | WaitFor: atomic interaction, wait until a target is on the screen (or reads a number big enough). |
 
 ## Tasks
 
@@ -48,19 +52,22 @@ What a person does, grouped by domain. A task composes interactions and other ta
 
 | File | What it is |
 |------|------------|
+| `tasks/enrolment/EnrolDevice.ts` | EnrolDevice: sign a fresh browser context in as a seeded person, the real way, with the run's enrolment helper playing the person who approves (contract section 3, "Signing a browser in"). |
 | `tasks/invoices/GoBackFromTheInvoice.ts` | GoBackFromTheInvoice: press Back on an open invoice to return to the invoice list. |
 | `tasks/invoices/IssueTheInvoice.ts` | IssueTheInvoice: press Issue invoice. |
 | `tasks/invoices/NoteTheInvoiceNumber.ts` | NoteTheInvoiceNumber: remember the number on a customer issued invoice card, to compare later. |
 | `tasks/invoices/OpenTheInvoice.ts` | OpenTheInvoice: open a customer invoice that is in one state (draft or issued) from the invoice list. |
 | `tasks/invoices/PressThenConfirm.ts` | PressThenConfirm: task, press a button that asks "are you sure" and press its confirm. |
-| `tasks/invoices/UndoTheVoid.ts` | UndoTheVoid: undo a voided invoice and confirm; it goes back to a draft that can be issued again. |
+| `tasks/invoices/UndoTheVoid.ts` | UndoTheVoid: undo a voided invoice and confirm. |
 | `tasks/invoices/VoidTheInvoice.ts` | VoidTheInvoice: void the open invoice and confirm. |
 | `tasks/navigation/GoBackToTheFirstScreen.ts` | GoBackToTheFirstScreen: press Back on whichever list is open. |
 | `tasks/navigation/OpenTheApp.ts` | OpenTheApp: load the app. |
 | `tasks/navigation/OpenTheInvoicesList.ts` | OpenTheInvoicesList: from the first screen, open the invoices. |
 | `tasks/navigation/OpenTheOrdersList.ts` | OpenTheOrdersList: from the first screen, open the delivery orders. |
+| `tasks/navigation/PickTheProfile.ts` | PickTheProfile: on the picker, press a person's tile and wait for the screen they land on. |
 | `tasks/navigation/ReloadThePage.ts` | ReloadThePage: reload the page, to see what the app kept (the Ruler or the density) across a reload. |
 | `tasks/navigation/TryAgainOnTheSetUpScreen.ts` | TryAgainOnTheSetUpScreen: press Try again on the set-up screen. |
+| `tasks/navigation/WaitForTheAppToOpen.ts` | WaitForTheAppToOpen: after a load or reload, wait until the app shows a screen; if it says "PotatoFlow could not open.", press the product's own Retry after a short pause. |
 | `tasks/orders/FillOrderSheet.ts` | FillOrderSheet: task, fill the new order sheet: who is billed, the delivery address "same as billed", and the first line. |
 | `tasks/orders/GoBackFromTheOrder.ts` | GoBackFromTheOrder: press Back on an open order to return to the list. |
 | `tasks/orders/NoteHowManyCardsHaveGlided.ts` | NoteHowManyCardsHaveGlided: remember the animation count so far, to compare after a tick. |
@@ -120,8 +127,10 @@ What a person sees. Self-validating; they compose checks.
 | `questions/account/TheAccountMenu.ts` | TheAccountMenu: Questions about the account menu with Timeline style and Card density, and about the density the lists keep (contract 5.2c, 5.2d, 2026-12-10 (d)). |
 | `questions/common/AttributeOf.ts` | AttributeOf: data question, an attribute of one target, or of every match in page order. |
 | `questions/common/GlidesSoFar.ts` | GlidesSoFar: data question, how many animations the page has started since it loaded (counted by the page instrument in BrowseTheWeb). |
+| `questions/common/IsShown.ts` | IsShown: is a target on the screen right now? A data question for a task that must choose its next step. |
 | `questions/common/Observation.ts` | Observation: a self-validating Question: a sentence about what the actor sees, which passes or throws. |
 | `questions/common/TextOf.ts` | TextOf: data question, the words of a target as a person reads them. |
+| `questions/enrolment/SetupCode.ts` | SetupCode: the two-digit number the set-up screen shows while a pairing window is open. |
 | `questions/invoices/TheInvoices.ts` | TheInvoices: Questions about the invoice list and an open invoice: where each invoice sits, that a number never changes, and that a note does not repeat its badge (contract 2026-12-09 (a), 2026-12-10 (d)). |
 | `questions/orders/TheCustomerLock.ts` | TheCustomerLock: Questions about the customer lock on ticks, the gathered group and the move bar (contract 5.2b, 2026-12-10 (d)). |
 | `questions/orders/TheOrderCard.ts` | TheOrderCard: Questions about one delivery order card of a customer: its hierarchy, its 48 px touch targets, and where its order sits (contract 5.2b, 2026-12-10 (d)). |
@@ -166,7 +175,7 @@ The actors a spec is handed.
 
 | File | What it is |
 |------|------------|
-| `fixtures/identities.ts` | Role profiles: which seeded person stands for a role, and where that person's browser state comes from. |
+| `fixtures/enrolment.fixture.ts` | Worker-scoped fixtures that give each seeded person one signed-in browser page for the whole worker. |
 | `fixtures/test-fixtures.ts` | Playwright test fixtures that hand each spec its Screenplay actors. |
 
 ## Support
@@ -186,11 +195,12 @@ Every selector lives here.
 | File | What it is |
 |------|------------|
 | `ui/locators/byTestId.ts` | Builds a Target from a `data-testid`. |
+| `ui/locators/enrolment.ts` | Locators for signing a browser in: the set-up screen, the picker and the screen a person lands on. |
 | `ui/locators/invoices.ts` | Locators for the invoice list and an invoice screen (contract 5.5.5, 5.5.6). |
 | `ui/locators/order-sheet.ts` | Locators for a new order sheet (contract 5.5.1, 5.5.4). |
 | `ui/locators/orders.ts` | Locators for the delivery order list: cards, the customer lock on ticks, the gathered group and the move bar (contract 5.2b, 2026-12-10 (d)). |
-| `ui/locators/shell.ts` | Locators for the screens, the set-up screen, the first screen, the account menu and the pinned stack. |
+| `ui/locators/shell.ts` | Locators for the screens, the first screen, the account menu and the pinned stack. |
 | `ui/locators/timeline.ts` | Locators for the Classic scrubber, a keyboard slider since 2026-12-10 (contract 5.2d). |
 | `ui/removed-ids.ts` | Test ids and words the app no longer has, so no scenario can quietly depend on them again. |
 
-120 files.
+130 files.
