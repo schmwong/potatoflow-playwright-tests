@@ -1,11 +1,11 @@
 # PotatoFlow end-to-end contract
 
-**Contract version 2026-12-10 (d)** (see the changelog at the end). Black-box interface only: how a run is started, what is seeded, the HTTP routes tests may call, and the screens, test ids and
+**Contract version 2026-12-10 (e)** (see the changelog at the end). Black-box interface only: how a run is started, what is seeded, the HTTP routes tests may call, and the screens, test ids and
 visible states a browser test can drive. It holds no source, schema, secrets or private design detail. If a test needs something that is not here, say so and ask
 the user to have it added; do not look for it elsewhere.
 
-Status of the pieces: the run harness, the HTTP routes and the screens below exist today. **Browser-driven tests of orders and invoices are blocked by one missing
-piece** (section 2, "Missing"): a browser cannot yet become a seeded person.
+Status of the pieces: the run harness, the HTTP routes and the screens below exist today. Since 2026-12-10 (e) a browser becomes a seeded person
+through the enrolment helper at `E2E_CONTROL_URL` (section 3, "Signing a browser in").
 
 ## Ground rules
 
@@ -29,7 +29,7 @@ Run these in the **root folder of the application repository**:
 | after any change | `npm run build` | makes the static app the run serves. Without it the run stops at start-up with `BUILD_MISSING` (unless `--api-only`) |
 | a run | `npm run e2e:serve -- <test command>` | starts the run, runs your command with the variables below set, stops the run, and exits with your command's exit code. It works the same on Windows, Linux and macOS: on Windows the test command may be `npm`, `npx` or any other program on PATH (for example `npm --prefix <folder> test`) |
 
-Options before the command: `--api-only` (no app, API routes only) and `--build-dir <folder>` (serve another build, for example a candidate). With **no** command it prints the variables as JSON and serves until Ctrl+C.
+Options before the command: `--api-only` (no app, API routes only), `--build-dir <folder>` (serve another build, for example a candidate), `--seed uat` (start on the seven-year UAT world, 2020-01 to 2026-12, instead of the small fixed one; `npm run e2e:serve:uat -- <test command>` is the same) and `--today YYYY-MM-DD` (the day the UAT world is made from; default `2026-12-10`). With **no** command it prints the variables as JSON and serves until Ctrl+C.
 `KEEP=1` keeps the run's folder for a developer (never in CI).
 
 | Question | Answer |
@@ -37,7 +37,7 @@ Options before the command: `--api-only` (no app, API routes only) and `--build-
 | Port | Chosen free per run, on the loopback address only. **There is no port variable to set**: read `E2E_BASE_URL` |
 | Database | A fresh copy per run in a temporary folder, deleted when the run ends. **There is no path variable to set**; the seed's contents are in the file named by `E2E_SEED_SUMMARY` |
 | Ready | The command prints `ready at <E2E_BASE_URL>` to standard error, then `GET <E2E_BASE_URL>/healthz` answers `200` with `{ "status": "ok" }` (`503` with `"unhealthy"` if the database fails). Poll it before the first test |
-| Variables | `E2E_BASE_URL`, `E2E_APP_RELEASE`, `E2E_SCHEMA_VERSION`, `E2E_SEED_SUMMARY`, and one `E2E_AUTH_<PERSON>` per seeded person (see section 3) |
+| Variables | `E2E_BASE_URL`, `E2E_APP_RELEASE`, `E2E_SCHEMA_VERSION`, `E2E_SEED_SUMMARY`, `E2E_SEED_WORLD`, `E2E_CONTROL_URL`, `E2E_SEED_TODAY` (UAT world only), and one `E2E_AUTH_<PERSON>` per seeded person (see section 3) |
 | Failures | Exit code `2` with `e2e <run id>: <fixed code>` on standard error if the run itself cannot start. Exit code `127` with `e2e <run id>: the command could not be started` if the run started but your test command could not be launched (a name that is not on PATH). Nothing else is printed |
 
 **For a developer running the app by hand** (not for tests and not for the gate): the backend listens on `127.0.0.1:3000` and answers `GET /healthz` the same way; `PORT` changes the port, and a second environment variable sets the path of the database file (its name is in the developer guide, not here: the contract does not publish server-side setting names). The app is served at `http://localhost:5173/` and forwards `/api` to the backend. A normal run needs a sign-in mode and a tenant secret from a local settings file, which is why tests use `e2e:serve` instead. Do not set these in a test.
@@ -47,7 +47,8 @@ Options before the command: `--api-only` (no app, API routes only) and `--build-
 | Need | Today |
 |---|---|
 | A fresh, isolated server and database for every run | **Exists**: `e2e:serve` |
-| Known data to start from | **Exists**: the fixed world in section 3, with its summary file |
+| Known data to start from | **Exists**: the small fixed world in section 3, with its summary file; or the seven-year UAT world (`--seed uat`) |
+| A real browser signed in as a seeded person | **Exists** (2026-12-10 (e)): the enrolment helper at `E2E_CONTROL_URL` ("Signing a browser in" in section 3). There is no `storageState` for it |
 | Reset or reseed a running server | **Does not exist, on purpose** (ground rule 1): start a new run |
 | `/api/test/*` endpoints, or any HTTP seed route | **Do not exist.** Do not write a test that calls one |
 | A command-line seed hook for tests | **Does not exist** beyond the run itself |
@@ -58,9 +59,11 @@ What the seed does **not** contain, which UI tests may therefore have to create 
 - **No two customers with the same name.** The disambiguation in section 5 can only be seen after a test adds a second customer of the same name (the order form's inline "new customer").
 - **No order that is on a paid invoice, a voided order, or an order on a second draft.** Make them through the screens.
 
-**Missing for browser-driven tests (an app-side decision, nothing is promised):** the run gives a browser no way to *be* a seeded person. The `E2E_AUTH_<PERSON>` headers work for HTTP calls only; the app in a browser signs in through its own set-up (section 5). That set-up needs one step at the server's console, which a test cannot do, and a contract run has no pairing step at all (it uses the development sign-in), so a fresh browser's set-up screen cannot even show its number (section 5.1). A test-only way to enrol a browser as a seeded person, or a seed that adds the items above, would be an app-side addition and, if it were an endpoint, would need the owner to relax ground rule 1. Until then, **browser-driven tests of orders and invoices cannot be written against the contract**; tests of the HTTP routes and of the signed-out screens can.
+**Browser-driven tests (since 2026-12-10 (e)):** the `E2E_AUTH_<PERSON>` headers work for HTTP calls only. A browser becomes a seeded person through the app's own set-up (section 5.1), with the enrolment helper at `E2E_CONTROL_URL` playing the person who approves: see "Signing a browser in" in section 3. The helper is part of the run, not an endpoint of the server, so ground rule 1 is unchanged. Before 2026-12-10 (e) a run had no pairing step and browser-driven tests of orders and invoices could not be written.
 
 ## 3. The seeded world
+
+browser in, and the seven-year UAT world, were added on 2026-12-10 (changelog entry (e) in this document; accepted by the owner on 2026-12-10).
 
 ### What a run is given
 
@@ -76,11 +79,17 @@ The harness gives the tests these environment variables (names are the contract;
 | `E2E_APP_RELEASE` | The value to send as `appRelease` in the request envelope |
 | `E2E_SCHEMA_VERSION` | The value to send as `schemaVersion` in the request envelope |
 | `E2E_SEED_SUMMARY` | The path of a small JSON file describing the seed data (shape below). Read it; never write to it |
-| `E2E_AUTH_<PERSON>` | A ready-made `Authorization` header value for the seed person named in the table below, for example `E2E_AUTH_MANAGER_ANNA`. Tests never build this value themselves |
+| `E2E_AUTH_<PERSON>` | A ready-made `Authorization` header value for the seed person named in the table below, for example `E2E_AUTH_MANAGER_ANNA`. Tests never build this value themselves. **For HTTP calls only**: a browser signs in through `E2E_CONTROL_URL` |
+| `E2E_SEED_WORLD` | `e2e` (the small fixed world below, the default) or `uat` (the seven-year world, "The seven-year UAT world" below) |
+| `E2E_SEED_TODAY` | Only in the `uat` world: the day it was made from, `YYYY-MM-DD` (default `2026-12-10`). Pin the browser clock to it when a test depends on "today" |
+| `E2E_CONTROL_URL` | The enrolment helper ("Signing a browser in" below), on its own loopback port. **Not** the app's origin: never open it in a page |
 
 The app repository's pipeline starts the run and then runs the test command with these variables set; when the command ends, the run is torn down and the command's exit code is the result.
 A developer starts the very same run on their own machine, so a failure reproduces locally. A developer may ask for the run's folder to be kept for inspection (`KEEP=1`); that is ignored in CI.
 Only the app repository's pipeline can start a run, because it needs the app's source; the public Playwright repository never receives source, a database file or the seed script.
+
+Start a run with the small world: `npm run e2e:serve -- <test command>`. With the seven-year world: `npm run e2e:serve:uat -- <test command>`
+(the same as `npm run e2e:serve -- --seed uat -- <test command>`); add `--today YYYY-MM-DD` before the command to make it from another day.
 
 ### The people (seed identities)
 
@@ -96,6 +105,8 @@ Ids are plain text. Roles are the product's three: `viewer`, `manager`, `account
 Anna and Ben are on different devices so two-device sync can be tested. Anna and Vic share a device, as family members do.
 
 An `account_admin` never touches orders or invoices: every ledger route answers it with `NOT_ALLOWED`. A `viewer` reads but does not change business records.
+**There is no `operator` role** and none may be invented in a test: an "operator" in a test plan is a `manager` (makes and changes orders and invoices) or a
+`viewer` (reads only).
 
 ### The business data
 
@@ -125,20 +136,120 @@ Ids are text made by the app and are not part of the contract; **read them from 
 **Case matters.** An invoice's `status` (in `invoices` and inside an order's `invoice`) is **upper case**: `ISSUED` or `DRAFT`, never `issued` or `draft`. `plays` and a person's `role` (`account_admin`, `manager`, `viewer`) are lower case.
 A printed delivery order never shows a price, a discount, a surcharge or the billed party.
 
+### The seven-year UAT world (`E2E_SEED_WORLD=uat`)
+
+The same world `npm run uat` makes for a person trying the app by hand, built fresh inside the run folder: about 1,400 delivery orders over
+**84 calendar months, 2020-01 to 2026-12** (with the default day), busy, normal, quiet and **empty** months (`2020-04`, `2020-05`, `2022-07`,
+`2024-08` have no orders at all), running numbers `DO-000001` and `INV-000001` upwards, orders in every bucket, voided orders and their
+replacements, and draft invoices. It is for tests that need volume and history: the timeline scrubber's year marks and jumps, long lists,
+search over many customers. It is made from a day, not the clock, so every run with the same `--today` is the same world.
+
+It never reads or writes the developer's own UAT world (the one `npm run uat` keeps) or its browser profiles, and a developer's price key does not
+reach it (there are no price letters in it).
+
+| Environment name | Person id | Role | Device id the header belongs to |
+|---|---|---|---|
+| `ADMIN` | `owner` | `account_admin` | `e2e-dev-admin` |
+| `MANAGER_MEI` | `u-mei` | `manager` | `e2e-dev-1` |
+| `VIEWER_VIC` | `u-vic` | `viewer` | `e2e-dev-1` |
+
+Its summary file has a different shape (read `world` first):
+
+```json
+{
+  "world":   "uat",
+  "today":   "2026-12-10",
+  "people":  [{ "name": "MANAGER_MEI", "userId": "u-mei", "displayName": "Mei Ling", "role": "manager", "deviceId": "e2e-dev-1" }],
+  "parties": [{ "code": "ACME", "name": "Acme Trading Pte Ltd", "id": "…" }],
+  "counts":  { "parties": 0, "deliveryOrders": 0, "unbilled": 0, "onDraft": 0, "issued": 0, "draftInvoices": 0, "drafts": 0, "prepaid": 0, "alreadyPaid": 0, "voided": 0 },
+  "months":  [{ "month": "2020-01", "orders": 12 }],
+  "span":    { "first": "2020-01", "last": "2026-12" }
+}
+```
+
+`months` lists every calendar month from `span.first` to `span.last`, empty ones with `0`; `orders` counts delivery orders of any status by
+delivery date. Counts are not part of the contract beyond their names: read them, never hard-code them. The small world's summary has
+`"world": "e2e"` and the shape shown above.
+
+Building the seven-year world takes longer than the small one (a whole run started in about 11 seconds on a developer machine on 2026-12-10), once per run.
+
+### Signing a browser in
+
+A browser signs in to PotatoFlow only the real way: it makes its own device key, shows a 2-digit number, and someone allowed to approve taps
+that number; the browser then holds its own token. The run serves that pairing for real. Because a test cannot reach the approving person's
+screen or the server's console, the run gives it a small **enrolment helper** at `E2E_CONTROL_URL` that plays that person, through the same
+code the server uses. It is part of the run, not of the server: it is not under `/api`, it is not on the app's origin, and no server outside a
+run has it (ground rule 1 still holds: there is no `/api/test/*` route anywhere).
+
+| Call | Body | Answer |
+|---|---|---|
+| `POST <E2E_CONTROL_URL>/enrol` | `{ "person": "MANAGER_ANNA" }` (a name from the summary's `people`) | `200 { "pairingId", "expiresAt", "userId", "role" }`: a pairing window is open for that person (for `ADMIN`, the console's window). `404 { "code": "UNKNOWN_PERSON", "people": [...] }`. `409 { "code": "ADMIN_EXISTS" }` when the admin is already set up on a browser in this run |
+| `POST <E2E_CONTROL_URL>/approve` | `{ "pairingId", "code": "42" }` (the number the page shows in `setup-code`) | `200 { "ok": true }`. `409 { "ok": false, "code": "REFUSED" }` for a wrong number (the window is closed for good, as in the product); `409 { "code": "NOT_FOUND" }` if the browser has not asked yet (try again); `409 { "code": "NOT_CURRENT" }` for a window that is not the open one; `400` for a code that is not two digits |
+| `POST <E2E_CONTROL_URL>/abandon` | `{ "pairingId" }` | `200 { "ok": true }`: gives the turn back without approving (use it in a test's clean-up when enrolment failed) |
+| `GET <E2E_CONTROL_URL>/people` | | `200 { "people": [...] }`, the same list as the summary |
+
+The steps for one browser context and one person:
+
+1. `POST /enrol` with the person's name. Do this **before** the page loads, so the set-up screen finds the window open.
+2. Open `E2E_BASE_URL` in a **fresh** browser context. It shows `screen-setup` and, after a moment, the number in `setup-code`. (If the page
+   loaded before step 1 it shows `setup-problem`; press `setup-try-again`.)
+3. `POST /approve` with the `pairingId` from step 1 and the text of `setup-code`.
+4. Within a few seconds the page moves on to `screen-picker` with one tile, `profile-<userId>`. Click it: a manager or viewer lands on
+   `screen-home` (wide window: the Action Centre, `screen-centre`), the account admin on `screen-people`.
+5. The first sync then fills the browser's own copy of the data. In the small world that is immediate. In the seven-year world wait for it,
+   for example for `centre-total-orders` to read the number of orders plus unsaved drafts, before asserting on the lists (allow up to
+   about 3 minutes on a slow machine).
+
+Rules that follow from the product, not from the helper:
+
+- **One window at a time.** The product has one pairing window at a time, so the helper queues: a second `/enrol` (from another worker)
+  waits until the first is approved, abandoned or has run out (2 minutes). Calling it from parallel workers is safe; they take turns.
+- **The account admin once per run.** The console sets up the admin on one browser only; a second `/enrol` for `ADMIN` in the same run
+  answers `ADMIN_EXISTS`. Managers and viewers can be enrolled on as many browsers as needed.
+- **About six enrolments a minute.** The server allows 30 unsigned pairing calls a minute in total, and one enrolment makes about five.
+  Past that the page shows `setup-problem` ("Too many tries…"). Enrol once per worker and per person, not once per test.
+- **Two people on one browser** is the product's "Add Person" (account menu, `home-add-person`, then `setup-back` to the picker): enrol the
+  second person the same way while that browser shows `screen-setup`.
+
+### Why `storageState` cannot carry a signed-in browser
+
+Playwright's `storageState` saves cookies and `localStorage` (and, if asked, IndexedDB records it can turn into JSON). A signed-in
+PotatoFlow browser keeps nothing in cookies or `localStorage` that matters:
+
+| What | Where it lives | Carried by `storageState`? |
+|---|---|---|
+| The device's signing key and the key that seals the local database | IndexedDB (`potatoflow-keys`), as non-extractable `CryptoKey` objects | **No**: a `CryptoKey` cannot be written out as JSON, and must not be |
+| The person's token | the same IndexedDB store; it **rotates** (at most hourly) | **No**, and replaying an old token from a second browser is treated as a copied device: the server revokes that person on that device |
+| The app's own database (orders, invoices, the outbox) | the origin-private file system (OPFS), SQLite in a worker | **No**: OPFS is not part of `storageState` in any browser |
+
+So there is **no `E2E_STORAGE_STATE_<PERSON>`** and none should be made. Every **new browser context starts empty** and must be enrolled
+(steps above). To pay for enrolment once, keep one context per worker and person for the whole worker (a worker-scoped fixture) and open
+new pages in it; reloading a page in the same context keeps everything.
+
+**OPFS lock, one context at a time.** The local database holds an exclusive handle on its OPFS files while a page has it open. Two pages
+of the same context open together, or a reload fired while the previous page is still opening, can show "PotatoFlow could not open."
+(`startup-failed` on `screen-loading`). Keep one PotatoFlow page per context at a time, wait for a screen root (`screen-home`, `screen-centre`,
+`screen-people`, `screen-setup`) before reloading, and never use `launchPersistentContext` on a profile folder another browser has open
+(the developer's `npm run uat` profiles in particular). Separate contexts never share OPFS, so parallel workers do not contend.
+
 ### What these runs cannot prove
 
-Runs sign in with a **development-only sign-in**: the harness hands over a ready-made header and the server trusts it. So these tests **do not**
-exercise real device pairing, request signing, token rotation, revocation of a device or person, or the effect of switching a person off. Those are
-covered by private tests in the app repository. Under the development sign-in, switching a person off or changing their role does not change what
-that person's header can do. Do not write a test that expects it to.
+API calls sign in with a **development-only sign-in**: the harness hands over a ready-made header and the server trusts it. So HTTP tests **do not**
+exercise request signing, token rotation, revocation of a device or person, or the effect of switching a person off. Those are covered by private
+tests in the app repository. Under the development sign-in, switching a person off or changing their role does not change what that person's header
+can do. Do not write a test that expects it to.
 
-The development sign-in exists only in a server started for tests. A production server refuses to start with it.
+A browser enrolled through `E2E_CONTROL_URL` **does** use the real sign-in (its own key, signed requests, rotating tokens), so the role a browser
+gets is the directory's, and the server enforces it on every request. The approving step itself (the account admin's `screen-pairing`, or the
+console) is played by the helper and is not exercised.
+
+The development sign-in exists only in a server started for tests, where it sits beside the real one. A production server refuses to start with it.
 
 ### Open
 
-- **How a browser-driven test signs in.** There are no screens, and the browser app does not use the development sign-in on its own. When the
-  first screens exist this must be decided (for example a build option that exists only in test builds). Nothing is promised until then.
 - **The post-deploy smoke suite** on a candidate or staging address: undecided.
+- **A ready-made, already-synced browser** (to skip step 5 in the seven-year world) does not exist: see "Why `storageState` cannot carry a
+  signed-in browser".
 
 ## 4. HTTP routes tests may call
 
@@ -240,6 +351,7 @@ Only `INTERNAL` carries an `incident` id. A malformed body is `BAD_REQUEST`, nev
 
 The app is one page at `/`. Moving between screens never changes the address, so a test finds its place by the root of the screen.
 Each screen's root is `data-testid="screen-<name>"`: `loading`, `setup`, `picker`, `home`, `people`, `add-name`, `add-role`, `pairing`, `letterhead`, `settings`, `issuer`, `orders`, `order`, `invoices`, `invoice`, `invoice-edit`. The two paper views use `print-do` and `print-invoice` instead.
+Every screen's big title is `screen-title` (an `h1`; from 2026-12-10 (e)). Where the title holds a document number, the number is also its own element inside it, looking the same: `invoice-number` on `screen-invoice` ("Invoice INV-000033": `invoice-number` reads `INV-000033`; absent on a draft, which has no number) and `invoice-edit-number` on `screen-invoice-edit` ("Edit INV-000033"). On a wide window the paper repeats the number as `invoice-paper-number`.
 
 **Read section 5.5 first for the desktop order sheet, the desktop lists and the invoice screens: it is the state as of 2026-11-29 and wins over any row in 5.1 to 5.4 that says otherwise** (5.5.12 lists the ids that no longer exist). Rows in 5.2a to 5.2b that name `order-save-list`, `orders-open`, `invoice-edit-discard`, "Draft (unsaved)", "Open (unbilled)", "Customer Copy" or the `picker-*` boxes on the desktop sheet describe earlier versions.
 
@@ -249,7 +361,7 @@ Find things by `data-testid`. The visible words below are the ones the contract 
 
 | Screen / element | Test id | Visible text and state |
 |---|---|---|
-| Nobody is set up on this browser | `screen-setup` | Title "Set up PotatoFlow here". It then shows **one of two things**: where the server offers pairing (a normal run, **not a contract run**), the 2-digit number as `setup-code`; otherwise `setup-problem` (one plain sentence) with `setup-try-again` ("Try again"). `setup-back` ("Go back") is there **only when at least one person is already set up on this browser** |
+| Nobody is set up on this browser | `screen-setup` | Title "Set up PotatoFlow here". It then shows **one of two things**: while a pairing window is open (in a contract run: after `POST <E2E_CONTROL_URL>/enrol`), the 2-digit number as `setup-code`; otherwise `setup-problem` (one plain sentence) with `setup-try-again` ("Try again"). `setup-back` ("Go back") is there **only when at least one person is already set up on this browser** |
 | Picker | `screen-picker` | Shown only when at least one person is set up on this browser. Title "Who is using PotatoFlow?"; **one tile per person already set up here and nothing else** (no "Someone new" or "add" tile): `profile-<personId>`, drawn as a grid of large rounded tiles (from 2026-12-08 (c)): the role's picture, the name and, under it, the role (`profile-<personId>-role`: Manager, Viewer or "Looks after PotatoFlow"). Before 2026-12-08 (c) only the account admin's tile had a role line and the tiles were a plain list |
 | Home (manager, viewer) | `screen-home` | Title "Hello, <name>."; buttons `home-orders` ("Delivery orders") and `home-invoices` ("Invoices"). **The account menu** is top right (see section 5.2c): `switch-person` ("Switch Person", back to the picker, no password), `home-invoice-computer` ("Invoice Computer", managers only) and `home-add-person` ("Add Person"; signs the current person out and opens `screen-setup`, with `setup-back` (to the picker)) are entries of that menu, in the DOM **only while it is open**. Before 2026-12-08 (b) they were three buttons on this screen ("Switch person", "Invoice computer", "Set up another person here" with a hint) |
 | People (account admin) | `screen-people` | Title "People"; `open-letterhead` ("Letterhead"), `open-settings` ("Settings"), `add-person` ("Add a person"), `home-add-person` ("Set up another person here", same behaviour as on Home), a row `person-<personId>` per person with `add-device-<personId>` ("Add a phone or computer"), `switch-off-<personId>` / `switch-on-<personId>` |
@@ -259,18 +371,17 @@ Find things by `data-testid`. The visible words below are the ones the contract 
 
 Choosing a tile lands on **People for the account admin** and on **Home for a manager or viewer**. Person ids in the test ids are the ones in `E2E_SEED_SUMMARY`.
 
-**What a fresh browser shows in a contract run** (verified against a live run on 2026-11-23). A contract run uses the development sign-in, which has **no pairing step**: the pairing routes are not served (they answer `404`), so the set-up screen can never be given a number. A browser with no stored data therefore opens on `screen-setup` and stays there:
+**What a fresh browser shows in a contract run** (since 2026-12-10 (e); the run serves pairing for real). A browser with no stored data opens on `screen-setup`:
 
 | Element | In a contract run, fresh browser |
 |---|---|
 | `screen-setup` | present, title "Set up PotatoFlow here" |
-| `setup-problem` | present, currently reading "There is no internet right now. Please check the connection, then press Try again." (the one sentence the set-up screen gives when it cannot reach the pairing service; do not read it as a network fault) |
-| `setup-try-again` | present and enabled; pressing it gives the same result |
-| `setup-code` | **absent**, and stays absent |
-| `setup-back` | **absent**: it needs someone already set up on the browser |
-| `screen-picker`, `profile-<personId>` | **absent**: the picker needs someone set up on the browser, and a contract run has no way to set anyone up |
+| `setup-code` | present, two digits, **only while a pairing window is open**: call `POST <E2E_CONTROL_URL>/enrol` before the page loads |
+| `setup-problem`, `setup-try-again` | present instead of `setup-code` when no window is open ("Not ready yet. Ask the person who looks after PotatoFlow to start, then press Try again."); after `/enrol`, `setup-try-again` brings the number. "Too many tries. Please wait a minute…" means the server's limit on unsigned pairing calls was reached (about six enrolments a minute) |
+| `screen-picker`, `profile-<personId>` | after `POST <E2E_CONTROL_URL>/approve` with the number: one tile for the enrolled person. Click it |
+| `setup-back` | absent until someone is set up on the browser |
 
-So in a contract run a test can assert the first three rows and nothing past them. The `setup-code` number, `setup-back`, the picker and the tiles exist only in a normal run (where an account admin has opened the pairing window and a person has been set up on that browser), and the contract gives a test no way to reach them (section 2).
+Before 2026-12-10 (e) a contract run served no pairing (the routes answered `404`): a fresh browser stayed on `setup-problem` ("There is no internet right now…") and nothing past it could be reached.
 
 | | account admin ("owner") | manager | viewer |
 |---|---|---|---|
@@ -331,7 +442,7 @@ Every control is found by role and accessible name, or by one id; none needs "fi
 
 | Element | Test id (and accessible name) | State |
 |---|---|---|
-| Toolbar | `role="toolbar"` named "Order actions"; `toolbar-back` ("Back"), `toolbar-print` ("Print", an order that exists), `toolbar-submit` ("Submit order", a new order), `toolbar-throw-draft` ("Throw draft away", a new order or draft; asks first), `order-cancel-edit` ("Cancel Edit", while an order is being changed), `toolbar-do-no` (the order's number, only while `sheet-do-no` is scrolled out of view), `toolbar-order-again`, `order-mark-prepaid` / `order-clear-prepaid` | **Replace on the sheet:** `order-back`, `order-print`, `order-submit`, `order-save-list`, `order-reorder` |
+| Toolbar | `order-toolbar` (from 2026-12-10 (e): the pinned strip at the top of the sheet, holding the notice and the bar) with `role="toolbar"` named "Order actions"; `toolbar-back` ("Back"), `toolbar-print` ("Print", an order that exists), `toolbar-submit` ("Submit order", a new order), `toolbar-throw-draft` ("Throw draft away", a new order or draft; asks first), `order-cancel-edit` ("Cancel Edit", while an order is being changed), `toolbar-do-no` (the order's number, only while `sheet-do-no` is scrolled out of view), `toolbar-order-again`, `order-mark-prepaid` / `order-clear-prepaid` | **Replace on the sheet:** `order-back`, `order-print`, `order-submit`, `order-save-list`, `order-reorder` |
 | Section buttons | `order-edit-details` (name "Edit delivery details"), `order-edit-billed-to` ("Edit billed to"), `order-edit-ordered-by` ("Edit ordered by"), `order-edit-items` ("Edit line items"); the open section's `order-done` (name "Done with …") | The visible word is `Edit` / `Done`; an order that exists opens on the finished document, a new order has every section open |
 | Billed To | `billed-name` (Name, required; type-ahead `billed-name-options`, `billed-name-option`), `billed-phone` (Phone, required), `order-error-billed-name`, `order-error-billed-phone`; read-only `sheet-billed`, `sheet-billed-phone` | Screen only, never printed. Typing a name and phone that no customer has is allowed; nothing is written to the customers until Submit. `order-prepaid` (new order) is in this section |
 | Ordered By | `ordered-by-same` (`role="switch"`, "Same as Billed To", `aria-checked`, on by default), `ordered-by-text` (the auto-growing box, only when the switch is off), `ordered-by-name` (the read-only text), `order-error-ordered-by` | On: the clean Billed To name prints. Off: every line typed prints on its own line under Ordered By |
@@ -442,8 +553,8 @@ Everything in this section exists only on a wide window with a mouse (the rule i
 | Link from an invoice to an order | `invoice-order-link` (on each `invoice-order`) | The order's number. A manager lands on the order's sheet, a viewer on its print page; Back returns to the invoice |
 | Order and invoice cards (desktop) | `orders-billed` (the headline: who is billed, `Name · Phone`, labelled "Billed party"), `orders-delivery` ("Delivery to": `Name · Phone` or "Same as the billed party"); on an invoice card `invoices-party` is the same headline and `invoices-title` the number or "Draft invoice" | The short code stands in for a missing phone. A phone's cards are as before ("To …", "Ordered by …") |
 | The order list is one stream | `orders-item` with `data-stage`; `orders-status` (the bucket word, with how it was paid when it is: `Not Issued`, `Unpaid`, `Paid · Cash`, `Already Paid · PayNow`, `Voided`; **never "Not on invoice"**; `data-bucket` on the card); `orders-draft-tag` ("Draft", on an order that was started and not submitted yet, beside its `Not Issued` badge); `orders-items-summary`; `orders-filters` with `orders-filter-all` and the **three buckets** `orders-bucket-not-issued` ("Not Issued": a Draft, an order on no invoice and an order on a draft invoice), `orders-bucket-unpaid` ("Unpaid": on an issued invoice) and `orders-bucket-paid` ("Paid": on a Paid invoice, or Already Paid), each reading "<label> <count>" with `aria-pressed` (**2026-12-06 (c): replaces `orders-pill-open`, `orders-pill-invoiced`, `orders-pill-voided`, `orders-narrow`, `orders-narrow-all` and the `orders-filter-<stage>` chips**); `orders-voided-toggle` ("Show voided (n)", a switch; **since 2026-12-10 (d) in the row of pills, `orders-filters`, before the order control; `orders-secondary` is removed**; `orders-voided-only` is a line of its own under the row while the Voided pill is on); `orders-versions`; `orders-unsaved-change` and `orders-change-open` on an order with a change waiting | There is no "Unfinished" section and no "Changes to DO-…" label. A new order with something typed on it is a card with `orders-draft` and `orders-draft-discard` (a phone also has `orders-draft-open`; on a desktop pressing the card opens it). An order opened only to look has no mark. `orders-edit-blocked` is in the card body. Since 2026-12-10 (d) a wide window's card names who is billed (`orders-billed`) at 19 px bold, then one line of figures in tabular numerals, `DO-000xxx · Dec 13, 2026 · n items` (an unsaved order: `Not submitted yet · Dec 9, 2026`; a phone card's date reads the same way); its buttons (`.buttons`) and the move bar's are at least 48 px high and 8 px apart; `orders-hint` no longer says `Voided` there (the badge does) |
-| Tick DOs on a draft invoice and move them | `orders-select` (only on a DO on a draft invoice; none on `Unpaid`, `Paid`, `Voided` or unsaved cards), `orders-movebar` (the floating bar, with `orders-move-count`), `orders-move-existing` ("Move to Existing Draft…"), `orders-move-solo` ("New Solo Draft(s)"), `orders-pick-clear`, `orders-move-hint` ("This customer has no other open draft invoice."; "Select orders from one customer to group" is removed 2026-12-10 (d)), `orders-move-choose` with one `orders-move-target` radio for each draft, `orders-move-confirm` ("Move n DOs"), `orders-move-cancel`, `orders-make-problem`, `orders-move-flash` | **Replaces** `orders-make-draft` (removed). The bar shows while 1+ DOs are ticked. `Move to Existing Draft…` is enabled only when the ticked DOs share one customer who has another open draft invoice; the draft left empty by the move is closed. `New Solo Draft(s)` gives each ticked DO a draft of its own (a DO already alone on its draft is skipped). **Since 2026-12-10 (d) the ticks are locked to one customer again** (row "Customer lock on ticks"). Each `orders-select` sits in a 48 px square label (a press anywhere in it ticks) and its `aria-label` reads `Select DO-000xxx, billed to <name · phone>, <Fri, Oct 24, 2026>, on a draft invoice` |
-| Add DOs to a draft, move them off | **View mode** of a draft invoice: `invoice-add-from-drafts` ("+ Add DO from another draft…", only when the customer has other open drafts) opens `invoice-picker` (single column: `invoice-addable-select` for each DO, `invoice-picker-empties` when a source draft will empty, `invoice-picker-cancel` "Cancel", `invoice-add-selected` "Move n DOs"). **Edit mode** (`invoice-edit-draft` "Edit", Draft Invoices only): `invoice-order-minus` ("−", move to its own solo draft) on each DO while 2+ are attached, `invoice-editor-save`, `invoice-editor-leave` ("Cancel Edit") | **Replaces** `invoice-order-select`, `invoice-order-remove`, `invoice-select-all`, `invoice-remove-selected`, `invoice-bulk`, `invoice-addable`, `invoice-addable-add`, `invoice-add-none`, `invoice-order-prepaid` and `invoice-prepaid-ask` (removed from the invoice screen; Already Paid stays on the DO sheet). A plain draft only; a manager only. The last DO of a draft has no `−` (void the DO instead). `invoice-discard-draft` (Discard draft) shows only on a draft with no DO |
+| Tick DOs on a draft invoice and move them | `orders-select` (only on a DO on a draft invoice; none on `Unpaid`, `Paid`, `Voided` or unsaved cards), `orders-movebar` (the floating bar, with `orders-move-count`), `orders-move-existing` ("Move to Existing Draft…"), `orders-move-solo` ("New Solo Draft(s)"), `orders-pick-clear`, `orders-move-hint` ("This customer has no other open draft invoice."; "Select orders from one customer to group" is removed 2026-12-10 (d)), `orders-move-buttons` (the bar's three buttons before a choice), `orders-move-choose` (the chooser) with `orders-move-targets` (the list) holding one `orders-move-option` (the label, with the draft's DO numbers and dates) and its `orders-move-target` radio for each draft, `orders-move-confirm` ("Move n DOs"), `orders-move-cancel`, `orders-make-problem`, `orders-move-flash` | **Replaces** `orders-make-draft` (removed). The bar shows while 1+ DOs are ticked. `Move to Existing Draft…` is enabled only when the ticked DOs share one customer who has another open draft invoice; the draft left empty by the move is closed. `New Solo Draft(s)` gives each ticked DO a draft of its own (a DO already alone on its draft is skipped). **Since 2026-12-10 (d) the ticks are locked to one customer again** (row "Customer lock on ticks"). Each `orders-select` sits in a 48 px square label (a press anywhere in it ticks) and its `aria-label` reads `Select DO-000xxx, billed to <name · phone>, <Fri, Oct 24, 2026>, on a draft invoice` |
+| Add DOs to a draft, move them off | **View mode** of a draft invoice: `invoice-add-from-drafts` ("+ Add DO from another draft…", only when the customer has other open drafts) opens `invoice-picker` (single column: `invoice-picker-list` holding one `invoice-addable` row per DO with `invoice-addable-select` (checkbox), `invoice-addable-no` (the DO number), `invoice-addable-items`, `invoice-addable-from` (when it comes from another draft) and `invoice-addable-open` (opens the DO; only where the screen allows it); `invoice-add-none` when there is nothing to add; `invoice-picker-empties` when a source draft will empty; `invoice-picker-buttons` holding `invoice-picker-cancel` "Cancel" and `invoice-add-selected` "Move n DOs"). **Edit mode** (`invoice-edit-draft` "Edit", Draft Invoices only): `invoice-editor` holding one `invoice-editor-order` per DO (`invoice-editor-order-no`, `invoice-order-minus` ("−", move to its own solo draft) while 2+ are attached, one `invoice-editor-line` per item with the inputs `invoice-editor-description-<i>`, `invoice-editor-quantity-<i>`, `invoice-editor-price-<i>` and the remove button `invoice-editor-remove-<i>` (`<i>` counts from 0 within that DO), `invoice-editor-add` ("+ Add an item"), `invoice-editor-total`), `invoice-editor-problem`, `invoice-editor-save`, `invoice-editor-leave` ("Cancel Edit") | **Replaces** `invoice-order-select`, `invoice-order-remove`, `invoice-select-all`, `invoice-remove-selected`, `invoice-bulk`, `invoice-addable-add`, `invoice-order-prepaid` and `invoice-prepaid-ask` (removed from the invoice screen; Already Paid stays on the DO sheet). A plain draft only; a manager only. The last DO of a draft has no `−` (void the DO instead). `invoice-discard-draft` (Discard draft) shows only on a draft with no DO |
 | Required marks and inline errors | `order-required-legend` ("* Required"); each wrong box after a failed Submit has a red edge and `order-error-<box>` under it, `<box>` = `receiver`, `billed`, `billedPhone`, `date`, `line-<n>-description`, `line-<n>-quantity`, `line-<n>-price`; the first is focused | Stars (`*`) are on Delivery To, Ordered By (billed party), Date, Description and Qty. A mark clears as its box is put right. There is no single banner (`order-problem` appears only for a refusal the screen could not foresee) |
 | Save draft and go to the list | `order-save-list` | Needs only the billed party (name and phone). The order is always kept as a draft (never submitted by this button) and shows as a `orders-draft` card named by who is billed; the list opens with `orders-flash` (shown once, gone when another screen is opened) |
 | The billed party's phone | `picker-billed-phonefix` (a starred box to add a phone when the chosen customer has none), `picker-billed-phone-input`, `picker-billed-phone-save`; in a new customer's form `picker-<role>-name-error`, `picker-<role>-phone-error` | Mandatory for the billed party on every screen and in the ledger. The phone form has the same ids: `picker-billed-phonefix`, `picker-billed-phone-input`, `picker-billed-phone-save`, `picker-billed-phone-problem`; its new-customer form shows `picker-billed-phone` directly and refuses an empty or short phone in `picker-billed-problem`; a refused Submit says "Please add a phone number for <name>." in `order-problem` |
@@ -468,7 +579,7 @@ Everything in this section exists only on a wide window with a mouse (the rule i
 | Invoice list | `invoices-filters`, `invoices-filter-all`, `invoices-bucket-not-issued`, `invoices-bucket-unpaid`, `invoices-bucket-paid` (the three buckets "Not Issued" (a draft), "Unpaid" (issued), "Paid", with counts; **2026-12-06 (c): replace `invoices-filter-DRAFT|ISSUED|PAID`**), `invoices-voided-toggle` ("Show voided (n)"; **replaces `invoices-filter-VOIDED`**; since 2026-12-10 (d) in the row of pills, `invoices-filters`, before the order control) and `invoices-secondary` (only while there is a double issue, or the Voided pill is on) holding `invoices-conflicts` ("Needs a look": an issued double issue nobody has voided, which is never counted as Unpaid), `invoices-group` (`data-party`), `invoices-group-count`, `invoices-item` with `data-stage` (the status) and `data-bucket`, and in the top right of each card `invoices-status` ("Not Issued", "Unpaid", "Paid", "Paid · PayNow" / "Bank Transfer" / "Cash", "Voided", or "Needs a look") | Sections by billed customer, oldest period first inside; a search narrows before it groups. **Issued** cards keep the bright green surface and a crisp green edge with a filled green badge; **Paid** cards are quiet (sage surface `#f2f5f3`, no lift) with a deep forest green `#14532d` badge, pill and chart part. Colour never carries it alone: the badge says the word, with its icon. Since 2026-12-10 (d) a wide window's card has **no note that repeats the badge** (`invoices-note` no longer says `Draft`, `Issued`, `Paid`, `Paid · Cash` and the like; it still says `Edit in progress`, `Changes to INV-…`, `Replaced by INV-…`), and under the customer (`invoices-party`, 20 px bold) one line of figures in tabular numerals: `invoices-title` (the number, or `Draft invoice`) · the delivery period (`Nov 1–7, 2026`; the full `Delivery Period: …` is its `aria-label`) · `n orders` · the total. A phone keeps its status note (it has no badge) |
 | Split a draft | **(Removed 2026-12-09 (a).)** `invoice-split-selected`, `invoice-split-hint`, `invoice-split-open` are replaced by `invoice-order-minus` (Edit mode) and `orders-move-solo` | A DO moved off a draft goes on a new solo draft; there is no draft with no invoice |
 | Chart to list | `centre-view-all`; a roll-up row `centre-preview-item[data-kind=group]` | The full list opens with that part's pill on. A roll-up row also narrows it to that customer: `orders-customer` / `invoices-customer` (with `orders-customer-name` / `invoices-customer-name`) shows who, and `orders-customer-clear` / `invoices-customer-clear` ("Show all customers") takes it off. The pill counts then count that customer's orders or invoices. `centre-open-list` is removed |
-| This order's own details | `order-overrides` holds `order-address`, `order-phone`, `order-time`; `order-address-source` and `order-phone-source` ("Printed as <name>'s own address. Type here to use another for this order.") | An empty address or phone box shows **the chosen customer's real address and phone** in place (as its placeholder; on a locked sheet as the value), not a vague phrase; typing replaces it for this order only. Without a customer chosen the box says to choose one; a customer with none says so. Sheet only (editable and locked) |
+| This order's own details | **(`order-overrides`, `order-address-source` and `order-phone-source` are not in the app: corrected 2026-12-10 (e).)** On the sheet `order-address`, `order-phone` and `order-time` sit in `sheet-delivery-to`. Earlier wording: `order-overrides` holds `order-address`, `order-phone`, `order-time`; `order-address-source` and `order-phone-source` ("Printed as <name>'s own address. Type here to use another for this order.") | An empty address or phone box shows **the chosen customer's real address and phone** in place (as its placeholder; on a locked sheet as the value), not a vague phrase; typing replaces it for this order only. Without a customer chosen the box says to choose one; a customer with none says so. Sheet only (editable and locked) |
 | Set up another person | `picker-add-person` (picker, desktop) | Not on a manager's first screen as a button: "Add Person" is in the account menu (`home-add-person`, on a phone and on a desktop) |
 
 **The pinned bar** (`top-bar`): on the desktop, Back sits on the left and the main action on the right of a bar that stays at the top of the order, invoice, invoice edit, letterhead and People screens, with the same test ids as before (`orders-back`, `orders-new`, `invoice-back`, `invoice-print`, `invoice-edit-back`, `invoice-edit-issue`, `letterhead-back`, `letterhead-save`, `add-person`, `order-back`, `order-submit`). On a phone they are in the body as always.
@@ -508,7 +619,7 @@ Everything in this section exists only on a wide window with a mouse (the rule i
 
 **Navigation:** `invoices-open` opens the review (`screen-invoice`: `invoice-for`, `invoice-status`, one `invoice-order` per order with `invoice-line`s, `invoice-total`). **`invoice-print` ("View or print invoice") is the first and primary button there**, above the orders, and appears when the invoice has orders and is a draft, issued or paid. It opens the paper view (`print-invoice`), whose `print-back` returns to the review, and the review's `invoice-back` returns to the list. The manager's other buttons on the review are `invoice-issue`, `invoice-discard-draft`, `invoice-edit`, `invoice-mark-paid`, `invoice-void` (some need an internet connection; they are disabled with "Needs internet. Your work is saved." when offline).
 
-**Invoice paper view** (`print-invoice`): `invoice-paper` with `invoice-paper-heading`, `invoice-paper-meta`, `invoice-paper-bill-to`, one `invoice-paper-order` per order, `invoice-paper-total`, and when they apply `invoice-paper-draft` (the DRAFT tag), `invoice-paper-paid`. (`invoice-paper-replaces` was removed 2026-11-29 (j): the paper does not say what it replaces.) Also `print-button`, `print-notice` (no letterhead), `print-draft-note` (on a draft) and `print-back`. The page title is the file name offered to the browser:
+**Invoice paper view** (`print-invoice`): `invoice-paper` with `invoice-paper-heading`, `invoice-paper-meta` (holding `invoice-paper-number`, the invoice number, absent on a draft), `invoice-paper-bill-to`, one `invoice-paper-order` per order, `invoice-paper-total`, and when they apply `invoice-paper-draft` (the DRAFT tag), `invoice-paper-paid`. (`invoice-paper-replaces` was removed 2026-11-29 (j): the paper does not say what it replaces.) Also `print-button`, `print-notice` (no letterhead), `print-draft-note` (on a draft) and `print-back`. The page title is the file name offered to the browser:
 
 | Invoice | Page title |
 |---|---|
@@ -518,8 +629,8 @@ Everything in this section exists only on a wide window with a mouse (the rule i
 ### 5.4 Known limits of the screens (so a test does not assert them)
 
 - The Orders and Invoices lists **read themselves again after a sync that brought changes in** (the browser syncs about every minute while the page is visible). A test waits for the new row with a normal auto-waiting assertion and does not reload. A search typed in the box stays as typed. The order screen and the paper views are read once when they open.
-- Sign-in on a browser works only through the set-up flow (`screen-setup`, then the admin taps the matching number on `screen-pairing`, test ids `pairing-waiting`, `choice-<number>`, `choice-none`, `pairing-ok`). **That flow does not exist in a contract run** (section 5.1): do not assert `setup-code`, `setup-back`, the picker or a tile there. Section 2 says what is missing for a test to do that.
-- The sentence in `setup-problem` is the app's one wording for "could not reach the pairing service"; it may change. In a contract run assert that `setup-problem` is present, not its words.
+- Sign-in on a browser works only through the set-up flow (`screen-setup`, then the admin taps the matching number on `screen-pairing`, test ids `pairing-waiting`, `choice-<number>`, `choice-none`, `pairing-ok`). In a contract run the approving side is the enrolment helper (`E2E_CONTROL_URL`, section 2), so `screen-pairing` is not on the path; a test of `screen-pairing` itself needs two enrolled browsers (an account admin's and the new one).
+- The sentences in `setup-problem` may change. Assert that `setup-problem` is present, not its words.
 
 ### 5.5 The desktop order, invoice and list screens: the state of 2026-11-29 (normative)
 
@@ -654,7 +765,7 @@ Every dialog below is **one component**: a native modal `<dialog>` with `role="d
 
 #### 5.5.10 Running the tests, and the commands that prepare data
 
-- **Contract runs (Playwright):** `npm run e2e:serve -- <test command>` (section 1). A run has a fresh seed, no letterhead, no price key, and **no reset or reseed hook** (section 2); the seed is described in section 3. The screens above need a seeded person signed in, which needs the one console step described in section 2. The order and invoice flows therefore create their own data through the screens (a new order, its Submit, a draft invoice from ticked orders), as the app's own browser checks do.
+- **Contract runs (Playwright):** `npm run e2e:serve -- <test command>` (section 1). A run has a fresh seed, no letterhead, no price key, and **no reset or reseed hook** (section 2); the seed is described in section 3. The screens above need a seeded person signed in: enrol the browser through `E2E_CONTROL_URL` (section 2). Data a test needs beyond the seed is made through the screens (a new order, its Submit, a draft invoice from ticked orders), as the app's own browser checks do; volume and history come from the seven-year world (`--seed uat`).
 - The app repository's own suites and its local test world are not part of this contract and are not available to a run.
 
 #### 5.5.11 Things that trip a test
@@ -707,6 +818,7 @@ a real one. Contract tests must not assert on key-derived text from a real key.
 
 ## Changelog
 
+- **2026-12-10 (e) (signing a real browser in, the seven-year UAT world, more test ids; additive, except two corrections of rows that did not match the app; accepted by the owner on 2026-12-10; the Playwright PR is REQUIRED, not created yet):** (1) **A run serves pairing for real**, and a run gives `E2E_CONTROL_URL`, an enrolment helper that plays the approving person: `POST /enrol`, the page shows `setup-code`, `POST /approve` with it, then the tile `profile-<personId>` (section 2 and "Signing a browser in" in section 3). A browser enrolled this way uses the real sign-in. **There is no `storageState` for a signed-in browser** (its keys are non-extractable `CryptoKey`s in IndexedDB, its token rotates, its data is in OPFS): enrol once per worker and person. `E2E_AUTH_<PERSON>` headers are unchanged and still for HTTP only. A fresh browser in a contract run now shows `setup-problem` with "Not ready yet…" until a window is open, not "There is no internet right now…". (2) **`--seed uat`** (or `npm run e2e:serve:uat`) starts the run on the seven-year UAT world, 2020-01 to 2026-12 with the default `--today 2026-12-10`, people `ADMIN`, `MANAGER_MEI`, `VIEWER_VIC`; new variables `E2E_SEED_WORLD` (`e2e` or `uat`) and `E2E_SEED_TODAY` (UAT only); the summary file has `world` (and in the UAT world `today`, `counts`, `months`, `span`). (3) New test ids: `screen-title` (every screen's `h1`), `invoice-number` and `invoice-edit-number` (the number inside the title), `invoice-paper-number`; in the draft invoice's Edit mode `invoice-editor-order-no`, `invoice-editor-description-<i>`, `invoice-editor-quantity-<i>`, `invoice-editor-price-<i>`, `invoice-editor-remove-<i>`, `invoice-editor-add`; on the order sheet `order-toolbar`; in the orders move bar `orders-move-buttons`, `orders-move-targets`, `orders-move-option`; in the invoice's picker `invoice-picker-list`, `invoice-addable-no`, `invoice-addable-from`, `invoice-addable-open`, `invoice-picker-buttons`. (4) **Corrections:** `invoice-addable` and `invoice-add-none` were listed as removed but are in the picker (one row per DO; nothing to add); `order-overrides`, `order-address-source` and `order-phone-source` were listed but are not in the app (`order-address`, `order-phone`, `order-time` are in `sheet-delivery-to`). Platform floor: nothing new in the browser (pairing, IndexedDB keys and OPFS as before); desktop Chromium only, iOS and old Android untested.
 - **2026-12-10 (d) (a quieter list toolbar, density in the account menu, the customer lock on ticks again, card hierarchy, sticky header surface, the Classic scrubber as a slider; tests that use `orders-density` / `invoices-density`, `orders-make` / `orders-make-hint`, `orders-secondary`, `timeline-entry`, Ctrl + wheel, tick DOs of two customers together, or expect a `Draft` / `Paid · …` note on a desktop invoice card need changing; the Playwright PR is REQUIRED, not created yet):** (1) Removed: the helper line `orders-make` / `orders-make-hint` (no replacement), the density segments `*-density-*` under the lists, the Ctrl/Cmd + wheel step, `orders-secondary`, `timeline-entry`, and the move hint "Select orders from one customer to group". (2) Card density is chosen in the account menu: `account-density-comfortable|compact|condensed`; the Timeline heading reads "Timeline style". (3) `orders-voided-toggle` and `invoices-voided-toggle` are in the row of pills (`*-filters`); the row under the search holds only the pills, Show voided and the order control (and Back to latest after a jump). (4) The customer lock on ticks is back on a wide window: `orders-gathered`, `orders-gathered-head`, `data-card-key`, `data-muted` + `inert` + `orders-different-customer` on other customers' cards, `data-ticked`; the tick box's label says the number, the customer, the day and "on a draft invoice"; its target is 48 px. (5) Cards: no status line that repeats the badge (desktop invoices; desktop voided orders), one line of tabular figures with formatted dates (`Dec 13, 2026`, `Nov 1–7, 2026`), the customer at 18 px or more, card and move-bar buttons at least 48 px and 8 px apart. (6) Sticky headers: 40 px, frosted (or solid) white with a hairline; `scroll-margin-top` clears the stack and the header. (7) `orders-timeline` / `invoices-timeline` are `role="slider"` with `aria-valuetext`, keys as in the row above; the pills sit left of the track and stay through hover and press-and-hold.
 - **2026-12-09 (c) (Classic timeline by default, Ruler on choice, card density; tests that use `orders-rail` / `invoices-rail` in a date order, count `li` under the lists, or expect `Month Year` headers need changing; the Playwright PR is REQUIRED, not created yet):** (1) The order and invoice lists open in the **Classic** timeline: day headers (`Today`, `Yesterday`, `Fri, Oct 24, 2026`), sticky under the pinned stack, and the proportional `orders-timeline` / `invoices-timeline` scrubber in place of the ruler. The ruler (`*-rail`, `rail-*`) is shown only in **Ruler** mode, chosen in the account menu (`account-view-classic`, `account-view-ruler`), and for the invoices by customer in both modes. To keep a test on the ruler, set `localStorage['potatoflow.view-prefs'] = '{"timeline":"ruler","density":"comfortable"}'` before the app loads. (2) `orders-density` / `invoices-density` with three segments, and Ctrl/Cmd + wheel. (3) Each group is a `section` (`data-tl-group`) with an `h3` header; `orders-list` / `invoices-list` wrap the lists. (4) The clean UAT world spans seven calendar years (2020 to today on 2026-12-09) with busy, normal, quiet and empty months, and weekly invoices for the three busiest customers in older months. No other test id is removed.
 - **2026-12-09 (b) (scrubber ruler and hover label; DO screens follow an inline change on a draft invoice; additive):** (1) The scrubber draws a ruler (`rail-ruler`, `rail-tick`, `rail-mark`) and, for a mouse, `rail-hover` / `rail-hover-pill` at the pointer; `rail-pill` stays for the whole of a press and drag and fades 1.5 s after release. (2) After Save changes in an invoice's Edit mode, the DO page (`order-line-<i>-quantity` and the rest) shows the new lines at once and the DO list shows no `orders-unsaved-change` on that DO, even when the DO was opened before. No test id is removed.
