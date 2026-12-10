@@ -27,3 +27,6 @@ logs/
 .idea/
 .vscode/
 
+
+# Snapshots and console logs written by a local Playwright MCP browser session
+.playwright-mcp/
