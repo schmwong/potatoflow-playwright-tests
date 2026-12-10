@@ -5,6 +5,8 @@
 export interface Customer {
   name: string;
   phone: string;
+  /** A made-up delivery address: a new order needs one (`order-address` is required on the sheet). */
+  address: string;
 }
 
 export class CustomerBuilder {
@@ -14,7 +16,11 @@ export class CustomerBuilder {
   static named(alias: string): Customer {
     CustomerBuilder.counter += 1;
     const unique = `${Date.now().toString(36)}${CustomerBuilder.counter.toString(36)}`.toUpperCase();
-    return { name: `E2E ${alias} ${unique}`, phone: `9${String(Math.floor(Math.random() * 1e7)).padStart(7, '0')}` };
+    return {
+      name: `E2E ${alias} ${unique}`,
+      phone: `9${String(Math.floor(Math.random() * 1e7)).padStart(7, '0')}`,
+      address: `${CustomerBuilder.counter} Test Street`,
+    };
   }
 }
 

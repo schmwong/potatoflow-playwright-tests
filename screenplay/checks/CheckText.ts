@@ -58,12 +58,13 @@ export class CheckText implements Check {
           // A count only: the words themselves stay out of the failure message.
           expect(whole.split(badgeWords).length - 1, message).toBe(1);
         }),
-      /** At least one match, and no match's words fit the pattern. */
+      /**
+       * No match's words fit the pattern. There may be no match at all: since 2026-12-10 (d) a desktop invoice card
+       * carries a note only when it has something to add ("Edit in progress", "Changes to …"), so none is a pass.
+       */
       noMatchFits: (pattern: RegExp): CheckText =>
         make('has no words that repeat its badge', async (locator, _actor, message) => {
-          await expect(locator.first(), message).toBeVisible();
           const all = (await locator.allInnerTexts()).map((text) => text.trim());
-          expect(all.length, `${message} (matches found)`).toBeGreaterThan(0);
           expect(all.filter((text) => pattern.test(text)).length, message).toBe(0);
         }),
     };

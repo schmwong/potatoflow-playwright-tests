@@ -45,4 +45,6 @@ export const InvoiceLocators = {
   paidConfirm: byTestId('invoice-paid-confirm'),
   undoVoided: byTestId('invoice-undo-voided'),
   undoConfirm: byTestId('invoice-undo-confirm'),
+  /** On a voided invoice once it was undone: "Restored as a new draft…" (contract 2026-12-07 (a)). */
+  restoredTo: byTestId('invoice-restored-to'),
 } as const;

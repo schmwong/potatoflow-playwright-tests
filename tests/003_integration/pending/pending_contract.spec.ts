@@ -1,24 +1,24 @@
 /**
- * @fileoverview Integration scenarios that wait for something the contract does not give yet.
+ * @fileoverview Integration scenarios not written yet. Both waited for the contract; since 2026-12-10 (e) neither does.
  * @category Integration Tests
  *
- * Each is written in business words so it can be turned into a real test the day the missing piece exists. They are
+ * Each is written in business words so it can be turned into a real test. They are
  * `test.fixme`, so they are counted as skipped, never as passed, and carry the reason as an annotation. Nothing here
  * runs; no task or question exists for them yet.
  */
 import { test } from '../../../screenplay/fixtures/test-fixtures';
 
-const NO_LINE_IDS =
-  'The contract does not name the boxes of a draft invoice\'s lines in Edit mode (it lists only "+ Add an item" and Save), so a test cannot find them. ' +
-  'Ask for the ids to be added to docs/contract/e2e-contract.md.';
-const NO_SEVEN_YEARS =
-  "A contract run seeds four orders in one period. The seven-year world is the app's local UAT world, which is not available to a run (contract 5.5.10). " +
-  'Ask for a seed that spans years.';
+const LINE_IDS_NOW_EXIST =
+  'Unblocked by contract 2026-12-10 (e): the draft invoice editor now has invoice-editor-quantity-<i> and its siblings (seen on the live ' +
+  'screen on 2026-12-10). Not written yet: it needs tasks for the editor and a question on the order sheet.';
+const SEVEN_YEARS_NOW_EXIST =
+  'Unblocked by contract 2026-12-10 (e): a run can start on the seven-year world (npm run e2e:serve:uat) and orders-back-to-latest is listed. ' +
+  'Not written yet: it needs a run on that world and a question on the oldest group shown.';
 
-test.describe('Waiting for the contract', { tag: ['@integration', '@needs-identity', '@pending'] }, () => {
+test.describe('Not written yet', { tag: ['@integration', '@needs-identity', '@pending'] }, () => {
   test.fixme(
     'an inline invoice edit shows on the linked delivery order at once',
-    { annotation: { type: 'blocked', description: NO_LINE_IDS } },
+    { annotation: { type: 'not written', description: LINE_IDS_NOW_EXIST } },
     async () => {
       // Given a manager has submitted 1 order for a customer
       // When the manager changes the quantity of the first line in the Edit mode of that customer's draft invoice
@@ -28,7 +28,7 @@ test.describe('Waiting for the contract', { tag: ['@integration', '@needs-identi
 
   test.fixme(
     'the scrubber jumps across seven years of unloaded orders',
-    { annotation: { type: 'blocked', description: NO_SEVEN_YEARS } },
+    { annotation: { type: 'not written', description: SEVEN_YEARS_NOW_EXIST } },
     async () => {
       // Given the world holds orders in each of the last seven years
       // When the manager drags the order timeline to its oldest year and lets go

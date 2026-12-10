@@ -14,6 +14,7 @@ import type { NewOrder } from '../../support/data/customers';
 import { MEMORY } from '../../support/memory';
 import { OrdersLocators } from '../../ui/locators/orders';
 import { OrderSheetLocators } from '../../ui/locators/order-sheet';
+import { WaitFor } from '../../interactions/WaitFor';
 import { FillOrderSheet } from './FillOrderSheet';
 
 export class SubmitANewOrder implements Task {
@@ -28,8 +29,13 @@ export class SubmitANewOrder implements Task {
   }
 
   async performAs(actor: Actor): Promise<void> {
-    await actor.attemptsTo(Click.on(OrdersLocators.newOrder, 'New order'), FillOrderSheet.with(this.order), Click.on(OrderSheetLocators.submit, 'Submit order'));
-    actor.remember(MEMORY.lastOrderNumber, (await actor.asks(TextOf.first(OrderSheetLocators.doNumber))).trim());
+    await actor.attemptsTo(
+      Click.on(OrdersLocators.newOrder, 'New order'),
+      FillOrderSheet.with(this.order),
+      Click.on(OrderSheetLocators.submit, 'Submit order'),
+      WaitFor.shown(OrderSheetLocators.savedDoNumber, 'the number of the saved order'),
+    );
+    actor.remember(MEMORY.lastOrderNumber, (await actor.asks(TextOf.first(OrderSheetLocators.savedDoNumber))).trim());
     await actor.attemptsTo(Click.on(OrderSheetLocators.back, 'Back'));
   }
 }

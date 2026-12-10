@@ -29,6 +29,9 @@ import { MoveTickedToTheOtherDraft } from '../../../screenplay/tasks/ticks/MoveT
 import { TickOrder } from '../../../screenplay/tasks/ticks/TickOrder';
 
 test.describe('Order to invoice', { tag: ['@e2e', '@needs-identity', '@orders', '@invoices'] }, () => {
+  // Whole journeys of three or four stages through the screens: three times the time of a single-rule test.
+  test.slow();
+
   let alpha: Customer;
 
   test.beforeEach(() => {
@@ -129,8 +132,13 @@ test.describe('Order to invoice', { tag: ['@e2e', '@needs-identity', '@orders', 
       await then(manager).shouldSee(TheInvoices.isInTheBucket('Voided'));
     });
 
-    await test.step('undo the void and issue the invoice again', async () => {
-      await given(manager).wasAbleTo(UndoTheVoid.now());
+    await test.step('undo the void', async () => {
+      await when(manager).performs(UndoTheVoid.now());
+      await then(manager).shouldSee(TheInvoices.saysItWasRestoredAsANewDraft());
+    });
+
+    await test.step('issue the restored draft', async () => {
+      await given(manager).wasAbleTo(GoBackFromTheInvoice.now()).and(OpenTheInvoice.draftOf(alpha));
       await when(manager).performs(IssueTheInvoice.now());
       await then(manager).shouldSee(TheInvoices.isInTheBucket('Unpaid'));
     });

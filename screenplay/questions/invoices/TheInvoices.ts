@@ -53,6 +53,15 @@ export const TheInvoices = {
       actor.checks(CheckElement.of(InvoiceLocators.bucket, 'the invoice bucket').hasAttribute('data-bucket', SLUG[bucket])),
     ),
 
+  /** The voided invoice says it was restored: Undo voided makes a new draft and leaves the voided one as it was. */
+  saysItWasRestoredAsANewDraft: () =>
+    Observation.that('the voided invoice says it was restored as a new draft', (actor) =>
+      actor.checks(
+        CheckElement.of(InvoiceLocators.restoredTo, 'the restored note').isShown(),
+        CheckElement.of(InvoiceLocators.bucket, 'the invoice bucket').hasAttribute('data-bucket', SLUG.Voided),
+      ),
+    ),
+
   /** No invoice card carries a note that repeats its badge (`Edit in progress`, `Changes to INV-…` are fine). */
   carryNoNoteThatRepeatsTheirBadge: () =>
     Observation.that('no invoice card carries a note that repeats its badge', (actor) =>

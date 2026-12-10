@@ -9,9 +9,13 @@ export const OrderSheetLocators = {
   billedName: byTestId('billed-name'),
   billedPhone: byTestId('billed-phone'),
   deliverySameAsBilled: byTestId('delivery-same-as-billed'),
+  /** Required on a new order. "Same as Billed To" copies the name, not an address a new customer does not have yet. */
+  deliveryAddress: byTestId('order-address'),
   submit: byTestId('toolbar-submit'),
   back: byTestId('toolbar-back'),
   doNumber: byTestId('sheet-do-no'),
+  /** The DO number once the order is saved; before that the same place holds words ("Given when you submit"). */
+  savedDoNumber: ((page) => page.getByTestId('sheet-do-no').filter({ hasText: /^\s*DO-/ })) as Target,
   lineDescription: (n: number): Target => byTestId(`order-line-${n}-description`),
   lineQuantity: (n: number): Target => byTestId(`order-line-${n}-quantity`),
   linePrice: (n: number): Target => byTestId(`order-line-${n}-price`),

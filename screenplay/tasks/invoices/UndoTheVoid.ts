@@ -1,5 +1,6 @@
 /**
- * @fileoverview UndoTheVoid: undo a voided invoice and confirm; it goes back to a draft that can be issued again.
+ * @fileoverview UndoTheVoid: undo a voided invoice and confirm. The voided invoice stays voided; a new draft with its orders
+ * is made, which is issued under the same number (contract 2026-12-06 (c), 2026-12-07 (a)).
  * @module tasks/invoices/UndoTheVoid
  * @category Tasks
  */
