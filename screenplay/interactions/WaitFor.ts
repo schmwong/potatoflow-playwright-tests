@@ -7,6 +7,7 @@
  * reload, the number on the set-up screen, the first sync of a big world). It fails only by timing out.
  *
  * @example await actor.attemptsTo(WaitFor.shown(LandingLocators.any, 'the first screen'));
+ * @example await actor.attemptsTo(WaitFor.gone(StartupLocators.failed, '"could not open" to go'));
  */
 import type { Actor } from '../core/Actor';
 import type { Interaction } from '../core/Interaction';
@@ -21,11 +22,17 @@ export class WaitFor implements Interaction {
     private readonly what: string,
     private readonly timeout: number,
     private readonly atLeast: number | undefined,
+    private readonly state: 'visible' | 'hidden' = 'visible',
   ) {}
 
   /** Wait until the first match of `target` is visible. */
   static shown(target: Target, what: string, timeout = DEFAULT_TIMEOUT_MS): WaitFor {
     return new WaitFor(target, what, timeout, undefined);
+  }
+
+  /** Wait until no match of `target` is visible (gone from the screen, or hidden). */
+  static gone(target: Target, what: string, timeout = DEFAULT_TIMEOUT_MS): WaitFor {
+    return new WaitFor(target, what, timeout, undefined, 'hidden');
   }
 
   /** Wait until the first match of `target` shows a whole number of at least `least` (separators such as `1,400` allowed). */
@@ -40,7 +47,7 @@ export class WaitFor implements Interaction {
   async performAs(actor: Actor): Promise<void> {
     const element = this.target(actor.abilityTo(BrowseTheWeb).getPage()).first();
     if (this.atLeast === undefined) {
-      await element.waitFor({ state: 'visible', timeout: this.timeout });
+      await element.waitFor({ state: this.state, timeout: this.timeout });
       return;
     }
     const until = Date.now() + this.timeout;

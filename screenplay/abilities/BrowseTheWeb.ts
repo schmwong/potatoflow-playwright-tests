@@ -111,4 +111,47 @@ export class BrowseTheWeb {
   async readInstrument(): Promise<PageInstrumentReading> {
     return this.page.evaluate(() => (window as unknown as { __e2e: PageInstrumentReading }).__e2e);
   }
+
+  /**
+   * A second tab of the same browser: a new page in this page's context, so it shares the sign-in and the local
+   * database (contract section 3, "OPFS lock"). It starts blank; the caller closes it with `closeThePage()` or with
+   * the context.
+   */
+  async inANewTab(): Promise<BrowseTheWeb> {
+    return BrowseTheWeb.using(await this.page.context().newPage());
+  }
+
+  /** Close this tab, as a person closes it: the page lets go of whatever it held. */
+  async closeThePage(): Promise<void> {
+    this.release();
+    await this.page.close();
+  }
+
+  /**
+   * Start writing down every whole number the elements with these test ids show, from now until the page is left,
+   * across screen changes within the page. A value is written only when it differs from the one before it, and an
+   * element that is not on the screen, or shows no digits, writes nothing. Numbers only: no other text leaves the page.
+   */
+  async startRecordingTheNumbersOf(testIds: readonly string[]): Promise<void> {
+    await this.page.evaluate((ids) => {
+      const seen: Record<string, number[]> = Object.fromEntries(ids.map((id) => [id, [] as number[]]));
+      const read = (): void => {
+        for (const id of ids) {
+          const digits = (document.querySelector(`[data-testid="${id}"]`)?.textContent ?? '').replace(/[^\d]/g, '');
+          if (!digits) continue;
+          const value = Number(digits);
+          const list = seen[id];
+          if (list && list[list.length - 1] !== value) list.push(value);
+        }
+      };
+      read();
+      new MutationObserver(read).observe(document.documentElement, { subtree: true, childList: true, characterData: true });
+      Object.defineProperty(window, '__e2eNumbers', { value: seen, configurable: true });
+    }, testIds);
+  }
+
+  /** The numbers written down so far for `testId` by `startRecordingTheNumbersOf`, oldest first. */
+  async recordedNumbersOf(testId: string): Promise<number[]> {
+    return this.page.evaluate((id) => (window as unknown as { __e2eNumbers?: Record<string, number[]> }).__e2eNumbers?.[id] ?? [], testId);
+  }
 }

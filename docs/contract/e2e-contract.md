@@ -1,6 +1,6 @@
 # PotatoFlow end-to-end contract
 
-**Contract version 2026-12-10 (e)** (see the changelog at the end). Black-box interface only: how a run is started, what is seeded, the HTTP routes tests may call, and the screens, test ids and
+**Contract version 2026-12-11 (c)** (see the changelog at the end). Black-box interface only: how a run is started, what is seeded, the HTTP routes tests may call, and the screens, test ids and
 visible states a browser test can drive. It holds no source, schema, secrets or private design detail. If a test needs something that is not here, say so and ask
 the user to have it added; do not look for it elsewhere.
 
@@ -227,10 +227,49 @@ So there is **no `E2E_STORAGE_STATE_<PERSON>`** and none should be made. Every *
 new pages in it; reloading a page in the same context keeps everything.
 
 **OPFS lock, one context at a time.** The local database holds an exclusive handle on its OPFS files while a page has it open. Two pages
-of the same context open together, or a reload fired while the previous page is still opening, can show "PotatoFlow could not open."
-(`startup-failed` on `screen-loading`). Keep one PotatoFlow page per context at a time, wait for a screen root (`screen-home`, `screen-centre`,
+of the same context open together, or a reload fired while the previous page is still opening, can show `startup-failed` (since
+2026-12-11 (c) with `data-reason="in-use"`, "PotatoFlow is open in another tab or window."; see "When the local records are in use" below). Keep one PotatoFlow page per context at a time, wait for a screen root (`screen-home`, `screen-centre`,
 `screen-people`, `screen-setup`) before reloading, and never use `launchPersistentContext` on a profile folder another browser has open
 (the developer's `npm run uat` profiles in particular). Separate contexts never share OPFS, so parallel workers do not contend.
+
+### When the local records are in use (2026-12-11 (c))
+
+The local records live in the browser profile's private storage, and only one page of a profile can hold them at a time. Two pages in the
+**same browser context** share them; pages in different contexts never meet.
+
+**The element and its reasons.** When the app cannot use the local records it shows `startup-failed` (inside `<main>`; while it is still
+trying it shows `screen-loading`). In it, `startup-error` (`<div role="alert">`) **always** carries `data-reason`, one of:
+
+| `data-reason` | When | `h1` inside `startup-error` | `p` inside `startup-error` |
+|---|---|---|---|
+| `in-use` | Another page of the same browser profile holds the local records | PotatoFlow is open in another tab or window. | This browser can use PotatoFlow in one tab at a time. Close the other one, then press Retry. Anything you saved is kept. |
+| `open-failed` | The local records did not open for another reason (the detail goes to the browser console only) | PotatoFlow could not open. | The records on this computer could not be opened. Press Retry. Anything you saved is kept. |
+| `connection` | The first read did not come back within about 45 s (the behaviour before 2026-12-11) | PotatoFlow could not open. | Please check the connection, then press Retry. Anything you saved is kept. |
+
+Assert the words as the text of the `h1` and the `p` inside `startup-error`; they have no test ids of their own. `startup-retry` is the
+button inside `startup-error`, labelled "Retry", the same for all three reasons.
+
+**Automatic tries before `in-use`.** The app opens on `screen-loading` (`startup-loading`, "Starting PotatoFlow…"). If the records are held
+elsewhere it tries 7 times in all, waiting 150, 300, 600, 1200, 1600 and 2000 ms between tries (5.85 s of waiting), and the screen does not
+change while it tries (which is why a reload never shows `in-use`). After the last try fails, `startup-failed` shows with
+`data-reason="in-use"`: about 7 s on desktop Chromium; allow at least 15 s on a slow runner. `startup-slow` is due 8 s after the start, so
+it usually does not show first, but on a slow runner it may flash before `in-use`: do not assert that it never appears.
+
+**What Retry does.** On `in-use` or `open-failed`, Retry shows `screen-loading` again (without `startup-slow`) and runs the same 7 tries:
+
+- if the other page is still open, `in-use` shows again after about 6 s;
+- if the other page has closed (a page lets go of the records on `pagehide`), the app opens (about 0.3 s measured, up to about 6 s) on
+  its normal destination (`screen-setup`, the picker, or the person's screen), with fresh reads.
+
+On `connection`, Retry restarts the app as before.
+
+**Anywhere, not only at the start.** If the records become unavailable on any screen, the whole screen is replaced by `startup-failed`
+with its reason, so no list or chart is left showing `0`; Retry brings the screen back with fresh reads.
+
+**A test of it.** In one browser context open page A and wait past `screen-loading` (for example `screen-setup`). Open page B in the same
+context: within 15 s expect `startup-error` with `data-reason="in-use"` and the `in-use` `h1` (and the `p` and `startup-retry` as needed).
+Optionally press `startup-retry` on B while A is still open and expect `in-use` again. Close A, press `startup-retry` on B, and expect B to
+open (for example `screen-setup` or the picker).
 
 ### What these runs cannot prove
 
@@ -471,7 +510,7 @@ Every control is found by role and accessible name, or by one id; none needs "fi
 | Invoice list order | **Replaced 2026-12-08 (e) by `invoices-sort`** (section 5.2d): `invoices-views`, `invoices-view-newest` and `invoices-view-customer` no longer exist | The first view is one `invoices-group` with drafts on top; by customer gives the sections of 5.2b. The section header `h2` is absent in the first view |
 | Order list notice | `orders-cutoff` | Present only when more orders match than are shown; "newest N of M" always has N no larger than M |
 | Edit invoice | `screen-invoice-edit`, `invoice-edit-order`, `invoice-edit-description-<i>`, ... unchanged | **A desktop is now the invoice screen's frame (2026-11-29 (j)):** the new invoice as it would print (`invoice-paper`, redrawn as lines and ticks change) with `invoice-edit-panel` beside it; the lines, the orders that can be put on, `invoice-edit-total`, `invoice-edit-discard`, `invoice-edit-for` and `invoice-edit-saved` are in the panel; `invoice-edit-issue` stays in the pinned bar. Issue on an edit that changes nothing leaves with `invoices-flash` ("Nothing was changed, so the invoice stays as it is.") and voids nothing. A phone is as before |
-| Opening the app | `screen-loading` (the spinner `startup-spinner` and "Starting PotatoFlow…", `startup-loading`), `startup-slow` (after about 8 s), `startup-failed` with `startup-error` and `startup-retry` ("Retry") | Before any script loads, `#boot-splash` shows the same words and a spinner (and, after about 45 s, a Retry button that reloads). Never a blank page |
+| Opening the app | `screen-loading` (the spinner `startup-spinner` and "Starting PotatoFlow…", `startup-loading`), `startup-slow` (after about 8 s), `startup-failed` with `startup-error` (carrying `data-reason`: `in-use`, `open-failed` or `connection`, since 2026-12-11 (c); see section 3, "When the local records are in use") and `startup-retry` ("Retry") | Before any script loads, `#boot-splash` shows the same words and a spinner (and, after about 45 s, a Retry button that reloads). Never a blank page |
 
 ### 5.2a-4 The sheet and the invoice after the manual UAT of 2026-11-27
 
@@ -817,6 +856,8 @@ column gets it through the server's environment, from a secret store. A test tha
 a real one. Contract tests must not assert on key-derived text from a real key.
 
 ## Changelog
+
+- **2026-12-11 (c) (additive; a test that asserted "Please check the connection" on a second tab of the same browser needs changing):** `startup-error` always carries `data-reason`: `in-use` (another page of the same browser profile holds the local records), `open-failed` or `connection`, each with its own `h1` and `p` (section 3, "When the local records are in use"). Before `in-use` the app tries 7 times over about 6 s without changing the screen; allow 15 s. Retry on `in-use` or `open-failed` runs the same tries again and opens the app once the other page has closed. If the records become unavailable on any screen, `startup-failed` replaces the whole screen, so no list or chart shows `0`. `startup-retry` is unchanged.
 
 - **2026-12-10 (e) (signing a real browser in, the seven-year UAT world, more test ids; additive, except two corrections of rows that did not match the app; accepted by the owner on 2026-12-10; the Playwright PR is REQUIRED, not created yet):** (1) **A run serves pairing for real**, and a run gives `E2E_CONTROL_URL`, an enrolment helper that plays the approving person: `POST /enrol`, the page shows `setup-code`, `POST /approve` with it, then the tile `profile-<personId>` (section 2 and "Signing a browser in" in section 3). A browser enrolled this way uses the real sign-in. **There is no `storageState` for a signed-in browser** (its keys are non-extractable `CryptoKey`s in IndexedDB, its token rotates, its data is in OPFS): enrol once per worker and person. `E2E_AUTH_<PERSON>` headers are unchanged and still for HTTP only. A fresh browser in a contract run now shows `setup-problem` with "Not ready yet…" until a window is open, not "There is no internet right now…". (2) **`--seed uat`** (or `npm run e2e:serve:uat`) starts the run on the seven-year UAT world, 2020-01 to 2026-12 with the default `--today 2026-12-10`, people `ADMIN`, `MANAGER_MEI`, `VIEWER_VIC`; new variables `E2E_SEED_WORLD` (`e2e` or `uat`) and `E2E_SEED_TODAY` (UAT only); the summary file has `world` (and in the UAT world `today`, `counts`, `months`, `span`). (3) New test ids: `screen-title` (every screen's `h1`), `invoice-number` and `invoice-edit-number` (the number inside the title), `invoice-paper-number`; in the draft invoice's Edit mode `invoice-editor-order-no`, `invoice-editor-description-<i>`, `invoice-editor-quantity-<i>`, `invoice-editor-price-<i>`, `invoice-editor-remove-<i>`, `invoice-editor-add`; on the order sheet `order-toolbar`; in the orders move bar `orders-move-buttons`, `orders-move-targets`, `orders-move-option`; in the invoice's picker `invoice-picker-list`, `invoice-addable-no`, `invoice-addable-from`, `invoice-addable-open`, `invoice-picker-buttons`. (4) **Corrections:** `invoice-addable` and `invoice-add-none` were listed as removed but are in the picker (one row per DO; nothing to add); `order-overrides`, `order-address-source` and `order-phone-source` were listed but are not in the app (`order-address`, `order-phone`, `order-time` are in `sheet-delivery-to`). Platform floor: nothing new in the browser (pairing, IndexedDB keys and OPFS as before); desktop Chromium only, iOS and old Android untested.
 - **2026-12-10 (d) (a quieter list toolbar, density in the account menu, the customer lock on ticks again, card hierarchy, sticky header surface, the Classic scrubber as a slider; tests that use `orders-density` / `invoices-density`, `orders-make` / `orders-make-hint`, `orders-secondary`, `timeline-entry`, Ctrl + wheel, tick DOs of two customers together, or expect a `Draft` / `Paid · …` note on a desktop invoice card need changing; the Playwright PR is REQUIRED, not created yet):** (1) Removed: the helper line `orders-make` / `orders-make-hint` (no replacement), the density segments `*-density-*` under the lists, the Ctrl/Cmd + wheel step, `orders-secondary`, `timeline-entry`, and the move hint "Select orders from one customer to group". (2) Card density is chosen in the account menu: `account-density-comfortable|compact|condensed`; the Timeline heading reads "Timeline style". (3) `orders-voided-toggle` and `invoices-voided-toggle` are in the row of pills (`*-filters`); the row under the search holds only the pills, Show voided and the order control (and Back to latest after a jump). (4) The customer lock on ticks is back on a wide window: `orders-gathered`, `orders-gathered-head`, `data-card-key`, `data-muted` + `inert` + `orders-different-customer` on other customers' cards, `data-ticked`; the tick box's label says the number, the customer, the day and "on a draft invoice"; its target is 48 px. (5) Cards: no status line that repeats the badge (desktop invoices; desktop voided orders), one line of tabular figures with formatted dates (`Dec 13, 2026`, `Nov 1–7, 2026`), the customer at 18 px or more, card and move-bar buttons at least 48 px and 8 px apart. (6) Sticky headers: 40 px, frosted (or solid) white with a hairline; `scroll-margin-top` clears the stack and the header. (7) `orders-timeline` / `invoices-timeline` are `role="slider"` with `aria-valuetext`, keys as in the row above; the pills sit left of the track and stay through hover and press-and-hold.
