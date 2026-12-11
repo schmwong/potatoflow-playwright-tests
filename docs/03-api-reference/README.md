@@ -45,6 +45,7 @@ One Playwright action on one element. They take a Target from `ui/locators`.
 | `interactions/Press.ts` | Press: atomic interaction on the keyboard: press a key, or hold one down and let go. |
 | `interactions/RecordTheNumbers.ts` | RecordTheNumbers: atomic interaction, start writing down every number some elements show, so a later question can say whether a number ever went the wrong way while the actor moved between screens. |
 | `interactions/ReloadPage.ts` | ReloadPage: atomic interaction, reload the page (what is kept on this computer must survive it). |
+| `interactions/ResizeWindow.ts` | ResizeWindow: atomic interaction, give the browser window a phone's size. |
 | `interactions/TurnWheel.ts` | TurnWheel: atomic interaction, turn the mouse wheel where the mouse already is. |
 | `interactions/WaitFor.ts` | WaitFor: atomic interaction, wait until a target is on the screen (or reads a number big enough). |
 
@@ -55,6 +56,7 @@ What a person does, grouped by domain. A task composes interactions and other ta
 | File | What it is |
 |------|------------|
 | `tasks/customers/AddANewCustomer.ts` | AddANewCustomer: under Billed To, add a customer through Add New Customer: open the dialog with the name and phone, press Add this customer, and wait for the dialog to close (contract 5.2f). |
+| `tasks/customers/ChangeTheCustomer.ts` | ChangeTheCustomer: on the Customers screen, edit the customer with this name, type the new details and save, then wait for the screen to say it was saved. |
 | `tasks/customers/CloseTheCustomerForm.ts` | CloseTheCustomerForm: leave the customer form without saving, with its Close button or with the Escape key (contract 5.2e: there is no Cancel). |
 | `tasks/customers/EditTheCustomer.ts` | EditTheCustomer: on the Customers screen, press Edit on the row of the customer with this name and wait for the form (`customers-editor`). |
 | `tasks/customers/FillTheCustomerForm.ts` | FillTheCustomerForm: type into the boxes of the customer form, on the Customers screen or in the dialog on an order. |
@@ -72,6 +74,7 @@ What a person does, grouped by domain. A task composes interactions and other ta
 | `tasks/invoices/ChangeTheQuantity.ts` | ChangeTheQuantity: on the invoice edit screen, type a new quantity into one item of one order on the paper (`invoice-edit-quantity-<i>` inside the `n`-th `invoice-edit-order`). |
 | `tasks/invoices/EditTheInvoice.ts` | EditTheInvoice: on an issued invoice, press Edit invoice and wait for its orders on the paper of `screen-invoice-edit` (contract 5.5.5, 5.5.7). |
 | `tasks/invoices/GoBackFromTheInvoice.ts` | GoBackFromTheInvoice: press Back on an open invoice to return to the invoice list. |
+| `tasks/invoices/IssueTheDraftInvoiceOf.ts` | IssueTheDraftInvoiceOf: from the first screen, open the customer's draft invoice and issue it, and wait for the issued invoice (Edit invoice is on it). |
 | `tasks/invoices/IssueTheInvoice.ts` | IssueTheInvoice: press Issue invoice. |
 | `tasks/invoices/MakeAnIssuedInvoice.ts` | MakeAnIssuedInvoice: make one delivery order for a customer of the test's own, issue its draft invoice, and stay on that issued invoice (`screen-invoice`, with Edit invoice). |
 | `tasks/invoices/NoteTheInvoiceFigures.ts` | NoteTheInvoiceFigures: on an open invoice, remember its number (`invoice-number`) and the sum its total shows (`invoice-total` reads "Total" then the amount; only the amount, such as `$25.00`, is kept), to compare after an edit. |
@@ -80,6 +83,7 @@ What a person does, grouped by domain. A task composes interactions and other ta
 | `tasks/invoices/PressThenConfirm.ts` | PressThenConfirm: task, press a button that asks "are you sure" and press its confirm. |
 | `tasks/invoices/UndoTheVoid.ts` | UndoTheVoid: undo a voided invoice and confirm. |
 | `tasks/invoices/VoidTheInvoice.ts` | VoidTheInvoice: void the open invoice and confirm. |
+| `tasks/letterhead/SaveTheLetterhead.ts` | SaveTheLetterhead: the account admin saves the business letterhead. |
 | `tasks/local-database/OpenTheAppWhileAnotherTabHasIt.ts` | OpenTheAppWhileAnotherTabHasIt: in a second tab of a browser whose first tab has the app open, load the app and wait for the loading screen to say it could not open. |
 | `tasks/local-database/PressRetryOnTheLoadingScreen.ts` | PressRetryOnTheLoadingScreen: press the product's own Retry on "PotatoFlow could not open." (`startup-retry`, contract 5.5, "Opening the app"). |
 | `tasks/local-database/VisitTheOrdersAndComeBack.ts` | VisitTheOrdersAndComeBack: from the first screen, open Delivery orders, go Back to the first screen, and stay there until the sync line reads "Up to date". |
@@ -101,12 +105,15 @@ What a person does, grouped by domain. A task composes interactions and other ta
 | `tasks/orders/NoteTheCardOrder.ts` | NoteTheCardOrder: remember the order the order cards are in (by `data-card-key`), to compare later. |
 | `tasks/orders/OpenAnOrder.ts` | OpenAnOrder: open a delivery order of a customer by pressing its headline (a desktop card has no Open button). |
 | `tasks/orders/OpenTheOrderForEditing.ts` | OpenTheOrderForEditing: from the first screen, open the customer's saved order and press Edit, so the sheet has its boxes (Billed To, the address, the items). |
+| `tasks/orders/RewriteTheOrder.ts` | RewriteTheOrder: from the first screen, open the customer's saved order, change its address and first item and press Done, and wait until the sheet is back to plain text. |
 | `tasks/orders/StartANewOrder.ts` | StartANewOrder: on the order list, press New order and wait for the sheet's Billed To boxes. |
 | `tasks/orders/SubmitANewOrder.ts` | SubmitANewOrder: make a delivery order through the screens, and remember its DO number. |
 | `tasks/orders/SubmitTheOrder.ts` | SubmitTheOrder: press Submit on the order sheet. |
 | `tasks/orders/TurnTheOrderOfTheListRound.ts` | TurnTheOrderOfTheListRound: press the Date order button to reverse the list (newest first to oldest first, and back). |
 | `tasks/orders/TypeTheBilledTo.ts` | TypeTheBilledTo: on an order sheet, type a customer's name and phone into Billed To. |
 | `tasks/orders/TypeThePhoneUnderBilledTo.ts` | TypeThePhoneUnderBilledTo: on an order sheet, type a phone number into Billed To (for a customer picked from the type-ahead who has none yet). |
+| `tasks/papers/OpenTheInvoicePaper.ts` | OpenTheInvoicePaper: on a phone-sized window, open the invoice of the customer, press "View or print invoice" and wait for the printed invoice (`print-invoice`). |
+| `tasks/papers/OpenTheOrderPaper.ts` | OpenTheOrderPaper: on a phone-sized window, open the printed delivery order (`print-do`) of the customer's order and wait for the paper. |
 | `tasks/server/CallTheServer.ts` | CallTheServer: the one technical task that sends a request over HTTP and remembers the answer. |
 | `tasks/server/access/TryARoute.ts` | TryARoute: try a route the way a caller might get it wrong, to see how it is refused: with a well-formed request, from another person's device, with a body that is not JSON, or with the wrong method. |
 | `tasks/server/issuer/ChooseTheInvoiceComputer.ts` | ChooseTheInvoiceComputer: the account admin chooses which computer issues invoices. |
@@ -176,6 +183,8 @@ What a person sees. Self-validating; they compose checks.
 | `questions/orders/TheCustomerLock.ts` | TheCustomerLock: Questions about the customer lock on ticks, the gathered group and the move bar (contract 5.2b, 2026-12-10 (d)). |
 | `questions/orders/TheOrderCard.ts` | TheOrderCard: Questions about one delivery order card of a customer: its hierarchy, its 48 px touch targets, and where its order sits (contract 5.2b, 2026-12-10 (d)). |
 | `questions/orders/TheOrderList.ts` | TheOrderList: Questions about the delivery order list as a whole: its order, its timeline style, what a viewer and a manager are offered. |
+| `questions/papers/ThePrintedInvoice.ts` | ThePrintedInvoice: Questions about the printed invoice (`print-invoice`): the Bill To block, the customer's name, address and phone as they were when the invoice was issued (contract 5.2e, 2026-12-11 (h)). |
+| `questions/papers/ThePrintedOrder.ts` | ThePrintedOrder: Questions about the printed delivery order (`print-do`): the customer's name on it, as it was when that version of the order was saved (contract 5.2e, 2026-12-11 (h)). |
 | `questions/server/TheAnswer.ts` | TheAnswer: self-validating Questions about an answer the server gave and the actor remembered (the latest one, or one remembered under a key). |
 | `questions/server/TheEverythingPulled.ts` | TheEverythingPulled: self-validating Question about the text of every bundle a person pulled from the start to the end. |
 | `questions/server/TheInvoicePolicy.ts` | TheInvoicePolicy: self-validating Questions about "Require online for invoice issue" and the claim window, either as the latest answer carried them (`inTheAnswer`) or as the server says now (`onTheServer`, read as the account admin). |
@@ -242,8 +251,9 @@ Every selector lives here.
 | `ui/locators/invoices.ts` | Locators for the invoice list and an invoice screen (contract 5.5.5, 5.5.6). |
 | `ui/locators/order-sheet.ts` | Locators for a new order sheet (contract 5.5.1, 5.5.4). |
 | `ui/locators/orders.ts` | Locators for the delivery order list: cards, the customer lock on ticks, the gathered group and the move bar (contract 5.2b, 2026-12-10 (d)). |
+| `ui/locators/papers.ts` | Locators for the letterhead editor and the two paper views, `print-do` and `print-invoice` (contract 5.2e, 2026-12-11 (h)). |
 | `ui/locators/shell.ts` | Locators for the screens, the first screen, the account menu and the pinned stack. |
 | `ui/locators/timeline.ts` | Locators for the Classic scrubber, a keyboard slider since 2026-12-10 (contract 5.2d). |
 | `ui/removed-ids.ts` | Test ids and words the app no longer has, so no scenario can quietly depend on them again. |
 
-173 files.
+183 files.

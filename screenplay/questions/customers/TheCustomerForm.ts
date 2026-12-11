@@ -31,7 +31,7 @@ export const TheCustomerForm = (place: FormPlace) => {
           CheckElement.of(F.form(place), 'the form').hasText('Other names'),
           CheckElement.of(F.form(place), 'the form').hasText('Phone number'),
           CheckElement.of(F.form(place), 'the form').hasText('Address'),
-          CheckElement.of(F.helper(place), 'the helper').hasText(exactly('Updates future orders. Reprinted papers show current customer details.')),
+          CheckElement.of(F.helper(place), 'the helper').hasText(exactly('Updates future orders. Orders already saved and invoices already issued keep the details they had.')),
           CheckElement.of(F.save(place), 'Save').hasText(exactly('Save')),
           CheckElement.of(F.close(place), 'Close').hasText(exactly('Close')),
           CheckElement.of(F.form(place), 'the form').doesNotShow(/\bCancel\b/),
