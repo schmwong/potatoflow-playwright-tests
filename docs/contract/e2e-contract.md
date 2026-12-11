@@ -1,6 +1,6 @@
 # PotatoFlow end-to-end contract
 
-**Contract version 2026-12-11 (f)** (see the changelog at the end). Black-box interface only: how a run is started, what is seeded, the HTTP routes tests may call, and the screens, test ids and
+**Contract version 2026-12-11 (h)** (see the changelog at the end). Black-box interface only: how a run is started, what is seeded, the HTTP routes tests may call, and the screens, test ids and
 visible states a browser test can drive. It holds no source, schema, secrets or private design detail. If a test needs something that is not here, say so and ask
 the user to have it added; do not look for it elsewhere.
 
@@ -674,7 +674,7 @@ Centre). Both open `screen-customers`.
 | Phone number | `customer-phone` | Label "Phone number" |
 | Address | `customer-address` | Label "Address" |
 | The customer's code | `customer-code` | |
-| Helper | `customer-helper` | "Updates future orders. Reprinted papers show current customer details." |
+| Helper | `customer-helper` | "Updates future orders. Orders already saved and invoices already issued keep the details they had." (until 2026-12-11 (h): "Updates future orders. Reprinted papers show current customer details.") |
 | A refusal | `customer-problem` | One of: "Please type a company name or a person’s name." / "Please keep a phone number for this customer." / "Please type a phone number of at least six digits." / "Another customer already has this name and phone number." / "The details could not be saved. Please try again." |
 | Save | `customer-save` | "Save"; "Saving…" while it saves |
 | Close | `customer-close` | "Close". There is no "Cancel" |
@@ -696,6 +696,25 @@ customer's new name and phone, and leaves every other field of the order as it w
 
 **The seed customers** are `ACME` (Acme Trading), `BETA` (Beta Foods), `STALL` (Chen Hawker Stall) and `TEMPLE` (Lian Shan Temple). **None has a phone number or an
 address at first**, so the form shows the stored name in "Company name" and every other box empty.
+
+**A paper keeps the customer it was written with (2026-12-11 (h)).** Editing a customer changes the stored details for **later** orders, for pre-fills and for
+searching. It does not change the paper of anything already written:
+
+- a **printed order** (`print-do`; the paper `customer-copy`, with `paper-delivery-to` and `paper-ordered-by`) shows the receiver's and the billed customer's names as they were
+  when that version of the order was saved. A new version (an order changed and saved with Done) is written on the customers as they are that day;
+- a **printed invoice** (`print-invoice`; the paper `invoice-paper`, with `invoice-paper-bill-to` holding the name, the address and the phone) shows the billed customer as they were
+  **when the invoice was issued**. Under each order it says who the order was delivered to, as that order was written;
+- a **draft invoice** is not issued yet, so its paper reads the customer as they are now; so do papers made before 2026-12-11 (h);
+- the Customers screen, the invoice screen (`invoice-for`, `invoice-billed-to`), the invoice and order lists and a new order's pre-fill show the **new** details.
+
+A test that renames a customer and reprints expects the old name on the paper and the new name on those screens.
+
+**Seeing a paper in a contract run.** A run has no letterhead, and with none **no paper is drawn**: `print-do` and `print-invoice` show only `print-notice`, the invoice screen
+shows `invoice-no-letterhead`. The account admin saves one: the People screen has `open-letterhead`, then `letterhead-businessName` (the business name; **not**
+`letterhead-name`, which is the name inside a drawn paper), `letterhead-address`, `letterhead-save`, and `letterhead-result-saved` ("Saved."). The browser of the manager receives it
+at its next catch-up (seen at once after opening the app again on the same machine). A letterhead stays for the rest of the run (there is no reset), so a test that expects none
+runs earlier. The paper views `print-do` and `print-invoice` are what a **phone-sized window** (390 x 844 was used) and a viewer open: `orders-print` ("View or print") on an order
+card, and `invoice-print` ("View or print invoice") on the invoice screen. A wide window shows the invoice's paper on the invoice screen itself (`invoice-paper`, same ids).
 
 ### 5.2f Pick-first Billed To, Add New Customer and "Move this DO?" (2026-12-11 (f))
 
@@ -940,6 +959,7 @@ a real one. Contract tests must not assert on key-derived text from a real key.
 
 ## Changelog
 
+- **2026-12-11 (h) (a paper keeps the customer it was written with; one visible sentence changes; no id removed or added):** (1) `customer-helper` now reads "Updates future orders. Orders already saved and invoices already issued keep the details they had." (2) After a customer is edited, the printed order (`print-do`) and the printed invoice (`print-invoice`) of anything saved or issued from then on show the customer as they were then; the Customers screen, the order form, the invoice screens and later pre-fills show the new details; a draft invoice and papers made before this change read the customer as they are now. See 5.2e, "A paper keeps the customer it was written with". Found on a live run: the contract's list gave the letterhead's name box as `letterhead-name`; the box is `letterhead-businessName` (`letterhead-name` is the name drawn inside a paper). **Possible gap, for the development session:** on a wide window, the order sheet's own printed copy (the `.print-host` made by `toolbar-print`) shows Ordered By as the customer's **new** name when Ordered By is "Same as Billed To", while `print-do` shows the old one; no test asserts either.
 - **2026-12-11 (f) (pick-first Billed To; additive ids, one behaviour change, no id removed):** a customer must now be **picked** under Billed To. **Behaviour change:** typing a name and phone no customer has and pressing Submit is refused with "Please pick a customer from the list, or choose Add New Customer." (`order-error-billed-name`); tests that typed a new customer under `billed-name` and `billed-phone` and submitted must pick an existing customer or use `billed-add-new`. New ids: `billed-add-new` (last `role="option"` in `billed-name-options`); the Add New Customer dialog (`newcustomer-dialog`, `-title`, `-name`, `-kind-company`, `-kind-person`, `-phone`, `-address`, `-hint`, `-add`, `-add-anyway`, `-close`, `-problem`, `-exact`, `-similar`, `-warning-title`, `-warning-body`, `-match`, `-match-name`, `-use`); and the move confirmation (`order-move-dialog`, `order-move-confirm`, `order-move-keep`). Section 5.2f. **Noted from a live run, not in the handoff:** a customer made with Add New Customer is a **company** unless Person is chosen (a typed one used to be a person), and the like-customer warnings show after `newcustomer-add` is pressed.
 - **2026-12-11 (e) (additive; the Customers screen and Edit Customer Details; no id removed):** new `home-customers` and `centre-customers` ("Customers") open `screen-customers` for a manager and a viewer; an `account_admin` cannot see or reach it. A manager can edit a customer there (`customers-edit`, `customers-editor`); a viewer sees `customers-view-only`. Inside an order, `billed-edit-customer` ("Edit Customer Details") opens `customer-edit-dialog` for a saved customer on an editable order, and saving updates `billed-name` and `billed-phone` and leaves the rest of the order as typed. The form's ids, labels, helper and the five refusals, the screen's messages, and the seed customers (none has a phone or address at first) are in section 5.2e. `billed-name` and `billed-phone` and their option and error ids are unchanged.
 - **2026-12-11 (d) (Edit invoice on a desktop: the lines on the paper; tests that look for the line boxes inside `invoice-edit-panel` need changing; no ADR):** On a desktop, changing an issued invoice (`screen-invoice-edit`) now edits the items **on the paper**, as the order sheet and a draft invoice's Edit already do. Each order on the new invoice is an `invoice-edit-order` block inside `invoice-paper` with the printed caption (`DO-… · date · Delivered to …`) and columns Description, Qty, Unit Price, Amount; per item an `invoice-edit-line` row with `invoice-edit-description-<i>`, `invoice-edit-quantity-<i>`, `invoice-edit-price-<i>` (the same ids as before, numbered from 0 within the order), **new** `invoice-edit-amount-<i>` and `invoice-edit-remove-line-<i>` ("✕", accessible name "<DO-…> Item n: Remove this item"); under the rows `invoice-edit-add-line` ("+ Add another item") and **new** `invoice-edit-order-total`; `invoice-edit-untick` ("Take this order off") in the order's heading. **New** `invoice-edit-others` under the paper holds `invoice-edit-other` rows with `invoice-edit-tick` ("Put this order on") or `invoice-edit-none-to-add`. `invoice-edit-panel` keeps `invoice-edit-issue`, `invoice-edit-cancel`, `invoice-edit-needs-internet`, `invoice-edit-for`, `invoice-edit-apply-note`, `invoice-edit-saved`, `invoice-edit-problem`, **new** `invoice-edit-summary` (one `invoice-edit-summary-order` per order: number, date, total) and `invoice-edit-total`, and no text boxes. `invoice-paper-total` and `invoice-edit-total` change as each box is typed in. Keys on the paper: Enter moves down the same column and adds an item after the last one (not after an empty one); Tab from the last price of the last item adds an item; otherwise Tab goes description, quantity, price, remove. A window narrower than 1120 px puts the panel under the paper (as on every invoice screen). A phone is unchanged (its cards, `invoice-edit-discard`). Draft invoices are unchanged (`invoice-editor`, 2026-12-09 (a)). Selector impact: a locator scoped to `invoice-edit-panel` for `invoice-edit-description-<i>`, `-quantity-<i>`, `-price-<i>`, `-remove-line-<i>`, `invoice-edit-add-line`, `invoice-edit-untick`, `invoice-edit-other` or `invoice-edit-tick` finds nothing now: scope to `invoice-edit-order` (or `invoice-paper`) and `invoice-edit-others`. Platform floor: nothing new (CSS only); tried in desktop Chromium only, iOS and old Android untested.
