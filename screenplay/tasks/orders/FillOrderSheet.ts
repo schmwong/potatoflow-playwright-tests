@@ -1,15 +1,15 @@
 /**
- * @fileoverview FillOrderSheet: task, fill the new order sheet: who is billed, the delivery
- * address "same as billed", and the first line.
+ * @fileoverview FillOrderSheet: task, fill the new order sheet: who is billed (a new customer is added with Add New
+ * Customer, an existing one is typed in full), the delivery address "same as billed", and the first line.
  * @module tasks/orders/FillOrderSheet
  * @category Tasks
  */
 import type { Actor } from '../../core/Actor';
 import type { Task } from '../../core/Task';
-import { Click } from '../../interactions/Click';
-import { Fill } from '../../interactions/Fill';
 import type { NewOrder } from '../../support/data/customers';
-import { OrderSheetLocators as Sheet } from '../../ui/locators/order-sheet';
+import { AddANewCustomer } from '../customers/AddANewCustomer';
+import { FillTheOrderBody } from './FillTheOrderBody';
+import { TypeTheBilledTo } from './TypeTheBilledTo';
 
 export class FillOrderSheet implements Task {
   private constructor(private readonly order: NewOrder) {}
@@ -23,15 +23,11 @@ export class FillOrderSheet implements Task {
   }
 
   async performAs(actor: Actor): Promise<void> {
-    const { customer, item, quantity = 1, unitPrice = 10 } = this.order;
+    const { customer, existingCustomer = false } = this.order;
+    // Pick-first Billed To (contract 5.2f): a new customer is added on purpose; an existing one typed in full counts as picked.
     await actor.attemptsTo(
-      Fill.field(Sheet.billedName, 'the billed name').with(customer.name),
-      Fill.field(Sheet.billedPhone, 'the billed phone').with(customer.phone),
-      Click.on(Sheet.deliverySameAsBilled, 'Same as Billed To'),
-      Fill.field(Sheet.deliveryAddress, 'the delivery address').with(customer.address),
-      Fill.field(Sheet.lineDescription(0), 'the first item').with(item),
-      Fill.field(Sheet.lineQuantity(0), 'its quantity').with(String(quantity)),
-      Fill.field(Sheet.linePrice(0), 'its price').with(String(unitPrice)),
+      existingCustomer ? TypeTheBilledTo.of(customer) : AddANewCustomer.named({ name: customer.name, phone: customer.phone }),
+      FillTheOrderBody.for(this.order),
     );
   }
 }

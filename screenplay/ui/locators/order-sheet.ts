@@ -8,6 +8,8 @@ import { byTestId } from './byTestId';
 export const OrderSheetLocators = {
   billedName: byTestId('billed-name'),
   billedPhone: byTestId('billed-phone'),
+  /** Billed To when the sheet is not being edited. */
+  sheetBilled: byTestId('sheet-billed'),
   /** A saved order opens in view mode; Edit turns it into the sheet with boxes (contract 5.5.7). */
   edit: byTestId('order-edit'),
   done: byTestId('order-done'),

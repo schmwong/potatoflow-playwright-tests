@@ -26,7 +26,7 @@ test.describe('List cards and touch targets', { tag: ['@sanity', '@needs-identit
       .wasAbleTo(OpenTheApp.now())
       .and(OpenTheOrdersList.now())
       .and(SubmitANewOrder.for({ customer: alpha, item: 'E2E item 1', quantity: 1 }))
-      .and(SubmitANewOrder.for({ customer: alpha, item: 'E2E item 2', quantity: 2 }))
+      .and(SubmitANewOrder.for({ customer: alpha, item: 'E2E item 2', quantity: 2, existingCustomer: true }))
       .and(OpenTheApp.now());
   });
 

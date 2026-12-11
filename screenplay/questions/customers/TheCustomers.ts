@@ -65,6 +65,12 @@ export const TheCustomers = {
       actor.checks(CheckElement.of(inCustomerItem(name, 'customers-item-address'), `the address of ${name}`).hasText(exactly(address))),
     ),
 
+  /** The row of this customer shows this phone number. */
+  showsThePhoneOf: (name: string, phone: string) =>
+    Observation.that('the row of the customer shows the phone number saved', (actor) =>
+      actor.checks(CheckElement.of(inCustomerItem(name, 'customers-item-phone'), `the phone of ${name}`).hasText(exactly(phone))),
+    ),
+
   /** The form is closed and nothing was saved: no editor, no message. */
   leftTheFormWithoutSaving: () =>
     Observation.that('the form is closed and nothing was saved', (actor) =>

@@ -34,7 +34,7 @@ test.describe('Customer lock on ticks', { tag: ['@sanity', '@needs-identity', '@
       .wasAbleTo(OpenTheApp.now())
       .and(OpenTheOrdersList.now())
       .and(SubmitANewOrder.for({ customer: alpha, item: 'E2E item 1', quantity: 1 }))
-      .and(SubmitANewOrder.for({ customer: alpha, item: 'E2E item 2', quantity: 2 }))
+      .and(SubmitANewOrder.for({ customer: alpha, item: 'E2E item 2', quantity: 2, existingCustomer: true }))
       .and(SubmitANewOrder.for({ customer: beta, item: 'E2E item 1', quantity: 1 }))
       .and(OpenTheApp.now())
       .and(OpenTheOrdersList.now());
