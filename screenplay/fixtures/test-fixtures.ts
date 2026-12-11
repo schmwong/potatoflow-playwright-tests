@@ -6,7 +6,7 @@
  * Every spec imports `test` and `expect` from here, never from `@playwright/test`.
  *
  * - `visitor`: a browser with nothing stored (whoever opens the app for the first time). Its own page and context per test.
- * - `manager`, `viewer`: a seeded person whose browser was signed in the real way, through the run's enrolment helper
+ * - `manager`, `viewer`, `admin`: a seeded person whose browser was signed in the real way, through the run's enrolment helper
  *   (`enrolment.fixture.ts`, contract section 3). The page is kept for the whole worker; the actor is new for each test,
  *   with a fresh memory, and the page is put back to a known start first (`BrowseTheWeb.startAfresh()`).
  * - `apiActor(person)`: an actor who calls the HTTP routes as a seeded person (or as nobody, with `null`).
@@ -41,6 +41,8 @@ interface Fixtures {
   manager: Actor;
   /** Vic, a viewer, signed in. */
   viewer: Actor;
+  /** The account admin, signed in. Set up once per run (contract section 3), so use this in few tests. */
+  admin: Actor;
   /** An actor who calls the HTTP routes as `person`, or as nobody when `null`. */
   apiActor: (person: Person | null) => Actor;
   /** A browser of the test's own, enrolled on request. */
@@ -59,6 +61,10 @@ export const test = enrolmentTest.extend<Fixtures>({
 
   viewer: async ({ vicPage }, use) => {
     await signedIn(vicPage, SEEDED_PEOPLE.vic, 'viewer', use);
+  },
+
+  admin: async ({ adminPage }, use) => {
+    await signedIn(adminPage, SEEDED_PEOPLE.admin, 'account admin', use);
   },
 
   apiActor: async ({ request }, use) => {
