@@ -54,12 +54,17 @@ What a person does, grouped by domain. A task composes interactions and other ta
 
 | File | What it is |
 |------|------------|
+| `tasks/customers/AddANewCustomer.ts` | AddANewCustomer: under Billed To, add a customer through Add New Customer: open the dialog with the name and phone, press Add this customer, and wait for the dialog to close (contract 5.2f). |
 | `tasks/customers/CloseTheCustomerForm.ts` | CloseTheCustomerForm: leave the customer form without saving, with its Close button or with the Escape key (contract 5.2e: there is no Cancel). |
 | `tasks/customers/EditTheCustomer.ts` | EditTheCustomer: on the Customers screen, press Edit on the row of the customer with this name and wait for the form (`customers-editor`). |
 | `tasks/customers/FillTheCustomerForm.ts` | FillTheCustomerForm: type into the boxes of the customer form, on the Customers screen or in the dialog on an order. |
+| `tasks/customers/FillTheNewCustomer.ts` | FillTheNewCustomer: type into the boxes of the Add New Customer dialog. |
 | `tasks/customers/MakeACustomer.ts` | MakeACustomer: make one delivery order billed to a customer of the test's own, which makes the customer (a customer is added when an order is made, contract 5.2e), and end on the first screen. |
+| `tasks/customers/OpenAddNewCustomer.ts` | OpenAddNewCustomer: under Billed To, type a name (and a phone number) and press Add New Customer, the last row of the type-ahead, then wait for the dialog (contract 5.2f). |
 | `tasks/customers/OpenCustomerDetailsOnTheOrder.ts` | OpenCustomerDetailsOnTheOrder: on an order sheet in edit mode, press Edit Customer Details under Billed To and wait for the dialog (contract 5.2e). |
 | `tasks/customers/OpenTheCustomers.ts` | OpenTheCustomers: from the first screen, press Customers and wait for the list (or for the sentence that there are none). |
+| `tasks/customers/PickACustomer.ts` | PickACustomer: under Billed To, type words in the name box and press the customer in the type-ahead whose name starts with them (contract 5.2f). |
+| `tasks/customers/PressInTheNewCustomerDialog.ts` | PressInTheNewCustomerDialog: press one of the buttons of the Add New Customer dialog, or Escape (contract 5.2f). |
 | `tasks/customers/SaveTheCustomer.ts` | SaveTheCustomer: press Save on the customer form. |
 | `tasks/customers/SearchTheCustomers.ts` | SearchTheCustomers: type words into the Customers search box. |
 | `tasks/enrolment/EnrolDevice.ts` | EnrolDevice: sign a fresh browser context in as a seeded person, the real way, with the run's enrolment helper playing the person who approves (contract section 3, "Signing a browser in"). |
@@ -86,8 +91,11 @@ What a person does, grouped by domain. A task composes interactions and other ta
 | `tasks/navigation/ReloadThePage.ts` | ReloadThePage: reload the page, to see what the app kept (the Ruler or the density) across a reload. |
 | `tasks/navigation/TryAgainOnTheSetUpScreen.ts` | TryAgainOnTheSetUpScreen: press Try again on the set-up screen. |
 | `tasks/navigation/WaitForTheAppToOpen.ts` | WaitForTheAppToOpen: after a load or reload, wait until the app shows a screen; if it says "PotatoFlow could not open.", press the product's own Retry after a short pause. |
+| `tasks/orders/AnswerTheMoveQuestion.ts` | AnswerTheMoveQuestion: answer "Move this DO?" with Move it or Cancel (contract 5.2f). |
 | `tasks/orders/ChangeTheOrder.ts` | ChangeTheOrder: on an order sheet in edit mode, type a new delivery address and a new first item, without saving the order. |
-| `tasks/orders/FillOrderSheet.ts` | FillOrderSheet: task, fill the new order sheet: who is billed, the delivery address "same as billed", and the first line. |
+| `tasks/orders/FillOrderSheet.ts` | FillOrderSheet: task, fill the new order sheet: who is billed (a new customer is added with Add New Customer, an existing one is typed in full), the delivery address "same as billed", and the first line. |
+| `tasks/orders/FillTheOrderBody.ts` | FillTheOrderBody: on a new order sheet, fill what is not Billed To: the delivery address ("same as billed" and then the address) and the first item. |
+| `tasks/orders/FinishEditingTheOrder.ts` | FinishEditingTheOrder: press Done on an order sheet being edited. |
 | `tasks/orders/GoBackFromTheOrder.ts` | GoBackFromTheOrder: press Back on an open order to return to the list. |
 | `tasks/orders/NoteHowManyCardsHaveGlided.ts` | NoteHowManyCardsHaveGlided: remember the animation count so far, to compare after a tick. |
 | `tasks/orders/NoteTheCardOrder.ts` | NoteTheCardOrder: remember the order the order cards are in (by `data-card-key`), to compare later. |
@@ -95,8 +103,10 @@ What a person does, grouped by domain. A task composes interactions and other ta
 | `tasks/orders/OpenTheOrderForEditing.ts` | OpenTheOrderForEditing: from the first screen, open the customer's saved order and press Edit, so the sheet has its boxes (Billed To, the address, the items). |
 | `tasks/orders/StartANewOrder.ts` | StartANewOrder: on the order list, press New order and wait for the sheet's Billed To boxes. |
 | `tasks/orders/SubmitANewOrder.ts` | SubmitANewOrder: make a delivery order through the screens, and remember its DO number. |
+| `tasks/orders/SubmitTheOrder.ts` | SubmitTheOrder: press Submit on the order sheet. |
 | `tasks/orders/TurnTheOrderOfTheListRound.ts` | TurnTheOrderOfTheListRound: press the Date order button to reverse the list (newest first to oldest first, and back). |
 | `tasks/orders/TypeTheBilledTo.ts` | TypeTheBilledTo: on an order sheet, type a customer's name and phone into Billed To. |
+| `tasks/orders/TypeThePhoneUnderBilledTo.ts` | TypeThePhoneUnderBilledTo: on an order sheet, type a phone number into Billed To (for a customer picked from the type-ahead who has none yet). |
 | `tasks/server/CallTheServer.ts` | CallTheServer: the one technical task that sends a request over HTTP and remembers the answer. |
 | `tasks/server/access/TryARoute.ts` | TryARoute: try a route the way a caller might get it wrong, to see how it is refused: with a well-formed request, from another person's device, with a body that is not JSON, or with the wrong method. |
 | `tasks/server/issuer/ChooseTheInvoiceComputer.ts` | ChooseTheInvoiceComputer: the account admin chooses which computer issues invoices. |
@@ -152,8 +162,11 @@ What a person sees. Self-validating; they compose checks.
 | `questions/common/IsShown.ts` | IsShown: is a target on the screen right now? A data question for a task that must choose its next step. |
 | `questions/common/Observation.ts` | Observation: a self-validating Question: a sentence about what the actor sees, which passes or throws. |
 | `questions/common/TextOf.ts` | TextOf: data question, the words of a target as a person reads them. |
+| `questions/customers/TheBilledTo.ts` | TheBilledTo: Questions about pick-first Billed To on an order sheet: the type-ahead and its Add New Customer row, and what Submit says about a customer nobody picked (contract 5.2f, 2026-12-11 (f)). |
 | `questions/customers/TheCustomerForm.ts` | TheCustomerForm: Questions about the customer form, on the Customers screen or in the dialog on an order: its labels and helper, its boxes, and the refusals (contract 5.2e, 2026-12-11 (e)). |
 | `questions/customers/TheCustomers.ts` | TheCustomers: Questions about the Customers screen: the list, the search, what a save says, and what a viewer or an account admin sees (contract 5.2e, 2026-12-11 (e)). |
+| `questions/customers/TheMoveDialog.ts` | TheMoveDialog: Questions about "Move this DO?" and what the order sheet shows after the answer (contract 5.2f, 2026-12-11 (f)). |
+| `questions/customers/TheNewCustomerDialog.ts` | TheNewCustomerDialog: Questions about the Add New Customer dialog: its words, its refusals, and the two warnings about a customer that is already there (contract 5.2f, 2026-12-11 (f)). |
 | `questions/customers/TheOrderSheetCustomer.ts` | TheOrderSheetCustomer: Questions about Billed To on an order sheet and Edit Customer Details under it (contract 5.2e, 2026-12-11 (e)). |
 | `questions/enrolment/SetupCode.ts` | SetupCode: the two-digit number the set-up screen shows while a pairing window is open. |
 | `questions/invoices/TheInvoiceEdit.ts` | TheInvoiceEdit: what changing an issued invoice on a desktop shows (`screen-invoice-edit`), and the invoice it leaves behind (contract 5.5.1, 5.5.7 and changelog 2026-12-11 (d)). |
@@ -233,4 +246,4 @@ Every selector lives here.
 | `ui/locators/timeline.ts` | Locators for the Classic scrubber, a keyboard slider since 2026-12-10 (contract 5.2d). |
 | `ui/removed-ids.ts` | Test ids and words the app no longer has, so no scenario can quietly depend on them again. |
 
-160 files.
+173 files.

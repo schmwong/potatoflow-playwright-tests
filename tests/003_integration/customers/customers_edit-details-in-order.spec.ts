@@ -51,7 +51,7 @@ test.describe('Edit Customer Details on an order', { tag: ['@integration', '@nee
     await when(manager).performs(OpenCustomerDetailsOnTheOrder.now());
     await then(manager)
       .shouldSee(TheOrderSheetCustomer.isOpenFor(alpha.name))
-      .and(TheCustomerForm('dialog').holds({ person: alpha.name, phone: alpha.phone }))
+      .and(TheCustomerForm('dialog').holds({ company: alpha.name, phone: alpha.phone }))
       .and(TheCustomerForm('dialog').hasItsWordsAndButtons());
   });
 
@@ -75,7 +75,7 @@ test.describe('Edit Customer Details on an order', { tag: ['@integration', '@nee
       .and(OpenTheOrderForEditing.of(alpha))
       .and(ChangeTheOrder.to({ address: '9 Typed Road', item: 'Typed item' }))
       .and(OpenCustomerDetailsOnTheOrder.now());
-    await when(manager).performs(FillTheCustomerForm.in('dialog').with({ person: newName, phone: newPhone }), SaveTheCustomer.in('dialog'));
+    await when(manager).performs(FillTheCustomerForm.in('dialog').with({ company: newName, phone: newPhone }), SaveTheCustomer.in('dialog'));
     await then(manager).shouldSee(TheOrderSheetCustomer.billsTo(newName, newPhone)).and(TheOrderSheetCustomer.keepsWhatWasTyped('9 Typed Road', 'Typed item'));
   });
 });

@@ -27,6 +27,11 @@ export class CustomerBuilder {
 export interface NewOrder {
   customer: Customer;
   item: string;
+  /**
+   * The customer already exists (an earlier order of this test made them). Under pick-first Billed To a new customer is
+   * added through Add New Customer; one that exists is typed in full (name and phone) and counts as picked (contract 5.2f).
+   */
+  existingCustomer?: boolean;
   quantity?: number;
   unitPrice?: number;
 }

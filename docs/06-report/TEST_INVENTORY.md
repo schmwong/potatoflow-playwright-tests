@@ -1,7 +1,7 @@
 # Test inventory
 
 **Last updated:** 2026-12-11  **Last run:** 2026-12-11, through the harness against the paired application branch
-`feat/customer-address-book-and-dedup`, contract 2026-12-11 (e): 225 passed, 0 failed, 2 skipped (227 tests); unit specs 19 passed.
+`feat/pick-first-billed-to-and-do-move-warning`, contract 2026-12-11 (f): 247 passed, 0 failed, 2 skipped (249 tests); unit specs 19 passed.
 
 The signed-in browser tests run on browsers signed in through the run's enrolment helper. The 2 skips are the `@pending`
 placeholders, not written yet. A skip is never counted as a pass.
@@ -12,10 +12,10 @@ placeholders, not written yet. A skip is never counted as a pass.
 |------|--------|-------------------|---------|--------|---------|--------|
 | Unit | `tests/000_unit_test/` | 0 | 0 (no server) | 19 | 0 | 0 |
 | Smoke | `tests/001_smoke/` | 1 | 9 | 10 | 0 | 0 |
-| Sanity | `tests/002_sanity/` | 42 | 48 | 90 | 0 | 0 |
-| Integration | `tests/003_integration/` | 102 | 21 | 121 | 2 | 0 |
-| E2E | `tests/004_e2e/` | 0 | 4 | 4 | 0 | 0 |
-| **Total (server runs)** | | **145** | **82** | **225** | **2** | **0** |
+| Sanity | `tests/002_sanity/` | 42 | 51 | 93 | 0 | 0 |
+| Integration | `tests/003_integration/` | 102 | 39 | 139 | 2 | 0 |
+| E2E | `tests/004_e2e/` | 0 | 5 | 5 | 0 | 0 |
+| **Total (server runs)** | | **145** | **104** | **247** | **2** | **0** |
 
 Browser smoke: 5 fresh-browser tests and 4 signed-in tests.
 
@@ -32,6 +32,10 @@ Browser smoke: 5 fresh-browser tests and 4 signed-in tests.
 | Editing an issued invoice on the paper | `002_sanity/invoice-edit` | 5 | yes |
 | Customers screen | `002_sanity/customers` | 13 | yes (manager, viewer, account admin) |
 | Edit Customer Details on an order | `003_integration/customers` | 6 | yes |
+| Pick-first Billed To | `002_sanity/billed-to` | 3 | yes |
+| Add New Customer | `003_integration/add-new-customer` | 14 | yes |
+| Move this DO? | `003_integration/move-do` | 4 | yes |
+| Picking a seed customer and giving them a phone number | `004_e2e/pick-first` | 1 | yes |
 | View preferences | `003_integration/view-preferences` | 6 | yes |
 | What each role sees | `003_integration/role-enforcement` | 3 | yes |
 | The local database across tabs and through the first catch-up | `003_integration/local-database` | 4 | yes (a browser of the test's own) |
@@ -50,3 +54,4 @@ Each sanity module has its `TEST_COVERAGE_PLAN.md` and `TEST_IMPLEMENTATION.md`.
 | 2026-12-11 | 201 | 0 | 2 | 203 | Contract 2026-12-11 (c): the `in-use` reason asserted, and Retry while the first tab is open; only the 2 `@pending` skip |
 | 2026-12-11 | 206 | 0 | 2 | 208 | Contract 2026-12-11 (d): an issued invoice edited on the paper on a desktop (5 sanity tests); only the 2 `@pending` skip |
 | 2026-12-11 | 225 | 0 | 2 | 227 | Contract 2026-12-11 (e): the Customers screen and Edit Customer Details (19 tests); only the 2 `@pending` skip |
+| 2026-12-11 | 247 | 0 | 2 | 249 | Contract 2026-12-11 (f): pick-first Billed To, Add New Customer and Move this DO? (22 tests); `FillOrderSheet` adds a new customer through Add New Customer; only the 2 `@pending` skip |

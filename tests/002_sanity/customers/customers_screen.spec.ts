@@ -102,7 +102,7 @@ test.describe('The Customers screen', { tag: ['@sanity', '@needs-identity', '@cu
       .and(OpenTheCustomers.now())
       .and(SearchTheCustomers.for(beta.name))
       .and(EditTheCustomer.named(beta.name));
-    await when(manager).performs(FillTheCustomerForm.in('screen').with({ person: alpha.name, phone: alpha.phone }), SaveTheCustomer.in('screen'));
+    await when(manager).performs(FillTheCustomerForm.in('screen').with({ company: alpha.name, phone: alpha.phone }), SaveTheCustomer.in('screen'));
     await then(manager).shouldSee(TheCustomerForm('screen').refuses(REFUSALS.duplicate));
   });
 

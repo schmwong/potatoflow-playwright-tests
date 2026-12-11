@@ -68,3 +68,42 @@ export const CustomerDialogLocators = {
   dialog: byTestId('customer-edit-dialog'),
   title: byTestId('customer-edit-title'),
 } as const;
+
+/** Pick-first Billed To (contract 5.2f): the last row of the type-ahead, and the Add New Customer dialog. */
+export const BilledToLocators = {
+  options: byTestId('billed-name-options'),
+  option: byTestId('billed-name-option'),
+  addNew: byTestId('billed-add-new'),
+  /** The last row of the type-ahead, whatever it is. */
+  lastRow: ((page) => page.getByTestId('billed-name-options').getByRole('option').last()) as Target,
+  error: byTestId('order-error-billed-name'),
+} as const;
+
+export const NewCustomerLocators = {
+  dialog: byTestId('newcustomer-dialog'),
+  title: byTestId('newcustomer-title'),
+  name: byTestId('newcustomer-name'),
+  kindCompany: byTestId('newcustomer-kind-company'),
+  kindPerson: byTestId('newcustomer-kind-person'),
+  phone: byTestId('newcustomer-phone'),
+  address: byTestId('newcustomer-address'),
+  hint: byTestId('newcustomer-hint'),
+  add: byTestId('newcustomer-add'),
+  addAnyway: byTestId('newcustomer-add-anyway'),
+  close: byTestId('newcustomer-close'),
+  problem: byTestId('newcustomer-problem'),
+  exact: byTestId('newcustomer-exact'),
+  similar: byTestId('newcustomer-similar'),
+  warningTitle: byTestId('newcustomer-warning-title'),
+  warningBody: byTestId('newcustomer-warning-body'),
+  matches: byTestId('newcustomer-match'),
+  matchName: byTestId('newcustomer-match-name'),
+  use: byTestId('newcustomer-use'),
+} as const;
+
+/** The move confirmation (contract 5.2f). */
+export const MoveDoLocators = {
+  dialog: byTestId('order-move-dialog'),
+  confirm: byTestId('order-move-confirm'),
+  keep: byTestId('order-move-keep'),
+} as const;

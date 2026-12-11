@@ -62,7 +62,7 @@ test.describe('Order to invoice', { tag: ['@e2e', '@needs-identity', '@orders', 
       .wasAbleTo(OpenTheApp.now())
       .and(OpenTheOrdersList.now())
       .and(SubmitANewOrder.for({ customer: alpha, item: 'E2E item 1', quantity: 1 }))
-      .and(SubmitANewOrder.for({ customer: alpha, item: 'E2E item 2', quantity: 2 }))
+      .and(SubmitANewOrder.for({ customer: alpha, item: 'E2E item 2', quantity: 2, existingCustomer: true }))
       .and(OpenTheApp.now())
       .and(OpenTheOrdersList.now())
       .and(TickOrder.firstOf(alpha));
@@ -84,7 +84,7 @@ test.describe('Order to invoice', { tag: ['@e2e', '@needs-identity', '@orders', 
       .wasAbleTo(OpenTheApp.now())
       .and(OpenTheOrdersList.now())
       .and(SubmitANewOrder.for({ customer: alpha, item: 'E2E item 1', quantity: 1 }))
-      .and(SubmitANewOrder.for({ customer: alpha, item: 'E2E item 2', quantity: 2 }))
+      .and(SubmitANewOrder.for({ customer: alpha, item: 'E2E item 2', quantity: 2, existingCustomer: true }))
       .and(OpenTheApp.now())
       .and(OpenTheOrdersList.now())
       .and(TickOrder.firstOf(alpha));
