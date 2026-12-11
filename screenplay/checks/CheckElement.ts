@@ -35,6 +35,10 @@ export class CheckElement implements Check {
       isEnabled: (): CheckElement => make('is enabled', (locator, message) => expect(locator.first(), message).toBeEnabled()),
       isDisabled: (): CheckElement => make('is disabled', (locator, message) => expect(locator.first(), message).toBeDisabled()),
       hasCount: (count: number): CheckElement => make(`is on the screen ${count} time(s)`, (locator, message) => expect(locator, message).toHaveCount(count)),
+      /** The first match, a box to type in, holds this value (or matches this pattern). */
+      hasValue: (value: string | RegExp): CheckElement => make('holds the value expected', (locator, message) => expect(locator.first(), message).toHaveValue(value)),
+      /** The first match has the keyboard focus. */
+      isFocused: (): CheckElement => make('has the focus', (locator, message) => expect(locator.first(), message).toBeFocused()),
       /** The first match shows these words (or matches this pattern). */
       hasText: (words: string | RegExp): CheckElement => make('shows the words expected', (locator, message) => expect(locator.first(), message).toContainText(words)),
       /** The first match carries the attribute with this value. */

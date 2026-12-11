@@ -8,6 +8,9 @@ import { byTestId } from './byTestId';
 export const OrderSheetLocators = {
   billedName: byTestId('billed-name'),
   billedPhone: byTestId('billed-phone'),
+  /** A saved order opens in view mode; Edit turns it into the sheet with boxes (contract 5.5.7). */
+  edit: byTestId('order-edit'),
+  done: byTestId('order-done'),
   deliverySameAsBilled: byTestId('delivery-same-as-billed'),
   /** Required on a new order. "Same as Billed To" copies the name, not an address a new customer does not have yet. */
   deliveryAddress: byTestId('order-address'),
