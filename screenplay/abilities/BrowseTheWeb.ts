@@ -43,6 +43,12 @@ const IGNORED_FAILED_RESOURCES: readonly RegExp[] = [/\/favicon\.ico$/];
 /** Where the app keeps the timeline style and card density (contract 5.2d). */
 export const VIEW_PREFERENCES_KEY = 'potatoflow.view-prefs';
 
+/**
+ * The window size each page had the first time it was handed to a test. A page lives for the whole worker and one test may
+ * resize it (a phone-sized window), so a later ability must not take the leftover size as the starting one.
+ */
+const FIRST_WINDOW_SIZE = new WeakMap<Page, ReturnType<Page['viewportSize']>>();
+
 export class BrowseTheWeb {
   private consoleErrorCount = 0;
   private pageErrorCount = 0;
@@ -59,6 +65,7 @@ export class BrowseTheWeb {
   };
 
   private constructor(readonly page: Page) {
+    if (!FIRST_WINDOW_SIZE.has(page)) FIRST_WINDOW_SIZE.set(page, page.viewportSize());
     page.on('console', this.onConsole);
     page.on('pageerror', this.onPageError);
   }
@@ -74,11 +81,14 @@ export class BrowseTheWeb {
 
   /**
    * Put a page that is kept for the whole worker back to a known start between tests, without a new context (the
-   * context holds the sign-in): forget the view preferences a test chose, drop any emulated motion setting, and leave
-   * the app (`about:blank`), so the next test opens it afresh. Its sign-in and its local data stay.
+   * context holds the sign-in): forget the view preferences a test chose, drop any emulated motion setting, put back the
+   * window size a test changed, and leave the app (`about:blank`), so the next test opens it afresh. Its sign-in and its
+   * local data stay.
    */
   async startAfresh(): Promise<void> {
     await this.page.emulateMedia({ reducedMotion: null });
+    const firstSize = FIRST_WINDOW_SIZE.get(this.page);
+    if (firstSize) await this.page.setViewportSize(firstSize);
     if (/^https?:/.test(this.page.url())) {
       await this.page.evaluate((key) => window.localStorage.removeItem(key), VIEW_PREFERENCES_KEY);
     }
