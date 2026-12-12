@@ -4,7 +4,11 @@
  * address and phone as they were when it was issued; the Customers and invoice screens show the new ones.
  * @category E2E Tests
  *
- * Paired with the application change on the branch `feat/customer-snapshot-at-issue`.
+ * The locked order sheet of a wide window is that paper too (2026-12-11 (j)): its Delivery To, Ordered By and Billed To keep the
+ * names the order was saved with.
+ *
+ * Paired with the application changes on the branches `feat/customer-snapshot-at-issue` and
+ * `fix/locked-order-sheet-keeps-saved-customer`.
  *
  * No paper shows until a letterhead is saved, and a contract run has none, so every test first has the account admin save one
  * (saving the same words again changes nothing). It stays for the rest of the run, so this spec sits in the last project:
@@ -15,6 +19,7 @@
  */
 import { test } from '../../../screenplay/fixtures/test-fixtures';
 import { given, then, when } from '../../../screenplay/bdd/BddHelpers';
+import { TheLockedOrderSheet } from '../../../screenplay/questions/papers/TheLockedOrderSheet';
 import { ThePrintedInvoice } from '../../../screenplay/questions/papers/ThePrintedInvoice';
 import { ThePrintedOrder } from '../../../screenplay/questions/papers/ThePrintedOrder';
 import { CustomerBuilder, type Customer } from '../../../screenplay/support/data/customers';
@@ -26,6 +31,7 @@ import { SaveTheLetterhead } from '../../../screenplay/tasks/letterhead/SaveTheL
 import { OpenTheApp } from '../../../screenplay/tasks/navigation/OpenTheApp';
 import { OpenTheInvoicesList } from '../../../screenplay/tasks/navigation/OpenTheInvoicesList';
 import { RewriteTheOrder } from '../../../screenplay/tasks/orders/RewriteTheOrder';
+import { OpenTheLockedOrderSheet } from '../../../screenplay/tasks/papers/OpenTheLockedOrderSheet';
 import { OpenTheInvoicePaper } from '../../../screenplay/tasks/papers/OpenTheInvoicePaper';
 import { OpenTheOrderPaper } from '../../../screenplay/tasks/papers/OpenTheOrderPaper';
 
@@ -72,6 +78,18 @@ test.describe('A paper keeps the customer it was written with', { tag: ['@e2e', 
     await given(manager).wasAbleTo(MakeACustomer.named(before)).and(theNewDetails());
     await when(manager).performs(RewriteTheOrder.of(after), OpenTheOrderPaper.of(after.name));
     await then(manager).shouldSee(ThePrintedOrder.isOrderedBy(after.name));
+  });
+
+  test('the locked order sheet of a wide window shows the names the order was saved with, after the customer was edited', async ({ manager }) => {
+    await given(manager).wasAbleTo(MakeACustomer.named(before)).and(IssueTheDraftInvoiceOf.for(before));
+    await when(manager).performs(theNewDetails(), OpenTheLockedOrderSheet.of(after));
+    await then(manager).shouldSee(TheLockedOrderSheet.namesTheCustomer(before.name)).and(TheLockedOrderSheet.doesNotNameTheCustomer(after.name));
+  });
+
+  test('the locked order sheet shows the phone of the billed customer as it is now', async ({ manager }) => {
+    await given(manager).wasAbleTo(MakeACustomer.named(before)).and(IssueTheDraftInvoiceOf.for(before));
+    await when(manager).performs(theNewDetails(), OpenTheLockedOrderSheet.of(after));
+    await then(manager).shouldSee(TheLockedOrderSheet.billedPhoneIs(after.phone));
   });
 
   test('a draft invoice, which is not issued yet, prints the customer as they are now', async ({ manager }) => {

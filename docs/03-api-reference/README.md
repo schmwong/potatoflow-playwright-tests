@@ -113,6 +113,7 @@ What a person does, grouped by domain. A task composes interactions and other ta
 | `tasks/orders/TypeTheBilledTo.ts` | TypeTheBilledTo: on an order sheet, type a customer's name and phone into Billed To. |
 | `tasks/orders/TypeThePhoneUnderBilledTo.ts` | TypeThePhoneUnderBilledTo: on an order sheet, type a phone number into Billed To (for a customer picked from the type-ahead who has none yet). |
 | `tasks/papers/OpenTheInvoicePaper.ts` | OpenTheInvoicePaper: on a phone-sized window, open the invoice of the customer, press "View or print invoice" and wait for the printed invoice (`print-invoice`). |
+| `tasks/papers/OpenTheLockedOrderSheet.ts` | OpenTheLockedOrderSheet: on a wide window, open the order of the customer that has been billed (its invoice was issued) and wait for its locked sheet (`screen-order-locked`). |
 | `tasks/papers/OpenTheOrderPaper.ts` | OpenTheOrderPaper: on a phone-sized window, open the printed delivery order (`print-do`) of the customer's order and wait for the paper. |
 | `tasks/server/CallTheServer.ts` | CallTheServer: the one technical task that sends a request over HTTP and remembers the answer. |
 | `tasks/server/access/TryARoute.ts` | TryARoute: try a route the way a caller might get it wrong, to see how it is refused: with a well-formed request, from another person's device, with a body that is not JSON, or with the wrong method. |
@@ -183,6 +184,7 @@ What a person sees. Self-validating; they compose checks.
 | `questions/orders/TheCustomerLock.ts` | TheCustomerLock: Questions about the customer lock on ticks, the gathered group and the move bar (contract 5.2b, 2026-12-10 (d)). |
 | `questions/orders/TheOrderCard.ts` | TheOrderCard: Questions about one delivery order card of a customer: its hierarchy, its 48 px touch targets, and where its order sits (contract 5.2b, 2026-12-10 (d)). |
 | `questions/orders/TheOrderList.ts` | TheOrderList: Questions about the delivery order list as a whole: its order, its timeline style, what a viewer and a manager are offered. |
+| `questions/papers/TheLockedOrderSheet.ts` | TheLockedOrderSheet: Questions about the order sheet of a locked order on a wide window: the names on it, as they were when that version of the order was saved (contract 5.2e, 2026-12-11 (j)). |
 | `questions/papers/ThePrintedInvoice.ts` | ThePrintedInvoice: Questions about the printed invoice (`print-invoice`): the Bill To block, the customer's name, address and phone as they were when the invoice was issued (contract 5.2e, 2026-12-11 (h)). |
 | `questions/papers/ThePrintedOrder.ts` | ThePrintedOrder: Questions about the printed delivery order (`print-do`): the customer's name on it, as it was when that version of the order was saved (contract 5.2e, 2026-12-11 (h)). |
 | `questions/server/TheAnswer.ts` | TheAnswer: self-validating Questions about an answer the server gave and the actor remembered (the latest one, or one remembered under a key). |
@@ -256,4 +258,4 @@ Every selector lives here.
 | `ui/locators/timeline.ts` | Locators for the Classic scrubber, a keyboard slider since 2026-12-10 (contract 5.2d). |
 | `ui/removed-ids.ts` | Test ids and words the app no longer has, so no scenario can quietly depend on them again. |
 
-183 files.
+185 files.

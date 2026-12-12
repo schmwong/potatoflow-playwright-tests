@@ -39,6 +39,19 @@ export const InvoiceScreenLocators = {
   billedTo: byTestId('invoice-for'),
 } as const;
 
+/**
+ * The order sheet of a locked order (billed, paid or voided) on a wide window (contract 5.2e, 2026-12-11 (j)). It is a paper
+ * too: Delivery To, Ordered By (when it is "Same as Billed To") and Billed To read the names the order was saved with.
+ */
+export const LockedOrderSheetLocators = {
+  screen: byTestId('screen-order-locked'),
+  deliveryTo: byTestId('sheet-delivery-to'),
+  orderedByName: byTestId('ordered-by-name'),
+  billed: byTestId('sheet-billed'),
+  /** The phone as it is now: the paper never prints it. */
+  billedPhone: byTestId('sheet-billed-phone'),
+} as const;
+
 /** The card of a delivery order on a phone. A phone card has no `orders-billed`; its words hold the customer's current name. */
 export const phoneOrderCardOf =
   (customerName: string): Target =>
