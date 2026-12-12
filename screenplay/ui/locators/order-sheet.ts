@@ -14,6 +14,10 @@ export const OrderSheetLocators = {
   edit: byTestId('order-edit'),
   done: byTestId('order-done'),
   deliverySameAsBilled: byTestId('delivery-same-as-billed'),
+  /** Under the Billed To heading: who pays (contract 2026-12-13 (a)). */
+  billedHint: byTestId('billed-hint'),
+  /** Under the Delivery To heading: who gets the goods (contract 2026-12-13 (a)). */
+  deliveryToHint: byTestId('delivery-to-hint'),
   /** Required on a new order. "Same as Billed To" copies the name, not an address a new customer does not have yet. */
   deliveryAddress: byTestId('order-address'),
   submit: byTestId('toolbar-submit'),
