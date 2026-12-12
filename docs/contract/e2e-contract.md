@@ -1,6 +1,6 @@
 # PotatoFlow end-to-end contract
 
-**Contract version 2026-12-12 (a)** (see the changelog at the end). Black-box interface only: how a run is started, what is seeded, the HTTP routes tests may call, and the screens, test ids and
+**Contract version 2026-12-12 (b)** (see the changelog at the end). Black-box interface only: how a run is started, what is seeded, the HTTP routes tests may call, and the screens, test ids and
 visible states a browser test can drive. It holds no source, schema, secrets or private design detail. If a test needs something that is not here, say so and ask
 the user to have it added; do not look for it elsewhere.
 
@@ -645,7 +645,7 @@ Everything in this section exists only on a wide window with a mouse (the rule i
 | Jump and Back to latest | `orders-back-to-latest` / `invoices-back-to-latest` ("Back to latest"; "Back to A" on the invoices by customer) | Present only while the list starts from a jump. The list is read again from that month (on or before its last day when newest first, on or after its first day when oldest first) or from that letter, still no more than the page holds (`DESKTOP_LIST_LIMIT` 120 orders, `DESKTOP_INVOICE_LIMIT` 500 invoices, the phone's own sizes). Pressing a pill, the switch or the customer chip, or changing the order, goes back to the start by itself. `orders-cutoff` is shown only for the newest first from the start |
 | Helper line of the order list | **(Removed 2026-12-10 (d), with no line in its place.)** `orders-make-hint` ("Tick DOs on a draft invoice to move them to another draft.") inside `orders-make` | Only on a wide window with a mouse, on the pills All and Not Issued, while no DO is ticked and at least one DO is on a draft invoice. It is **hidden (`visibility: hidden`, `aria-hidden`; its room is kept) unless at least one DO that can be ticked is at least 50% on the screen below the pinned bar** (an `IntersectionObserver`, threshold 0.5, its root cut by the height of the pinned bar; started again when the pill, the order, the jump, the switch or the customer changes; stopped when the screen goes away). Where there is no observer it is always shown |
 
-### 5.2e The Customers screen and Edit Customer Details (2026-12-11 (e))
+### 5.2e The Customers screen and Edit Customer Details (2026-12-11 (e); reworked 2026-12-12 (b), see 5.2h)
 
 A manager or a viewer can open a list of the customers, and a manager can change a customer's details, from the Customers screen or from inside an order.
 An `account_admin` cannot see or reach it.
@@ -658,10 +658,10 @@ Centre). Both open `screen-customers`.
 | The screen | `screen-customers` | Back is `customers-back` |
 | Loading, a problem, trying again | `customers-loading`, `customers-problem`, `customers-try-again` | |
 | No customers yet | `customers-none` | "There are no customers yet. A customer is added when you make an order." |
-| Search | `customers-search` | A box; with no match the list says "No customer matches. Try fewer words." |
-| The list | `customers-list`, one `customers-item` per customer (`data-customer="<id>"`) | Each holds `customers-item-name`, `customers-item-phone`, `customers-item-code` and `customers-item-address` |
+| Search | `customers-search` | A box; with no match the list says "No customer matches. Try fewer words." Since 2026-12-12 (b) its placeholder is "Name, other name, short code, phone or address" and it also matches the other names |
+| The list | `customers-list`, one `customers-item` per customer (`data-customer="<id>"`) | Each holds `customers-item-name`, `customers-item-phone`, `customers-item-code` and `customers-item-address`. **Since 2026-12-12 (b) pressing a row opens the customer's page** (5.2h) |
 | A long list | `customers-more` | "Showing the first 200 customers. Type to find the others." |
-| Edit (manager only) | `customers-edit` on a row, which opens `customers-editor` (a `customer-form`) | A viewer has no `customers-edit`; the screen shows `customers-view-only` instead: "You can look at customers, but not change them." |
+| Edit (manager only) | `customers-edit`, which opens `customers-editor` (a `customer-form`). **Since 2026-12-12 (b) it is on the customer's page `customer-details`, no longer on each row** (until 2026-12-12 (a) it was on every row) | A viewer has no `customers-edit`; the screen shows `customers-view-only` instead: "You can look at customers, but not change them." |
 | What a save says | `customers-flash` | "Saved the details of <name>." or, when nothing changed, "Nothing was changed." |
 
 **The form** (`customer-form`, in `customers-editor` and in the dialog below):
@@ -677,7 +677,7 @@ Centre). Both open `screen-customers`.
 | Helper | `customer-helper` | "Updates future orders. Orders already saved and invoices already issued keep the details they had." (until 2026-12-11 (h): "Updates future orders. Reprinted papers show current customer details.") |
 | A refusal | `customer-problem` | One of: "Please type a company name or a person’s name." / "Please keep a phone number for this customer." / "Please type a phone number of at least six digits." / "Another customer already has this name and phone number." / "The details could not be saved. Please try again." |
 | Save | `customer-save` | "Save"; "Saving…" while it saves |
-| Close | `customer-close` | "Close". There is no "Cancel" |
+| Close | `customer-close` | "Close". There is no "Cancel". Since 2026-12-12 (b) it returns to the customer's page `customer-details` (it returned to the list before); a Save returns to the list with `customers-flash` |
 
 **Edit Customer Details inside an order.** `billed-edit-customer` ("Edit Customer Details") is beside Billed To. It is present **only when Billed To is a saved
 customer and the order can be edited**; it is absent on a locked order, and when the customer was only just typed and is not saved yet. It opens
@@ -692,7 +692,7 @@ customer's new name and phone, and leaves every other field of the order as it w
 | | account admin | manager | viewer |
 |---|---|---|---|
 | `home-customers`, `centre-customers`, `screen-customers`, the list and the search | no, and not reachable | yes | yes |
-| `customers-edit`, `customers-editor`, `billed-edit-customer` | no | yes | no (`customers-view-only` instead) |
+| `customers-edit` (on `customer-details`), `customers-add`, `customers-editor`, `billed-edit-customer` | no | yes | no (`customers-view-only` instead) |
 
 **The seed customers** are `ACME` (Acme Trading), `BETA` (Beta Foods), `STALL` (Chen Hawker Stall) and `TEMPLE` (Lian Shan Temple). **None has a phone number or an
 address at first**, so the form shows the stored name in "Company name" and every other box empty.
@@ -733,10 +733,11 @@ Manager only: a viewer has no order form and an account admin reaches neither. W
 | Part | Test id | Words |
 |------|---------|-------|
 | Dialog, heading | `newcustomer-dialog`, `newcustomer-title` | "Add New Customer" |
-| Name | `newcustomer-name` | "Name"; starts with the name typed under Billed To |
+| Name | `newcustomer-name` | Starts with the name typed under Billed To. Its label is "Company name" while Company is chosen and "Person’s name" while Person is chosen (it was "Name" until 2026-12-12 (b); the id is unchanged) |
 | Kind | `newcustomer-kind-company`, `newcustomer-kind-person` (radio buttons) | "This is a", "Company", "Person"; Company is selected at first |
+| Person, other names (since 2026-12-12 (b)) | `newcustomer-person`, `newcustomer-aliases` | "Person’s name (optional)", only while Company is chosen (who to ask for at the company); "Other names (optional)", never printed, saved with the customer. Helper lines `newcustomer-name-hint`, `newcustomer-person-hint`, `newcustomer-aliases-hint`. The boxes are in the order name, kind, person, other names, phone, address |
 | Phone, address | `newcustomer-phone`, `newcustomer-address` | "Phone (needed)", "Address (optional)"; the phone starts with the phone typed under Billed To |
-| Hint | `newcustomer-hint` | "The customer is saved when the order is saved." |
+| Hint | `newcustomer-hint` | "The customer is saved when the order is saved." over an order; from `customers-add` on the Customers screen it reads "The customer is saved as soon as you add it." (5.2h) |
 | Buttons | `newcustomer-add`, `newcustomer-close` | "Add this customer" ("Adding…" while working), "Close" |
 | Refusal | `newcustomer-problem` (`role="alert"`) | "Please type a name first." / "Please add a phone number." / "Please type a phone number of at least six digits." |
 
@@ -760,6 +761,24 @@ Behaviour only: no id, label or flow changes. The seed customers are as in 5.2e.
 **Pinyin search.** A Latin word of two letters or more also finds a customer by the Pinyin of its Chinese names (company, person, other names): `dahua`, `da hua` and `dh` find `大华餐厅`. The type-ahead under Billed To and Delivery To, `customers-search`, `orders-search` and `invoices-search` all search this way. A Chinese word never finds a Latin name.
 
 **Short codes of a new customer** (the code is shown where it was shown, for example `customers-item-code`; no label changes). The code is made from the Latin words of the name first (`大华餐厅 Tai Wah Restaurant` is `TWR`), then from the Pinyin initials (`大华餐厅` is `DHCT`; a single character such as `王` is `WANG`; a number follows on a clash, such as `DHCT2`), and a random `P` code only for a name of symbols. Existing codes never change.
+
+### 5.2h The Customers directory: a page for each customer, + Add customer, A to Z and the rail (2026-12-12 (b))
+
+Manager and viewer only; an `account_admin` has no way in. Words are exact.
+
+| What | Test id | Words and rules |
+|---|---|---|
+| A customer's row | `customers-item` | A press opens the customer's page. The row is an `li` holding one full-width button; `customers-item-name`, `-phone`, `-code` and `-address` and their texts are as before. A line says "N orders" or "No orders yet"; small pictures stand outside the spans (`aria-hidden`, `data-icon`) |
+| A customer's page | `customer-details` (labelled "Customer"), with `customer-details-name` (heading), `customer-details-company`, `customer-details-person`, `customer-details-aliases` ("None" when there are none), `customer-details-phone`, `customer-details-address`, `customer-details-code`, `customer-details-orders`, and `customer-details-back` ("Back to customers") | Read only. `customers-edit` ("Edit") is on this page, for a manager only; `customers-editor` replaces the page while it is open. A viewer sees the page without Edit |
+| Add (manager) | `customers-add` ("+ Add customer") | Opens the Add New Customer box (5.2f). From here the customer is saved as soon as it is added: the list shows `customers-flash` "Added <name>." and the new customer, and the search is cleared. The like-customer and same-name warnings work as in 5.2f; "Use this customer" opens that customer's page. A viewer has no `customers-add` |
+| Sort | `customers-sort` with `customers-sort-az` ("A → Z", chosen at first) and `customers-sort-za` ("Z → A") | Buttons with `aria-pressed`. Pressing one starts the list from the top |
+| A to Z rail | `customers-az` | A stop for each of A to Z, then `#`; each reads "<letter> · <number of customers>". Pressing a letter starts the list from that letter in the direction chosen (up to 200 rows); `#` is last in both directions. The rail counts all customers that match the search |
+| Back to start | `customers-back-to-start` ("Back to start") | Shown only after a letter was pressed; returns to the top of the list |
+| Letter heading | `customers-group-head` (`data-rail-key` = the letter) | One before each run of customers filed under a letter |
+
+**Where a customer is filed.** A name in Latin letters is filed under its first letter (accents ignored). A name in Chinese is filed under the first letter of its Pinyin (a person's surname by its surname reading; Traditional read as Simplified) and sorted by that Pinyin, so `大华餐厅` is under D, between Latin names. A name that starts with a digit, a symbol, or a character the table lacks is filed under `#`. The Invoices screen's "A–Z Customer" sort and rail (`invoices-rail`, `invoices-group-head`) use the same filing.
+
+**Flow.** Pressing a row opens `customer-details`; Edit opens `customers-editor`; `customer-close` returns to `customer-details`; `customer-save` returns to the list with `customers-flash`. A test that edits a customer first presses the row (or its `customers-item-name`), then `customers-edit` inside `customer-details`. The list does not show `customers-edit`.
 
 ### 5.3 Invoices list, review and the paper view
 
@@ -973,6 +992,7 @@ a real one. Contract tests must not assert on key-derived text from a real key.
 
 ## Changelog
 
+- **2026-12-12 (b) (Customers directory: a page for each customer, + Add customer, A to Z / Z to A with the rail, and the Add New Customer box gains Person and Other names; changed flow, existing selectors affected; paired Playwright branch `feat/customers-directory-and-new-customer-dialog`):** (1) `customers-edit` moved: it was on every `customers-item` row and is now on the customer's page `customer-details`, reached by pressing a row. A test that edits a customer from the list must first press the row, then `customers-edit` inside `customer-details`; a check that a manager can edit and a viewer can only look must open a customer first (`customers-view-only` is unchanged). (2) `customer-close` of the editor now returns to the customer's page (it returned to the list); a Save returns to the list with `customers-flash`. Every `customer-*` id, label and the helper sentence are unchanged. (3) New ids: `customers-add`, `customers-sort` (`-az`, `-za`), `customers-az`, `customers-back-to-start`, `customers-group-head`, `customer-details` and its parts, and in the Add New Customer box `newcustomer-person`, `newcustomer-aliases` and three helper lines. (4) Words: the search placeholder is "Name, other name, short code, phone or address"; the `newcustomer-name` label is "Company name" or "Person’s name" (it was "Name"); the Customers screen's add button reads "+ Add customer". (5) The list is A to Z by the filing in 5.2h (Chinese names by Pinyin, `#` last); "Z → A" reverses it with `#` still last; the Invoices "A–Z Customer" sort and rail use the same filing. (6) A manager has `customers-add` and `customers-edit`; a viewer has neither and sees `customers-view-only`. See sections 5.2e, 5.2f and 5.2h.
 - **2026-12-12 (a) (customers are found by Pinyin and the type-ahead shows at most four; behaviour only: no id, word or flow changes; paired Playwright branch `feat/pinyin-search-and-short-codes`):** (1) The type-aheads `billed-name-options` and `delivery-name-options` now hold **at most four** option rows (they could hold eight before), best match first; `billed-add-new` stays the row after them and is not counted. With nothing typed the four most recently used customers are listed, as before. A test that types a short word that many seed customers share and then takes the first or the Nth option may now see a different customer or fewer rows: type more of the name, or pick by the text of the row. (2) A Latin word of two letters or more also finds a customer by the Pinyin of the Chinese names; the Customers, order and invoice lists search the same way. A Chinese word never finds a Latin name. (3) A new customer with a Chinese name gets a short code from its Latin words first (`大华餐厅 Tai Wah Restaurant` is `TWR`), then from its Pinyin initials (`大华餐厅` is `DHCT`, `王` is `WANG`, then a number such as `DHCT2` on a clash), and a random `P` code only for a name of symbols. Existing codes never change. See section 5.2g.
 - **2026-12-11 (j) (the order sheet of a locked order shows the names it was saved with; behaviour only: no id, word or flow changes):** On a wide window a locked order (issued, paid or voided; `screen-order-locked`) used to draw Delivery To, Billed To and a "Same as Billed To" Ordered By from the customer as it is now, while `print-do` showed the names saved with that version (the gap noted under entry (h)). The sheet now reads the saved names, so after a customer is renamed `sheet-delivery-to`, `sheet-billed` and `ordered-by-name` on a locked order say what `print-do` says. A typed Delivery To or Ordered By is shown as typed. An order saved before 2026-12-11 (h) kept no names and still reads the customer as it is now. `sheet-billed-phone` is still the phone as it is now. An order that is not locked, "Order again" and Edit still show the customer as it is now. A test that renames a customer and opens a locked order on a wide window expects the old name on the sheet. The locked sheet also opens for an order that was opened for changes earlier (while unbilled or on a draft invoice) and then had its invoice issued or paid, or was voided: before, the edit draft left behind was handed back and the editable sheet (`screen-order`, `data-mode="edit"`) opened instead of `screen-order-locked`. To reach the locked sheet from a test: make the order, issue its invoice (or void it) and open it from Orders on a wide window; whether it was opened before does not matter. See 5.2e, "A paper keeps the customer it was written with".
 - **2026-12-11 (i) (the letterhead ids written out correctly; documentation only, no behaviour change):** The editor's business name box is `letterhead-businessName`; `letterhead-name` is the id of the printed name on a paper. The id table now lists every editor box (`letterhead-businessName`, `letterhead-phone`, `letterhead-mobile`, `letterhead-email`, `letterhead-registrationNo`, `letterhead-address`) and the two save messages (`letterhead-result-saved`, `letterhead-result-refused`), and says which ids are in the editor and which on a paper. No id, word or flow changed.

@@ -55,21 +55,26 @@ What a person does, grouped by domain. A task composes interactions and other ta
 
 | File | What it is |
 |------|------------|
+| `tasks/customers/AddACustomerOnTheCustomersScreen.ts` | AddACustomerOnTheCustomersScreen: press + Add customer on the Customers screen, fill the Add New Customer box and press Add this customer; the customer is saved at once (contract 5.2h). |
 | `tasks/customers/AddANewCustomer.ts` | AddANewCustomer: under Billed To, add a customer through Add New Customer: open the dialog with the name and phone, press Add this customer, and wait for the dialog to close (contract 5.2f). |
 | `tasks/customers/ChangeTheCustomer.ts` | ChangeTheCustomer: on the Customers screen, edit the customer with this name, type the new details and save, then wait for the screen to say it was saved. |
 | `tasks/customers/CloseTheCustomerForm.ts` | CloseTheCustomerForm: leave the customer form without saving, with its Close button or with the Escape key (contract 5.2e: there is no Cancel). |
-| `tasks/customers/EditTheCustomer.ts` | EditTheCustomer: on the Customers screen, press Edit on the row of the customer with this name and wait for the form (`customers-editor`). |
+| `tasks/customers/EditTheCustomer.ts` | EditTheCustomer: on the Customers screen, open the customer's page with this name, press Edit there and wait for the form (`customers-editor`). |
 | `tasks/customers/FillTheCustomerForm.ts` | FillTheCustomerForm: type into the boxes of the customer form, on the Customers screen or in the dialog on an order. |
 | `tasks/customers/FillTheNewCustomer.ts` | FillTheNewCustomer: type into the boxes of the Add New Customer dialog. |
+| `tasks/customers/GoBackToTheStartOfTheCustomers.ts` | GoBackToTheStartOfTheCustomers: press Back to start, shown after a letter of the rail was pressed. |
 | `tasks/customers/MakeACustomer.ts` | MakeACustomer: make one delivery order billed to a customer of the test's own, which makes the customer (a customer is added when an order is made, contract 5.2e), and end on the first screen. |
 | `tasks/customers/OpenAddNewCustomer.ts` | OpenAddNewCustomer: under Billed To, type a name (and a phone number) and press Add New Customer, the last row of the type-ahead, then wait for the dialog (contract 5.2f). |
 | `tasks/customers/OpenCustomerDetailsOnTheOrder.ts` | OpenCustomerDetailsOnTheOrder: on an order sheet in edit mode, press Edit Customer Details under Billed To and wait for the dialog (contract 5.2e). |
+| `tasks/customers/OpenTheCustomerPage.ts` | OpenTheCustomerPage: on the Customers screen, press the row of the customer with this name and wait for the customer's page (`customer-details`, contract 5.2h). |
 | `tasks/customers/OpenTheCustomers.ts` | OpenTheCustomers: from the first screen, press Customers and wait for the list (or for the sentence that there are none). |
 | `tasks/customers/PickACustomer.ts` | PickACustomer: under Billed To, type words in the name box and press the customer in the type-ahead whose name starts with them (contract 5.2f). |
+| `tasks/customers/PressALetterOnTheCustomerRail.ts` | PressALetterOnTheCustomerRail: jump to a letter of the A to Z rail of the Customers list: the stops are the rail's keyboard buttons, so the stop gets the focus and Enter is pressed (contract 5.2h). |
 | `tasks/customers/PressInTheNewCustomerDialog.ts` | PressInTheNewCustomerDialog: press one of the buttons of the Add New Customer dialog, or Escape (contract 5.2f). |
 | `tasks/customers/SaveTheCustomer.ts` | SaveTheCustomer: press Save on the customer form. |
 | `tasks/customers/SearchTheBilledTo.ts` | SearchTheBilledTo: on a new order sheet, type words into the Billed To name box, which opens the type-ahead and narrows it (contract 5.2g). |
 | `tasks/customers/SearchTheCustomers.ts` | SearchTheCustomers: type words into the Customers search box. |
+| `tasks/customers/SortTheCustomers.ts` | SortTheCustomers: press A → Z or Z → A above the Customers list. |
 | `tasks/enrolment/EnrolDevice.ts` | EnrolDevice: sign a fresh browser context in as a seeded person, the real way, with the run's enrolment helper playing the person who approves (contract section 3, "Signing a browser in"). |
 | `tasks/invoices/CancelTheEdit.ts` | CancelTheEdit: on the invoice edit screen, press Cancel Edit in the panel and wait for the invoice in view mode (contract 5.5.7: the invoice and its orders are untouched). |
 | `tasks/invoices/ChangeTheQuantity.ts` | ChangeTheQuantity: on the invoice edit screen, type a new quantity into one item of one order on the paper (`invoice-edit-quantity-<i>` inside the `n`-th `invoice-edit-order`). |
@@ -174,6 +179,7 @@ What a person sees. Self-validating; they compose checks.
 | `questions/common/Observation.ts` | Observation: a self-validating Question: a sentence about what the actor sees, which passes or throws. |
 | `questions/common/TextOf.ts` | TextOf: data question, the words of a target as a person reads them. |
 | `questions/customers/TheBilledTo.ts` | TheBilledTo: Questions about pick-first Billed To on an order sheet: the type-ahead and its Add New Customer row, and what Submit says about a customer nobody picked (contract 5.2f, 2026-12-11 (f)). |
+| `questions/customers/TheCustomerDetails.ts` | TheCustomerDetails: Questions about a customer's page, which a press on a row of the Customers list opens: it is read only, and Edit is on it for a manager only (contract 5.2h, 2026-12-12 (b)). |
 | `questions/customers/TheCustomerForm.ts` | TheCustomerForm: Questions about the customer form, on the Customers screen or in the dialog on an order: its labels and helper, its boxes, and the refusals (contract 5.2e, 2026-12-11 (e)). |
 | `questions/customers/TheCustomers.ts` | TheCustomers: Questions about the Customers screen: the list, the search, what a save says, and what a viewer or an account admin sees (contract 5.2e, 2026-12-11 (e)). |
 | `questions/customers/TheMoveDialog.ts` | TheMoveDialog: Questions about "Move this DO?" and what the order sheet shows after the answer (contract 5.2f, 2026-12-11 (f)). |
@@ -261,4 +267,4 @@ Every selector lives here.
 | `ui/locators/timeline.ts` | Locators for the Classic scrubber, a keyboard slider since 2026-12-10 (contract 5.2d). |
 | `ui/removed-ids.ts` | Test ids and words the app no longer has, so no scenario can quietly depend on them again. |
 
-188 files.
+194 files.

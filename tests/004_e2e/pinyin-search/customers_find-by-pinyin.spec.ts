@@ -9,6 +9,11 @@
  * Every test makes a customer of its own with a Chinese name no other test uses, through an order, and looks for that one
  * row: other customers whose Pinyin also begins `dahua` may be in the list, so a count of all rows is never asserted.
  * The names all begin 大华 (Da Hua) and end in different words, so none is a like name of another.
+ *
+ * The Billed To type-ahead holds at most four customers, and a Latin name that merely contains the two letters (a test customer's
+ * made-up code can) is ranked before a customer found only by its Pinyin. So the type-ahead tests type the whole Pinyin of this
+ * customer's name (`dahuachalou`) and its full initials (`dhfd`), which no other customer has. The lists (Customers, orders,
+ * invoices) have no such cap and are searched with `dahua` and `dh`.
  */
 import { test } from '../../../screenplay/fixtures/test-fixtures';
 import { given, then, when } from '../../../screenplay/bdd/BddHelpers';
@@ -31,17 +36,17 @@ test.describe('A customer with a Chinese name is found by its Pinyin', { tag: ['
   // Every test makes a customer through an order first.
   test.slow();
 
-  test('the Billed To type-ahead lists the customer for the whole Pinyin, dahua', async ({ manager }) => {
+  test('the Billed To type-ahead lists the customer for its whole Pinyin', async ({ manager }) => {
     const customer = CustomerBuilder.called('大华茶楼');
     await given(manager).wasAbleTo(MakeACustomer.named(customer)).and(OpenTheOrdersList.now()).and(StartANewOrder.now());
-    await when(manager).performs(SearchTheBilledTo.for('dahua'));
+    await when(manager).performs(SearchTheBilledTo.for('dahuachalou'));
     await then(manager).shouldSee(TheBilledTo.listsTheCustomer(customer.name));
   });
 
-  test('the Billed To type-ahead lists the customer for the Pinyin initials, dh', async ({ manager }) => {
+  test('the Billed To type-ahead lists the customer for its Pinyin initials', async ({ manager }) => {
     const customer = CustomerBuilder.called('大华饭店');
     await given(manager).wasAbleTo(MakeACustomer.named(customer)).and(OpenTheOrdersList.now()).and(StartANewOrder.now());
-    await when(manager).performs(SearchTheBilledTo.for('dh'));
+    await when(manager).performs(SearchTheBilledTo.for('dhfd'));
     await then(manager).shouldSee(TheBilledTo.listsTheCustomer(customer.name));
   });
 

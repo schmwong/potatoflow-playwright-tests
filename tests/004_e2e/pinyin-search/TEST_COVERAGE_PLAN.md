@@ -9,8 +9,8 @@ Each test makes its customers through orders (a customer is saved when an order 
 
 | # | Test | When | Then |
 |---|------|------|------|
-| 1 | The Billed To type-ahead lists the customer for the whole Pinyin | `dahua` is typed in the Billed To name box | the type-ahead lists the customer with the Chinese name |
-| 2 | The Billed To type-ahead lists the customer for the Pinyin initials | `dh` is typed in the Billed To name box | the same |
+| 1 | The Billed To type-ahead lists the customer for its whole Pinyin | `dahuachalou` is typed in the Billed To name box | the type-ahead lists the customer with the Chinese name |
+| 2 | The Billed To type-ahead lists the customer for its Pinyin initials | `dhfd` is typed in the Billed To name box | the same |
 | 3 | The Customers list lists the customer for the whole Pinyin | `dahua` is typed in the Customers search | the list has the customer's row |
 | 4 | The Customers list lists the customer for the Pinyin initials | `dh` is typed in the Customers search | the same |
 | 5 | The order list lists an order of the customer for the whole Pinyin | `dahua` is typed in the order search | the list has an order card billed to the customer |
@@ -24,7 +24,7 @@ Each test makes its customers through orders (a customer is saved when an order 
 | 8 | A Chinese and a Latin name gets a short code from the Latin words first | the Customers list is searched for the Latin words | the row's code is `TWR` |
 | 9 | The Billed To type-ahead holds four customers when five match | the shared words of five customers are typed in the Billed To name box | four customer rows, then Add New Customer as the last row |
 
-**Why the rows are found by name.** Other customers whose Pinyin also begins `dahua` may be in the list (each test makes one), so no test counts all rows. A customer made by a test is the most recently used, so it is among the four of the type-ahead.
+**Why the rows are found by name.** Other customers whose Pinyin also begins `dahua` may be in the list (each test makes one), so no test counts all rows. The type-ahead holds only four customers, and a Latin name that merely contains the two letters `dh` (a test customer's made-up code can) is ranked before a customer found only by its Pinyin, so the two type-ahead tests type the whole Pinyin and the full initials of their customer's name, which no other customer has. The lists have no cap and use `dahua` and `dh`.
 
 **Not covered:** the single character `王` (`WANG`) and the numbered clash (`DHCT2`); a Chinese word not finding a Latin name; the Delivery To type-ahead (it holds the same four rows); polyphonic surnames such as `曾` (`zeng`); the order of the four rows (exact name, then a name that starts with the words, then words anywhere, then Pinyin).
 

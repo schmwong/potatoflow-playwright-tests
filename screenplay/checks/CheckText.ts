@@ -36,6 +36,18 @@ export class CheckText implements Check {
             return all.length > 0 && all.every((text) => text === words);
           }, { message }).toBe(true);
         }),
+      /**
+       * Every match is read in page order: each of these names is found in the words of one match, and they come in this order
+       * (other matches may lie between them). A failure says which place was out, never what the page said.
+       */
+      inThisOrder: (names: string[]): CheckText =>
+        make('lists the names in this order', async (locator, _actor, message) => {
+          await expect.poll(async () => {
+            const all = (await locator.allInnerTexts()).map((text) => text.trim());
+            const places = names.map((name) => all.findIndex((text) => text.includes(name)));
+            return places.every((place, n) => place >= 0 && (n === 0 || place > (places[n - 1] ?? -1)));
+          }, { message }).toBe(true);
+        }),
       /** The words of the first match are exactly what the actor noted under the key. */
       isTheNoted: (key: string): CheckText =>
         make('is as noted', async (locator, actor, message) => {

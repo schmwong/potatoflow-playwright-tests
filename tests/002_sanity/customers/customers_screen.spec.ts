@@ -3,7 +3,8 @@
  * viewer and an account admin see (contract 5.2e, 2026-12-11 (e)).
  * @category Sanity Tests
  *
- * Paired with the application change on the branch `feat/customer-address-book-and-dedup`.
+ * Paired with the application changes on the branches `feat/customer-address-book-and-dedup` and
+ * `feat/customers-directory-and-new-customer-dialog` (since which Edit is on the customer's page, not on each row).
  *
  * The seed customers are only looked at. A test that changes a customer changes one it made itself (a customer is added when
  * an order is made), so the seed and the other tests are never disturbed.
@@ -32,10 +33,10 @@ test.describe('The Customers screen', { tag: ['@sanity', '@needs-identity', '@cu
     alpha = CustomerBuilder.named('Alpha');
   });
 
-  test('a manager sees the four seed customers with their codes, and can edit them', async ({ manager }) => {
+  test('a manager sees the four seed customers with their codes, and no Edit button on the rows', async ({ manager }) => {
     await given(manager).wasAbleTo(OpenTheApp.now());
     await when(manager).performs(OpenTheCustomers.now());
-    await then(manager).shouldSee(TheCustomers.listsTheSeedCustomers()).and(TheCustomers.canBeEdited());
+    await then(manager).shouldSee(TheCustomers.listsTheSeedCustomers()).and(TheCustomers.hasNoEditButtonOnTheRows());
   });
 
   test('searching narrows the list to the customer searched for', async ({ manager }) => {
