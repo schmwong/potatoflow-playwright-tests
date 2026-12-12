@@ -8,6 +8,7 @@ import { byTestId } from './byTestId';
 
 export const OrdersLocators = {
   back: byTestId('orders-back'),
+  search: byTestId('orders-search'),
   list: byTestId('orders-list'),
   cards: byTestId('orders-item'),
   tickedCards: ((page) => page.locator('[data-testid="orders-item"][data-ticked="true"]')) as Target,

@@ -7,6 +7,7 @@ import { byTestId } from './byTestId';
 
 export const InvoicesLocators = {
   back: byTestId('invoices-back'),
+  search: byTestId('invoices-search'),
   list: byTestId('invoices-list'),
   cards: byTestId('invoices-item'),
   note: byTestId('invoices-note'),

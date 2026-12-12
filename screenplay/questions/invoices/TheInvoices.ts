@@ -47,6 +47,12 @@ export const TheInvoices = {
       }),
   }),
 
+  /** The list has an invoice card billed to this customer (others may be there too). */
+  listsAnInvoiceOf: (customer: Customer) =>
+    Observation.that('the list has an invoice of the customer searched for', (actor) =>
+      actor.checks(CheckElement.of(invoiceCardsBilledTo(customer.name), `an invoice card of ${customer.name}`).isShown()),
+    ),
+
   /** The open invoice is in this bucket. */
   isInTheBucket: (bucket: Bucket) =>
     Observation.that(`the invoice is in the ${bucket} bucket`, (actor) =>

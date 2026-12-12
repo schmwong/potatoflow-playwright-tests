@@ -9,7 +9,8 @@ import { CheckElement } from '../../checks/CheckElement';
 import { AttributeOf } from '../common/AttributeOf';
 import { Observation } from '../common/Observation';
 import { MEMORY } from '../../support/memory';
-import { OrdersLocators } from '../../ui/locators/orders';
+import type { Customer } from '../../support/data/customers';
+import { OrdersLocators, orderCardsBilledTo } from '../../ui/locators/orders';
 
 export const TheOrderList = {
   isOnTheRulerTimeline: () =>
@@ -37,6 +38,12 @@ export const TheOrderList = {
   offersNoWayToMakeAnOrder: () =>
     Observation.that('there is no way to make a new order on the screen', (actor) =>
       actor.checks(CheckElement.of(OrdersLocators.newOrder, 'the New order button').isAbsent()),
+    ),
+
+  /** The list has an order card billed to this customer (others may be there too). */
+  listsAnOrderOf: (customer: Customer) =>
+    Observation.that('the list has an order of the customer searched for', (actor) =>
+      actor.checks(CheckElement.of(orderCardsBilledTo(customer.name), `an order card of ${customer.name}`).isShown()),
     ),
 
   offersAWayToMakeAnOrder: () =>

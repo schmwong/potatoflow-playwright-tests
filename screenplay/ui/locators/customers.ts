@@ -79,6 +79,12 @@ export const BilledToLocators = {
   error: byTestId('order-error-billed-name'),
 } as const;
 
+/** The customer rows of the Billed To type-ahead whose text holds `name` (a test's own customer has a name nobody else's has). */
+export const billedOptionNamed =
+  (name: string): Target =>
+  (page) =>
+    page.getByTestId('billed-name-option').filter({ hasText: name });
+
 export const NewCustomerLocators = {
   dialog: byTestId('newcustomer-dialog'),
   title: byTestId('newcustomer-title'),
