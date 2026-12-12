@@ -35,17 +35,6 @@ import { OpenTheLockedOrderSheet } from '../../../screenplay/tasks/papers/OpenTh
 import { OpenTheInvoicePaper } from '../../../screenplay/tasks/papers/OpenTheInvoicePaper';
 import { OpenTheOrderPaper } from '../../../screenplay/tasks/papers/OpenTheOrderPaper';
 
-/**
- * The two locked-sheet tests are written but skipped. On the paired build, an order written during the run opens as the
- * editable sheet (`screen-order`, `data-mode="edit"`, with Edit) after its invoice was issued or paid and after the order
- * was voided, and stayed so for 3 minutes and after a reload; only a seeded billed order opens as `screen-order-locked`.
- * Contract 3.5.3 and 3.5.4 say a billed, paid or voided order opens locked. Seeded orders cannot be used: they were
- * written before 2026-12-11 (h), so they keep no names, and the seed customers are never changed by a test.
- */
-const LOCKED_SHEET_NOT_REACHED =
-  'Blocked: an order written in this run never opens as screen-order-locked (billed, paid or voided), so the locked sheet cannot be read. ' +
-  'The contract needs a way to reach one; see the journal.';
-
 test.describe('A paper keeps the customer it was written with', { tag: ['@e2e', '@needs-identity', '@customers', '@orders', '@invoices'] }, () => {
   // Every test makes a customer, an order and often an invoice, changes the customer, then reads a paper.
   test.slow();
@@ -91,13 +80,13 @@ test.describe('A paper keeps the customer it was written with', { tag: ['@e2e', 
     await then(manager).shouldSee(ThePrintedOrder.isOrderedBy(after.name));
   });
 
-  test.fixme('the locked order sheet of a wide window shows the names the order was saved with, after the customer was edited', { annotation: { type: 'blocked', description: LOCKED_SHEET_NOT_REACHED } }, async ({ manager }) => {
+  test('the locked order sheet of a wide window shows the names the order was saved with, after the customer was edited', async ({ manager }) => {
     await given(manager).wasAbleTo(MakeACustomer.named(before)).and(IssueTheDraftInvoiceOf.for(before));
     await when(manager).performs(theNewDetails(), OpenTheLockedOrderSheet.of(after));
     await then(manager).shouldSee(TheLockedOrderSheet.namesTheCustomer(before.name)).and(TheLockedOrderSheet.doesNotNameTheCustomer(after.name));
   });
 
-  test.fixme('the locked order sheet shows the phone of the billed customer as it is now', { annotation: { type: 'blocked', description: LOCKED_SHEET_NOT_REACHED } }, async ({ manager }) => {
+  test('the locked order sheet shows the phone of the billed customer as it is now', async ({ manager }) => {
     await given(manager).wasAbleTo(MakeACustomer.named(before)).and(IssueTheDraftInvoiceOf.for(before));
     await when(manager).performs(theNewDetails(), OpenTheLockedOrderSheet.of(after));
     await then(manager).shouldSee(TheLockedOrderSheet.billedPhoneIs(after.phone));
