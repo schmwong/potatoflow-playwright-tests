@@ -76,8 +76,10 @@ What a person does, grouped by domain. A task composes interactions and other ta
 | `tasks/customers/SearchTheCustomers.ts` | SearchTheCustomers: type words into the Customers search box. |
 | `tasks/customers/SortTheCustomers.ts` | SortTheCustomers: press A → Z or Z → A above the Customers list. |
 | `tasks/enrolment/EnrolDevice.ts` | EnrolDevice: sign a fresh browser context in as a seeded person, the real way, with the run's enrolment helper playing the person who approves (contract section 3, "Signing a browser in"). |
+| `tasks/invoices/AddTheCustomerForTheDraft.ts` | AddTheCustomerForTheDraft: in the Change customer dialog, type a name, press Add New Customer, fill the phone and address in the dialog that opens and add the customer. |
 | `tasks/invoices/CancelTheEdit.ts` | CancelTheEdit: on the invoice edit screen, press Cancel Edit in the panel and wait for the invoice in view mode (contract 5.5.7: the invoice and its orders are untouched). |
 | `tasks/invoices/ChangeTheQuantity.ts` | ChangeTheQuantity: on the invoice edit screen, type a new quantity into one item of one order on the paper (`invoice-edit-quantity-<i>` inside the `n`-th `invoice-edit-order`). |
+| `tasks/invoices/ChooseTheCustomerForTheDraft.ts` | ChooseTheCustomerForTheDraft: in the Change customer dialog, type words into the picker and press the customer whose row holds them; the dialog then says what will happen (contract 5.5.5, 2026-12-13 (a)). |
 | `tasks/invoices/EditTheInvoice.ts` | EditTheInvoice: on an issued invoice, press Edit invoice and wait for its orders on the paper of `screen-invoice-edit` (contract 5.5.5, 5.5.7). |
 | `tasks/invoices/GoBackFromTheInvoice.ts` | GoBackFromTheInvoice: press Back on an open invoice to return to the invoice list. |
 | `tasks/invoices/IssueTheDraftInvoiceOf.ts` | IssueTheDraftInvoiceOf: from the first screen, open the customer's draft invoice and issue it, and wait for the issued invoice (Edit invoice is on it). |
@@ -85,7 +87,9 @@ What a person does, grouped by domain. A task composes interactions and other ta
 | `tasks/invoices/MakeAnIssuedInvoice.ts` | MakeAnIssuedInvoice: make one delivery order for a customer of the test's own, issue its draft invoice, and stay on that issued invoice (`screen-invoice`, with Edit invoice). |
 | `tasks/invoices/NoteTheInvoiceFigures.ts` | NoteTheInvoiceFigures: on an open invoice, remember its number (`invoice-number`) and the sum its total shows (`invoice-total` reads "Total" then the amount; only the amount, such as `$25.00`, is kept), to compare after an edit. |
 | `tasks/invoices/NoteTheInvoiceNumber.ts` | NoteTheInvoiceNumber: remember the number on a customer issued invoice card, to compare later. |
+| `tasks/invoices/OpenTheChangeCustomerDialog.ts` | OpenTheChangeCustomerDialog: on an open plain draft invoice, press Change customer and wait for its dialog (contract 5.5.5, 2026-12-13 (a)). |
 | `tasks/invoices/OpenTheInvoice.ts` | OpenTheInvoice: open a customer invoice that is in one state (draft or issued) from the invoice list. |
+| `tasks/invoices/PressInTheChangeCustomerDialog.ts` | PressInTheChangeCustomerDialog: press Change customer (to confirm) or Cancel in the dialog, and wait for the dialog to close (contract 5.5.5, 2026-12-13 (a)). |
 | `tasks/invoices/PressThenConfirm.ts` | PressThenConfirm: task, press a button that asks "are you sure" and press its confirm. |
 | `tasks/invoices/SearchTheInvoices.ts` | SearchTheInvoices: type words into the search box of the invoice list (contract 5.2g). |
 | `tasks/invoices/UndoTheVoid.ts` | UndoTheVoid: undo a voided invoice and confirm. |
@@ -110,8 +114,10 @@ What a person does, grouped by domain. A task composes interactions and other ta
 | `tasks/orders/GoBackFromTheOrder.ts` | GoBackFromTheOrder: press Back on an open order to return to the list. |
 | `tasks/orders/NoteHowManyCardsHaveGlided.ts` | NoteHowManyCardsHaveGlided: remember the animation count so far, to compare after a tick. |
 | `tasks/orders/NoteTheCardOrder.ts` | NoteTheCardOrder: remember the order the order cards are in (by `data-card-key`), to compare later. |
+| `tasks/orders/OpenANewOrderOnAPhone.ts` | OpenANewOrderOnAPhone: make the window the size of a phone, open the app, the orders and a new order, and wait for the line that says who pays (the form of a phone, contract 5.2a-5). |
 | `tasks/orders/OpenAnOrder.ts` | OpenAnOrder: open a delivery order of a customer by pressing its headline (a desktop card has no Open button). |
 | `tasks/orders/OpenTheOrderForEditing.ts` | OpenTheOrderForEditing: from the first screen, open the customer's saved order and press Edit, so the sheet has its boxes (Billed To, the address, the items). |
+| `tasks/orders/OpenTheOrdersOnAPhone.ts` | OpenTheOrdersOnAPhone: make the window the size of a phone and open the delivery orders, whose cards are the phone's. |
 | `tasks/orders/RewriteTheOrder.ts` | RewriteTheOrder: from the first screen, open the customer's saved order, change its address and first item and press Done, and wait until the sheet is back to plain text. |
 | `tasks/orders/SearchTheOrders.ts` | SearchTheOrders: type words into the search box of the delivery order list (contract 5.2g). |
 | `tasks/orders/StartANewOrder.ts` | StartANewOrder: on the order list, press New order and wait for the sheet's Billed To boxes. |
@@ -186,10 +192,12 @@ What a person sees. Self-validating; they compose checks.
 | `questions/customers/TheNewCustomerDialog.ts` | TheNewCustomerDialog: Questions about the Add New Customer dialog: its words, its refusals, and the two warnings about a customer that is already there (contract 5.2f, 2026-12-11 (f)). |
 | `questions/customers/TheOrderSheetCustomer.ts` | TheOrderSheetCustomer: Questions about Billed To on an order sheet and Edit Customer Details under it (contract 5.2e, 2026-12-11 (e)). |
 | `questions/enrolment/SetupCode.ts` | SetupCode: the two-digit number the set-up screen shows while a pairing window is open. |
+| `questions/invoices/TheDraftInvoice.ts` | TheDraftInvoice: Questions about an open plain draft invoice and its Change customer dialog: who it is billed to, the orders and total on it, and what the dialog says before and after (contract 5.5.5, 2026-12-13 (a)). |
 | `questions/invoices/TheInvoiceEdit.ts` | TheInvoiceEdit: what changing an issued invoice on a desktop shows (`screen-invoice-edit`), and the invoice it leaves behind (contract 5.5.1, 5.5.7 and changelog 2026-12-11 (d)). |
 | `questions/invoices/TheInvoices.ts` | TheInvoices: Questions about the invoice list and an open invoice: where each invoice sits, that a number never changes, and that a note does not repeat its badge (contract 2026-12-09 (a), 2026-12-10 (d)). |
 | `questions/local-database/TheFirstScreenTotals.ts` | TheFirstScreenTotals: what the first screen's two chart totals (`centre-total-orders`, `centre-total-invoices`) showed while they were recorded (`RecordTheNumbers`). |
 | `questions/local-database/TheLoadingScreen.ts` | TheLoadingScreen: why a tab was refused the local database, and what it shows after Retry. |
+| `questions/orders/TheBilledToWording.ts` | TheBilledToWording: Questions about the three words that stand for three different people: Billed To (who pays), Delivery To (who gets the goods) and Ordered By (what prints on the DO), on the order sheet, the order form of a phone and the order card of a phone (contract 2026-12-13 (a)). |
 | `questions/orders/TheCustomerLock.ts` | TheCustomerLock: Questions about the customer lock on ticks, the gathered group and the move bar (contract 5.2b, 2026-12-10 (d)). |
 | `questions/orders/TheOrderCard.ts` | TheOrderCard: Questions about one delivery order card of a customer: its hierarchy, its 48 px touch targets, and where its order sits (contract 5.2b, 2026-12-10 (d)). |
 | `questions/orders/TheOrderList.ts` | TheOrderList: Questions about the delivery order list as a whole: its order, its timeline style, what a viewer and a manager are offered. |
@@ -267,4 +275,4 @@ Every selector lives here.
 | `ui/locators/timeline.ts` | Locators for the Classic scrubber, a keyboard slider since 2026-12-10 (contract 5.2d). |
 | `ui/removed-ids.ts` | Test ids and words the app no longer has, so no scenario can quietly depend on them again. |
 
-194 files.
+202 files.

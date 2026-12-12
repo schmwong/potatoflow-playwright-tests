@@ -1,7 +1,7 @@
 # Test inventory
 
-**Last updated:** 2026-12-12  **Last run:** 2026-12-12, through the harness against the paired application branch
-`fix/locked-order-sheet-keeps-saved-customer`, contract 2026-12-11 (j): 254 passed, 0 failed, 2 skipped (256 tests); unit specs 19 passed.
+**Last updated:** 2026-12-13  **Last run:** 2026-12-13, through the harness against the paired application branch
+`feat/draft-invoice-rebilling-and-billed-to-wording`, contract 2026-12-13 (a): 291 passed, 0 failed, 2 skipped (293 tests); unit specs 19 passed.
 
 The signed-in browser tests run on browsers signed in through the run's enrolment helper. The 2 skips are the `@pending` placeholders, not written yet. A skip is never counted as a pass.
 
@@ -11,10 +11,10 @@ The signed-in browser tests run on browsers signed in through the run's enrolmen
 |------|--------|-------------------|---------|--------|---------|--------|
 | Unit | `tests/000_unit_test/` | 0 | 0 (no server) | 19 | 0 | 0 |
 | Smoke | `tests/001_smoke/` | 1 | 9 | 10 | 0 | 0 |
-| Sanity | `tests/002_sanity/` | 42 | 51 | 93 | 0 | 0 |
+| Sanity | `tests/002_sanity/` | 42 | 61 | 103 | 0 | 0 |
 | Integration | `tests/003_integration/` | 102 | 39 | 139 | 2 | 0 |
-| E2E | `tests/004_e2e/` | 0 | 35 | 35 | 0 | 0 |
-| **Total (server runs)** | | **145** | **134** | **277** | **2** | **0** |
+| E2E | `tests/004_e2e/` | 0 | 39 | 39 | 0 | 0 |
+| **Total (server runs)** | | **145** | **148** | **291** | **2** | **0** |
 
 Browser smoke: 5 fresh-browser tests and 4 signed-in tests.
 
@@ -41,6 +41,9 @@ Browser smoke: 5 fresh-browser tests and 4 signed-in tests.
 | A customer's page on the Customers screen | `004_e2e/customers-directory` | 5 | yes (manager, viewer) |
 | Adding a customer from the Customers screen | `004_e2e/customers-directory` | 3 | yes |
 | Customers A to Z, Z to A and the letter rail | `004_e2e/customers-directory` | 6 | yes |
+| Change customer on a draft invoice: who is offered it, and its dialog | `002_sanity/change-customer` | 6 | yes (manager, viewer) |
+| Change customer on a draft invoice | `004_e2e/rebill-draft` | 4 | yes |
+| Billed To, Delivery To and Ordered By | `002_sanity/billed-to-wording` | 4 | yes |
 | View preferences | `003_integration/view-preferences` | 6 | yes |
 | What each role sees | `003_integration/role-enforcement` | 3 | yes |
 | The local database across tabs and through the first catch-up | `003_integration/local-database` | 4 | yes (a browser of the test's own) |
@@ -64,3 +67,4 @@ Each sanity module has its `TEST_COVERAGE_PLAN.md` and `TEST_IMPLEMENTATION.md`.
 | 2026-12-12 | 254 | 0 | 2 | 256 | Contract 2026-12-11 (i) and (j): 2 tests of the locked order sheet on a wide window (the old names stay after a rename; the phone is the new one); only the 2 `@pending` skip |
 | 2026-12-12 | 263 | 0 | 2 | 265 | Contract 2026-12-12 (a): customers found by Pinyin, short codes from Pinyin, and the four-row type-ahead (9 end-to-end tests); the 69 existing tests of the customer, picker, order and invoice specs pass unchanged; only the 2 `@pending` skip |
 | 2026-12-13 | 277 | 0 | 2 | 279 | Contract 2026-12-12 (b): the Customers directory (14 end-to-end tests: a page for each customer, + Add customer, A to Z / Z to A and the rail); `EditTheCustomer` opens the customer's page first; only the 2 `@pending` skip. Four earlier full runs each had one or two real failures, three of them setup timeouts in unrelated order tests (see the journal) |
+| 2026-12-13 | 291 | 0 | 2 | 293 | Contract 2026-12-13 (a): Change customer on a draft invoice (6 sanity and 4 end-to-end tests) and the Billed To / Delivery To / Ordered By wording (4 sanity tests); no existing test needed changing; only the 2 `@pending` skip.
