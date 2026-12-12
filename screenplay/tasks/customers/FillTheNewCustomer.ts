@@ -12,6 +12,10 @@ import { NewCustomerLocators as N } from '../../ui/locators/customers';
 export interface NewCustomerDetails {
   name?: string;
   kind?: 'company' | 'person';
+  /** Who to ask for at the company: the box shows only while Company is chosen. */
+  person?: string;
+  /** Other names, never printed. */
+  aliases?: string;
   phone?: string;
   address?: string;
 }
@@ -28,10 +32,12 @@ export class FillTheNewCustomer implements Task {
   }
 
   async performAs(actor: Actor): Promise<void> {
-    const { name, kind, phone, address } = this.details;
+    const { name, kind, person, aliases, phone, address } = this.details;
     const steps = [
       name !== undefined && Fill.field(N.name, 'Name').with(name),
       kind !== undefined && Click.on(kind === 'company' ? N.kindCompany : N.kindPerson, kind === 'company' ? 'Company' : 'Person'),
+      person !== undefined && Fill.field(N.person, "Person's name (optional)").with(person),
+      aliases !== undefined && Fill.field(N.aliases, 'Other names (optional)').with(aliases),
       phone !== undefined && Fill.field(N.phone, 'Phone (needed)').with(phone),
       address !== undefined && Fill.field(N.address, 'Address (optional)').with(address),
     ].filter((step) => step !== false);

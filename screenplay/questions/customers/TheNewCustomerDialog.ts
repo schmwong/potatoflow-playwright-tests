@@ -22,10 +22,12 @@ export const TheNewCustomerDialog = {
     Observation.that('the dialog has its heading, labels, hint and buttons', (actor) =>
       actor.checks(
         CheckElement.of(N.title, 'the heading').hasText(exactly('Add New Customer')),
-        CheckElement.of(N.dialog, 'the dialog').hasText('Name'),
+        CheckElement.of(N.dialog, 'the dialog').hasText('Company name'),
         CheckElement.of(N.dialog, 'the dialog').hasText('This is a'),
         CheckElement.of(N.dialog, 'the dialog').hasText('Company'),
         CheckElement.of(N.dialog, 'the dialog').hasText('Person'),
+        CheckElement.of(N.dialog, 'the dialog').hasText('Person’s name (optional)'),
+        CheckElement.of(N.dialog, 'the dialog').hasText('Other names (optional)'),
         CheckElement.of(N.dialog, 'the dialog').hasText('Phone (needed)'),
         CheckElement.of(N.dialog, 'the dialog').hasText('Address (optional)'),
         CheckElement.of(N.hint, 'the hint').hasText(exactly('The customer is saved when the order is saved.')),
