@@ -68,6 +68,7 @@ What a person does, grouped by domain. A task composes interactions and other ta
 | `tasks/customers/PickACustomer.ts` | PickACustomer: under Billed To, type words in the name box and press the customer in the type-ahead whose name starts with them (contract 5.2f). |
 | `tasks/customers/PressInTheNewCustomerDialog.ts` | PressInTheNewCustomerDialog: press one of the buttons of the Add New Customer dialog, or Escape (contract 5.2f). |
 | `tasks/customers/SaveTheCustomer.ts` | SaveTheCustomer: press Save on the customer form. |
+| `tasks/customers/SearchTheBilledTo.ts` | SearchTheBilledTo: on a new order sheet, type words into the Billed To name box, which opens the type-ahead and narrows it (contract 5.2g). |
 | `tasks/customers/SearchTheCustomers.ts` | SearchTheCustomers: type words into the Customers search box. |
 | `tasks/enrolment/EnrolDevice.ts` | EnrolDevice: sign a fresh browser context in as a seeded person, the real way, with the run's enrolment helper playing the person who approves (contract section 3, "Signing a browser in"). |
 | `tasks/invoices/CancelTheEdit.ts` | CancelTheEdit: on the invoice edit screen, press Cancel Edit in the panel and wait for the invoice in view mode (contract 5.5.7: the invoice and its orders are untouched). |
@@ -81,6 +82,7 @@ What a person does, grouped by domain. A task composes interactions and other ta
 | `tasks/invoices/NoteTheInvoiceNumber.ts` | NoteTheInvoiceNumber: remember the number on a customer issued invoice card, to compare later. |
 | `tasks/invoices/OpenTheInvoice.ts` | OpenTheInvoice: open a customer invoice that is in one state (draft or issued) from the invoice list. |
 | `tasks/invoices/PressThenConfirm.ts` | PressThenConfirm: task, press a button that asks "are you sure" and press its confirm. |
+| `tasks/invoices/SearchTheInvoices.ts` | SearchTheInvoices: type words into the search box of the invoice list (contract 5.2g). |
 | `tasks/invoices/UndoTheVoid.ts` | UndoTheVoid: undo a voided invoice and confirm. |
 | `tasks/invoices/VoidTheInvoice.ts` | VoidTheInvoice: void the open invoice and confirm. |
 | `tasks/letterhead/SaveTheLetterhead.ts` | SaveTheLetterhead: the account admin saves the business letterhead. |
@@ -106,6 +108,7 @@ What a person does, grouped by domain. A task composes interactions and other ta
 | `tasks/orders/OpenAnOrder.ts` | OpenAnOrder: open a delivery order of a customer by pressing its headline (a desktop card has no Open button). |
 | `tasks/orders/OpenTheOrderForEditing.ts` | OpenTheOrderForEditing: from the first screen, open the customer's saved order and press Edit, so the sheet has its boxes (Billed To, the address, the items). |
 | `tasks/orders/RewriteTheOrder.ts` | RewriteTheOrder: from the first screen, open the customer's saved order, change its address and first item and press Done, and wait until the sheet is back to plain text. |
+| `tasks/orders/SearchTheOrders.ts` | SearchTheOrders: type words into the search box of the delivery order list (contract 5.2g). |
 | `tasks/orders/StartANewOrder.ts` | StartANewOrder: on the order list, press New order and wait for the sheet's Billed To boxes. |
 | `tasks/orders/SubmitANewOrder.ts` | SubmitANewOrder: make a delivery order through the screens, and remember its DO number. |
 | `tasks/orders/SubmitTheOrder.ts` | SubmitTheOrder: press Submit on the order sheet. |
@@ -258,4 +261,4 @@ Every selector lives here.
 | `ui/locators/timeline.ts` | Locators for the Classic scrubber, a keyboard slider since 2026-12-10 (contract 5.2d). |
 | `ui/removed-ids.ts` | Test ids and words the app no longer has, so no scenario can quietly depend on them again. |
 
-185 files.
+188 files.
