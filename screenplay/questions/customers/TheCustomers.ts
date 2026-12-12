@@ -32,6 +32,18 @@ export const TheCustomers = {
       ),
     ),
 
+  /** The list has a row of the customer with this name (others may be there too). */
+  listsTheCustomer: (name: string) =>
+    Observation.that('the list has the customer searched for', (actor) =>
+      actor.checks(CheckElement.of(customerItemNamed(name), `the row of ${name}`).hasCount(1)),
+    ),
+
+  /** The row of this customer shows this short code. */
+  showsTheCodeOf: (name: string, code: string) =>
+    Observation.that('the row of the customer shows the short code made for it', (actor) =>
+      actor.checks(CheckElement.of(inCustomerItem(name, 'customers-item-code'), `the code of ${name}`).hasText(exactly(code))),
+    ),
+
   /** Only the customer with this name is left in the list. */
   listsOnly: (name: string) =>
     Observation.that('the list is narrowed to the one customer searched for', (actor) =>

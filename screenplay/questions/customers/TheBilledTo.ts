@@ -7,7 +7,7 @@
 import { CheckElement } from '../../checks/CheckElement';
 import { Observation } from '../common/Observation';
 import { exactly } from '../../support/words';
-import { BilledToLocators } from '../../ui/locators/customers';
+import { BilledToLocators, billedOptionNamed } from '../../ui/locators/customers';
 import { OrderSheetLocators } from '../../ui/locators/order-sheet';
 
 export const PICK_FIRST_REFUSAL = 'Please pick a customer from the list, or choose Add New Customer.';
@@ -26,6 +26,12 @@ export const TheBilledTo = {
   orderWasSaved: () =>
     Observation.that('the order is saved and has a DO number', (actor) =>
       actor.checks(CheckElement.of(OrderSheetLocators.savedDoNumber, 'the DO number').isShown(), CheckElement.of(BilledToLocators.error, 'a refusal under Billed To').isAbsent()),
+    ),
+
+  /** The type-ahead lists the customer with this name (found by its Pinyin, contract 5.2g). */
+  listsTheCustomer: (name: string) =>
+    Observation.that('the type-ahead lists the customer', (actor) =>
+      actor.checks(CheckElement.of(billedOptionNamed(name), `the row of ${name} in the type-ahead`).hasCount(1)),
     ),
 
   /** The type-ahead lists the customers that match, and Add New Customer as its last row, which is not a customer row. */

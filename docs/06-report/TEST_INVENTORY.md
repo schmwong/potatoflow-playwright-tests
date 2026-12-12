@@ -13,8 +13,8 @@ The signed-in browser tests run on browsers signed in through the run's enrolmen
 | Smoke | `tests/001_smoke/` | 1 | 9 | 10 | 0 | 0 |
 | Sanity | `tests/002_sanity/` | 42 | 51 | 93 | 0 | 0 |
 | Integration | `tests/003_integration/` | 102 | 39 | 139 | 2 | 0 |
-| E2E | `tests/004_e2e/` | 0 | 12 | 12 | 0 | 0 |
-| **Total (server runs)** | | **145** | **111** | **254** | **2** | **0** |
+| E2E | `tests/004_e2e/` | 0 | 21 | 21 | 0 | 0 |
+| **Total (server runs)** | | **145** | **120** | **263** | **2** | **0** |
 
 Browser smoke: 5 fresh-browser tests and 4 signed-in tests.
 
@@ -36,6 +36,8 @@ Browser smoke: 5 fresh-browser tests and 4 signed-in tests.
 | Move this DO? | `003_integration/move-do` | 4 | yes |
 | Picking a seed customer and giving them a phone number | `004_e2e/pick-first` | 1 | yes |
 | A paper keeps the customer it was written with | `004_e2e/snapshot-at-issue` | 7 | yes |
+| A customer with a Chinese name is found by its Pinyin | `004_e2e/pinyin-search` | 6 | yes |
+| New customers: short codes and the four-row type-ahead | `004_e2e/pinyin-search` | 3 | yes |
 | View preferences | `003_integration/view-preferences` | 6 | yes |
 | What each role sees | `003_integration/role-enforcement` | 3 | yes |
 | The local database across tabs and through the first catch-up | `003_integration/local-database` | 4 | yes (a browser of the test's own) |
@@ -57,3 +59,4 @@ Each sanity module has its `TEST_COVERAGE_PLAN.md` and `TEST_IMPLEMENTATION.md`.
 | 2026-12-11 | 247 | 0 | 2 | 249 | Contract 2026-12-11 (f): pick-first Billed To, Add New Customer and Move this DO? (22 tests); `FillOrderSheet` adds a new customer through Add New Customer; only the 2 `@pending` skip |
 | 2026-12-11 | 252 | 0 | 2 | 254 | Contract 2026-12-11 (h): a paper keeps the customer it was written with (5 end-to-end tests, a saved letterhead, papers read on a phone-sized window); the new helper sentence; only the 2 `@pending` skip |
 | 2026-12-12 | 254 | 0 | 2 | 256 | Contract 2026-12-11 (i) and (j): 2 tests of the locked order sheet on a wide window (the old names stay after a rename; the phone is the new one); only the 2 `@pending` skip |
+| 2026-12-12 | 263 | 0 | 2 | 265 | Contract 2026-12-12 (a): customers found by Pinyin, short codes from Pinyin, and the four-row type-ahead (9 end-to-end tests); the 69 existing tests of the customer, picker, order and invoice specs pass unchanged; only the 2 `@pending` skip |

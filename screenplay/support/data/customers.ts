@@ -22,6 +22,20 @@ export class CustomerBuilder {
       address: `${CustomerBuilder.counter} Test Street`,
     };
   }
+
+  /**
+   * A customer with exactly this name, for a name the `named` scheme cannot make (a Chinese name, whose short code and
+   * Pinyin are what a test looks at). The phone is not a real one and no other customer of the run has it, so the
+   * name alone decides whether the app calls the customer a like one. The test must pick a name no other test uses.
+   */
+  static called(name: string): Customer {
+    CustomerBuilder.counter += 1;
+    return {
+      name,
+      phone: `9${String(Math.floor(Math.random() * 1e7)).padStart(7, '0')}`,
+      address: `${CustomerBuilder.counter} Test Street`,
+    };
+  }
 }
 
 export interface NewOrder {
