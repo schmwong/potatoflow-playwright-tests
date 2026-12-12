@@ -1,10 +1,10 @@
 # Test inventory
 
-**Last updated:** 2026-12-11  **Last run:** 2026-12-11, through the harness against the paired application branch
-`feat/customer-snapshot-at-issue`, contract 2026-12-11 (h): 252 passed, 0 failed, 2 skipped (254 tests); unit specs 19 passed.
+**Last updated:** 2026-12-12  **Last run:** 2026-12-12, through the harness against the paired application branch
+`fix/locked-order-sheet-keeps-saved-customer`, contract 2026-12-11 (j): 252 passed, 0 failed, 4 skipped (256 tests); unit specs 19 passed.
 
-The signed-in browser tests run on browsers signed in through the run's enrolment helper. The 2 skips are the `@pending`
-placeholders, not written yet. A skip is never counted as a pass.
+The signed-in browser tests run on browsers signed in through the run's enrolment helper. The 4 skips are the 2 `@pending`
+placeholders, not written yet, and the 2 locked-order-sheet tests, written and blocked (see the journal of 2026-12-12). A skip is never counted as a pass.
 
 ## Summary by tier
 
@@ -14,8 +14,8 @@ placeholders, not written yet. A skip is never counted as a pass.
 | Smoke | `tests/001_smoke/` | 1 | 9 | 10 | 0 | 0 |
 | Sanity | `tests/002_sanity/` | 42 | 51 | 93 | 0 | 0 |
 | Integration | `tests/003_integration/` | 102 | 39 | 139 | 2 | 0 |
-| E2E | `tests/004_e2e/` | 0 | 10 | 10 | 0 | 0 |
-| **Total (server runs)** | | **145** | **109** | **252** | **2** | **0** |
+| E2E | `tests/004_e2e/` | 0 | 12 | 10 | 2 | 0 |
+| **Total (server runs)** | | **145** | **111** | **252** | **4** | **0** |
 
 Browser smoke: 5 fresh-browser tests and 4 signed-in tests.
 
@@ -36,7 +36,7 @@ Browser smoke: 5 fresh-browser tests and 4 signed-in tests.
 | Add New Customer | `003_integration/add-new-customer` | 14 | yes |
 | Move this DO? | `003_integration/move-do` | 4 | yes |
 | Picking a seed customer and giving them a phone number | `004_e2e/pick-first` | 1 | yes |
-| A paper keeps the customer it was written with | `004_e2e/snapshot-at-issue` | 5 | yes |
+| A paper keeps the customer it was written with | `004_e2e/snapshot-at-issue` | 7 (5 run, 2 blocked) | yes |
 | View preferences | `003_integration/view-preferences` | 6 | yes |
 | What each role sees | `003_integration/role-enforcement` | 3 | yes |
 | The local database across tabs and through the first catch-up | `003_integration/local-database` | 4 | yes (a browser of the test's own) |
@@ -57,3 +57,4 @@ Each sanity module has its `TEST_COVERAGE_PLAN.md` and `TEST_IMPLEMENTATION.md`.
 | 2026-12-11 | 225 | 0 | 2 | 227 | Contract 2026-12-11 (e): the Customers screen and Edit Customer Details (19 tests); only the 2 `@pending` skip |
 | 2026-12-11 | 247 | 0 | 2 | 249 | Contract 2026-12-11 (f): pick-first Billed To, Add New Customer and Move this DO? (22 tests); `FillOrderSheet` adds a new customer through Add New Customer; only the 2 `@pending` skip |
 | 2026-12-11 | 252 | 0 | 2 | 254 | Contract 2026-12-11 (h): a paper keeps the customer it was written with (5 end-to-end tests, a saved letterhead, papers read on a phone-sized window); the new helper sentence; only the 2 `@pending` skip |
+| 2026-12-12 | 252 | 0 | 4 | 256 | Contract 2026-12-11 (i) and (j): 2 tests of the locked order sheet on a wide window, written and blocked (an order written in the run never opens locked); the 5 tests of (h) still pass |
