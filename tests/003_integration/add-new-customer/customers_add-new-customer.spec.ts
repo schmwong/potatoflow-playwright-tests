@@ -3,7 +3,9 @@
  * adding a customer, and the two warnings about a customer that is already there (contract 5.2f, 2026-12-11 (f)).
  * @category Integration Tests
  *
- * Paired with the application change on the branch `feat/pick-first-billed-to-and-do-move-warning`.
+ * Paired with the application changes on the branches `feat/pick-first-billed-to-and-do-move-warning` and
+ * `feat/customers-directory-and-new-customer-dialog` (since which the name box is labelled "Company name" and the dialog has
+ * Person's name and Other names).
  *
  * The customer is saved when the order is saved, so most tests stop at the dialog. A test that needs a customer to be
  * there already makes one through an order of its own; the seed customers are only looked at.

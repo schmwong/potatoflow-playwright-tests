@@ -18,14 +18,46 @@ export const CustomersLocators = {
   search: byTestId('customers-search'),
   list: byTestId('customers-list'),
   items: byTestId('customers-item'),
+  itemNames: byTestId('customers-item-name'),
   /** The list, or the sentence that there is nothing in it: whichever the screen settles on. */
   listOrNone: ((page) => page.getByTestId('customers-list').or(page.getByTestId('customers-none'))) as Target,
   none: byTestId('customers-none'),
   flash: byTestId('customers-flash'),
   viewOnly: byTestId('customers-view-only'),
+  /** On the customer's page, for a manager only (2026-12-12 (b)); it is no longer on a row. */
   edit: byTestId('customers-edit'),
   editor: byTestId('customers-editor'),
+  /** "+ Add customer" (manager only). */
+  add: byTestId('customers-add'),
+  sortAz: byTestId('customers-sort-az'),
+  sortZa: byTestId('customers-sort-za'),
+  backToStart: byTestId('customers-back-to-start'),
+  /** The heading before the first run of customers on the screen; its `data-rail-key` is the letter. */
+  firstGroupHead: ((page) => page.getByTestId('customers-group-head').first()) as Target,
 } as const;
+
+/** A customer's page: read only, with Edit for a manager (contract 5.2h). */
+export const CustomerDetailsLocators = {
+  page: byTestId('customer-details'),
+  name: byTestId('customer-details-name'),
+  company: byTestId('customer-details-company'),
+  person: byTestId('customer-details-person'),
+  aliases: byTestId('customer-details-aliases'),
+  phone: byTestId('customer-details-phone'),
+  address: byTestId('customer-details-address'),
+  code: byTestId('customer-details-code'),
+  orders: byTestId('customer-details-orders'),
+  back: byTestId('customer-details-back'),
+} as const;
+
+/**
+ * The stop of the A to Z rail for a letter (`A` to `Z`, or `#`). The stops are the visually hidden keyboard buttons of the
+ * rail, one per letter (`data-key`); a letter with no customer is disabled (`aria-disabled`).
+ */
+export const railStopFor =
+  (letter: string): Target =>
+  (page) =>
+    page.getByTestId('customers-az').locator(`[data-testid="rail-entry"][data-key="${letter}"]`);
 
 /** The rows whose name reads `name`. A test's own customer has a name nobody else's has. */
 export const customerItemNamed =
@@ -93,6 +125,9 @@ export const NewCustomerLocators = {
   kindPerson: byTestId('newcustomer-kind-person'),
   phone: byTestId('newcustomer-phone'),
   address: byTestId('newcustomer-address'),
+  /** Who to ask for at the company; only while Company is chosen (2026-12-12 (b)). */
+  person: byTestId('newcustomer-person'),
+  aliases: byTestId('newcustomer-aliases'),
   hint: byTestId('newcustomer-hint'),
   add: byTestId('newcustomer-add'),
   addAnyway: byTestId('newcustomer-add-anyway'),
