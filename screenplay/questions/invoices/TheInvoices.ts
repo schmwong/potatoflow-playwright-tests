@@ -27,6 +27,12 @@ export const TheInvoices = {
         );
       }),
 
+    /** The customer has no draft invoice on the list at all. */
+    hasNoDraft: () =>
+      Observation.that('the customer has no draft invoice on the list', (actor) =>
+        actor.checks(CheckElement.of(invoiceCardsBilledTo(customer.name, 'DRAFT'), 'the draft invoices of the customer').hasCount(0)),
+      ),
+
     hasAnIssuedInvoiceWithANumber: () =>
       Observation.that('the customer has an issued invoice with a number', (actor) => {
         const issued = invoiceCardsBilledTo(customer.name, 'ISSUED');
@@ -46,6 +52,12 @@ export const TheInvoices = {
         );
       }),
   }),
+
+  /** The invoice list is on the screen (Back from an invoice landed here). */
+  isBackOnTheList: () =>
+    Observation.that('the invoice list is on the screen', (actor) =>
+      actor.checks(CheckElement.of(InvoicesLocators.list, 'the invoice list').isShown()),
+    ),
 
   /** The list has an invoice card billed to this customer (others may be there too). */
   listsAnInvoiceOf: (customer: Customer) =>

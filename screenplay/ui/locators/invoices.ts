@@ -119,3 +119,42 @@ export const InvoiceEditLocators = {
           '[data-testid="invoice-edit-other"], [data-testid="invoice-edit-tick"]',
       )) as Target,
 } as const;
+
+/** The open draft invoice's own lines (contract 5.5.5, 2026-12-13 (a)): who it is billed to, the orders on it and its total. */
+export const DraftInvoiceLocators = {
+  billedTo: byTestId('invoice-for'),
+  /** The one sentence after a customer was changed: "This draft is now billed to <name>.". */
+  flash: byTestId('invoice-flash'),
+  /** The number of each order on the draft (`DO-000001`). */
+  orderLinks: byTestId('invoice-order-link'),
+  total: byTestId('invoice-total'),
+} as const;
+
+/**
+ * Change customer on a plain draft (contract 5.5.5, 2026-12-13 (a)): the button under Billed To in the inspector, and the
+ * dialog it opens: the four-row picker with Add New Customer, then the sentence about what will happen.
+ */
+export const InvoiceRebillLocators = {
+  open: byTestId('invoice-change-customer'),
+  dialog: byTestId('invoice-rebill-dialog'),
+  title: byTestId('invoice-rebill-title'),
+  lead: byTestId('invoice-rebill-lead'),
+  name: byTestId('invoice-rebill-name'),
+  options: byTestId('invoice-rebill-name-options'),
+  option: byTestId('invoice-rebill-name-option'),
+  addNew: byTestId('invoice-rebill-add-new'),
+  /** Before a customer is chosen: "Pick a customer from the list, or choose Add New Customer.". */
+  pick: byTestId('invoice-rebill-pick'),
+  /** Once one is chosen: "The order on this draft will be billed to <name> too." */
+  ask: byTestId('invoice-rebill-ask'),
+  numbers: byTestId('invoice-rebill-numbers'),
+  confirm: byTestId('invoice-rebill-confirm'),
+  keep: byTestId('invoice-rebill-keep'),
+  problem: byTestId('invoice-rebill-problem'),
+} as const;
+
+/** The customers of the picker whose text holds `name`. */
+export const rebillOptionNamed =
+  (name: string): Target =>
+  (page) =>
+    page.getByTestId('invoice-rebill-name-option').filter({ hasText: name });

@@ -68,6 +68,12 @@ export const billedHeadlineOf =
   (page) =>
     card(page).getByTestId('orders-billed');
 
+/** The line of a desktop card that says who gets the goods: "Delivery To <name>" or "Delivery To Same as Billed To". */
+export const deliveryLineOf =
+  (card: Target): Target =>
+  (page) =>
+    card(page).getByTestId('orders-delivery');
+
 export const statusOf =
   (card: Target): Target =>
   (page) =>

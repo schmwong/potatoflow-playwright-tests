@@ -10,7 +10,7 @@ import { CheckText } from '../../checks/CheckText';
 import { Observation } from '../common/Observation';
 import type { Customer } from '../../support/data/customers';
 import { MEMORY } from '../../support/memory';
-import { billedHeadlineOf, cardButtonsOf, invoiceLinkOf, nthOf, orderCardsBilledTo, statusOf, tickLabelOf } from '../../ui/locators/orders';
+import { billedHeadlineOf, cardButtonsOf, deliveryLineOf, invoiceLinkOf, nthOf, orderCardsBilledTo, statusOf, tickLabelOf } from '../../ui/locators/orders';
 
 const firstCardOf = (customer: Customer) => nthOf(orderCardsBilledTo(customer.name), 0);
 
@@ -54,6 +54,17 @@ export const TheOrderCard = {
           actor.checks(CheckLayout.of(cardButtonsOf(card), 'the buttons on the card').areApartBy(8)),
         ),
 
+      /** A wide card says who is billed (under "Billed To") and who gets the goods ("Delivery To ..."), and never "Ordered by" (2026-12-13 (a)). */
+      namesWhoIsBilledAndWhoGetsTheGoods: (customerName: string) =>
+        Observation.that('the card says Billed To for the customer and Delivery To for who gets the goods', (actor) =>
+          actor.checks(
+            CheckText.of(card, 'the card').matches(/Billed To/),
+            CheckElement.of(billedHeadlineOf(card), 'the billed customer').hasText(customerName),
+            CheckElement.of(deliveryLineOf(card), 'the delivery line').hasText(/^\s*Delivery To /),
+            CheckElement.of(card, 'the card').doesNotShow(/Ordered by/i),
+          ),
+        ),
+
       /** The order is on a draft invoice, and its invoice link says so. */
       isOnADraftInvoice: () =>
         Observation.that('the order is on a draft invoice', (actor) =>
@@ -74,6 +85,12 @@ export const TheOrderCard = {
         ),
     };
   },
+
+  /** The customer has no order card at all. */
+  noneOf: (customer: Customer) =>
+    Observation.that('the customer has no order card', (actor) =>
+      actor.checks(CheckElement.of(orderCardsBilledTo(customer.name), 'the order cards of the customer').hasCount(0)),
+    ),
 
   /** The cards of every customer have buttons that big (every card on the list). */
   everyCardOf: (customer: Customer) => ({
