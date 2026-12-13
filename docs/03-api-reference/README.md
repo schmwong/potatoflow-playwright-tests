@@ -33,6 +33,7 @@ One Playwright action on one element. They take a Target from `ui/locators`.
 
 | File | What it is |
 |------|------------|
+| `interactions/ChooseFile.ts` | ChooseFile: atomic interaction, put one file into a file box, as a person does with the file chooser. |
 | `interactions/Click.ts` | Click: atomic interaction, press one target. |
 | `interactions/CloseTheTab.ts` | CloseTheTab: atomic interaction, close the actor's browser tab, as a person closes it. |
 | `interactions/EmulateMotion.ts` | EmulateMotion: atomic interaction, set the browser's `prefers-reduced-motion`. |
@@ -94,10 +95,25 @@ What a person does, grouped by domain. A task composes interactions and other ta
 | `tasks/invoices/SearchTheInvoices.ts` | SearchTheInvoices: type words into the search box of the invoice list (contract 5.2g). |
 | `tasks/invoices/UndoTheVoid.ts` | UndoTheVoid: undo a voided invoice and confirm. |
 | `tasks/invoices/VoidTheInvoice.ts` | VoidTheInvoice: void the open invoice and confirm. |
+| `tasks/letterhead/OpenTheLetterheadEditor.ts` | OpenTheLetterheadEditor: the account admin opens the app and the Letterhead editor, and waits for its boxes. |
 | `tasks/letterhead/SaveTheLetterhead.ts` | SaveTheLetterhead: the account admin saves the business letterhead. |
 | `tasks/local-database/OpenTheAppWhileAnotherTabHasIt.ts` | OpenTheAppWhileAnotherTabHasIt: in a second tab of a browser whose first tab has the app open, load the app and wait for the loading screen to say it could not open. |
 | `tasks/local-database/PressRetryOnTheLoadingScreen.ts` | PressRetryOnTheLoadingScreen: press the product's own Retry on "PotatoFlow could not open." (`startup-retry`, contract 5.5, "Opening the app"). |
 | `tasks/local-database/VisitTheOrdersAndComeBack.ts` | VisitTheOrdersAndComeBack: from the first screen, open Delivery orders, go Back to the first screen, and stay there until the sync line reads "Up to date". |
+| `tasks/logo/ChooseALogo.ts` | ChooseALogo: put a picture in the logo file box of the shared picker (the Letterhead editor or the masthead form) and wait until the picker has settled: either the picture is ready or the sentence says why it was refused (contract 5.2i). |
+| `tasks/masthead/ChooseAMasthead.ts` | ChooseAMasthead: open the choice on a customer's page and press the masthead with this name, which attaches it at once (it works with no internet, and there is no confirmation box). |
+| `tasks/masthead/CloseTheMastheadForm.ts` | CloseTheMastheadForm: press Close in the masthead form and wait for it to go. |
+| `tasks/masthead/DetachTheMasthead.ts` | DetachTheMasthead: on a customer's page, press Detach masthead (no confirmation box) and wait for the page to say there is none. |
+| `tasks/masthead/EditTheMasthead.ts` | EditTheMasthead: on a customer's page, press Edit masthead and wait for the form (contract 5.2i). |
+| `tasks/masthead/FillTheMastheadForm.ts` | FillTheMastheadForm: type into the boxes of the masthead form that are given; the others are left as they are. |
+| `tasks/masthead/MakeAMasthead.ts` | MakeAMasthead: on a customer's page, make a new masthead through the form (a manager, online) and save it; it is attached to the customer in the same press. |
+| `tasks/masthead/OpenTheMainContractors.ts` | OpenTheMainContractors: on the first screen, press Main contractor profiles; the Customers screen opens already on the Main contractors filter. |
+| `tasks/masthead/OpenTheMastheadChoice.ts` | OpenTheMastheadChoice: on a customer's page, press Attach a masthead (or Choose a different masthead, when one is attached) and wait for the choice. |
+| `tasks/masthead/PickTheCustomersFilter.ts` | PickTheCustomersFilter: on the Customers screen, press All or Main contractors. |
+| `tasks/masthead/PressSaveInTheMastheadForm.ts` | PressSaveInTheMastheadForm: press Save and nothing more: for a test of what Save refuses, where the form stays. |
+| `tasks/masthead/SaveTheMasthead.ts` | SaveTheMasthead: press Save in the masthead form and wait until the form has closed and the customer's page says what happened. |
+| `tasks/masthead/StartAMasthead.ts` | StartAMasthead: on a customer's page, press Make a new masthead and wait for the form (contract 5.2i). |
+| `tasks/masthead/TypeTheDeliveryTo.ts` | TypeTheDeliveryTo: on a new order sheet, type words into the Delivery To name box, which opens its type-ahead (contract 5.2f). |
 | `tasks/navigation/GoBackToTheFirstScreen.ts` | GoBackToTheFirstScreen: press Back on whichever list is open. |
 | `tasks/navigation/OpenTheApp.ts` | OpenTheApp: load the app. |
 | `tasks/navigation/OpenTheInvoicesList.ts` | OpenTheInvoicesList: from the first screen, open the invoices. |
@@ -188,6 +204,7 @@ What a person sees. Self-validating; they compose checks.
 | `questions/customers/TheCustomerDetails.ts` | TheCustomerDetails: Questions about a customer's page, which a press on a row of the Customers list opens: it is read only, and Edit is on it for a manager only (contract 5.2h, 2026-12-12 (b)). |
 | `questions/customers/TheCustomerForm.ts` | TheCustomerForm: Questions about the customer form, on the Customers screen or in the dialog on an order: its labels and helper, its boxes, and the refusals (contract 5.2e, 2026-12-11 (e)). |
 | `questions/customers/TheCustomers.ts` | TheCustomers: Questions about the Customers screen: the list, the search, what a save says, and what a viewer or an account admin sees (contract 5.2e, 2026-12-11 (e)). |
+| `questions/customers/TheMainContractors.ts` | TheMainContractors: Questions about the Customers filter (All, Main contractors), the Masthead tag on a row and in the Billed To type-ahead, and the Action Centre entry (contract 5.2i, 2026-12-13 (b)). |
 | `questions/customers/TheMoveDialog.ts` | TheMoveDialog: Questions about "Move this DO?" and what the order sheet shows after the answer (contract 5.2f, 2026-12-11 (f)). |
 | `questions/customers/TheNewCustomerDialog.ts` | TheNewCustomerDialog: Questions about the Add New Customer dialog: its words, its refusals, and the two warnings about a customer that is already there (contract 5.2f, 2026-12-11 (f)). |
 | `questions/customers/TheOrderSheetCustomer.ts` | TheOrderSheetCustomer: Questions about Billed To on an order sheet and Edit Customer Details under it (contract 5.2e, 2026-12-11 (e)). |
@@ -197,6 +214,9 @@ What a person sees. Self-validating; they compose checks.
 | `questions/invoices/TheInvoices.ts` | TheInvoices: Questions about the invoice list and an open invoice: where each invoice sits, that a number never changes, and that a note does not repeat its badge (contract 2026-12-09 (a), 2026-12-10 (d)). |
 | `questions/local-database/TheFirstScreenTotals.ts` | TheFirstScreenTotals: what the first screen's two chart totals (`centre-total-orders`, `centre-total-invoices`) showed while they were recorded (`RecordTheNumbers`). |
 | `questions/local-database/TheLoadingScreen.ts` | TheLoadingScreen: why a tab was refused the local database, and what it shows after Retry. |
+| `questions/logo/TheLogoPicker.ts` | TheLogoPicker: Questions about the shared logo picker, in the Letterhead editor and in the masthead form: its helper line and file box, the seven sentences that refuse a picture, and a picture that is ready (contract 5.2i, 2026-12-13 (b)). |
+| `questions/masthead/TheCustomerMasthead.ts` | TheCustomerMasthead: Questions about the Masthead part of a customer's page: what is attached, the sentence of what the last press did, and which buttons a manager has and a viewer has not (contract 5.2i, 2026-12-13 (b)). |
+| `questions/masthead/TheMastheadForm.ts` | TheMastheadForm: Questions about the form that makes or edits a masthead, and about the choice of a masthead to attach (contract 5.2i, 2026-12-13 (b)). |
 | `questions/orders/TheBilledToWording.ts` | TheBilledToWording: Questions about the three words that stand for three different people: Billed To (who pays), Delivery To (who gets the goods) and Ordered By (what prints on the DO), on the order sheet, the order form of a phone and the order card of a phone (contract 2026-12-13 (a)). |
 | `questions/orders/TheCustomerLock.ts` | TheCustomerLock: Questions about the customer lock on ticks, the gathered group and the move bar (contract 5.2b, 2026-12-10 (d)). |
 | `questions/orders/TheOrderCard.ts` | TheOrderCard: Questions about one delivery order card of a customer: its hierarchy, its 48 px touch targets, and where its order sits (contract 5.2b, 2026-12-10 (d)). |
@@ -254,6 +274,8 @@ Test data builders and the keys an actor remembers under.
 | File | What it is |
 |------|------------|
 | `support/data/customers.ts` | Test data builder: a customer nobody else in the run has, so tests never meet each other's orders. |
+| `support/data/mastheads.ts` | Test data builder: a masthead (a main contractor profile, contract 5.2i) nobody else in the run has, so tests never meet each other's mastheads in the choice. |
+| `support/data/pictures.ts` | Test data: small pictures made in memory for the logo picker (contract 5.2i), so no picture file is kept in the repository. |
 | `support/data/requests.ts` | Test data for the HTTP specs: request numbers, display names nobody else uses, and the lists of routes by who may call them. |
 | `support/memory.ts` | The keys an actor remembers things under, in one place so a typo cannot hide. |
 | `support/words.ts` | Small helpers for matching the words a screen shows. |
@@ -268,6 +290,8 @@ Every selector lives here.
 | `ui/locators/customers.ts` | Locators for the Customers screen and the Edit Customer Details form (contract 5.2e, 2026-12-11 (e)). |
 | `ui/locators/enrolment.ts` | Locators for signing a browser in: the set-up screen, the picker and the screen a person lands on. |
 | `ui/locators/invoices.ts` | Locators for the invoice list and an invoice screen (contract 5.5.5, 5.5.6). |
+| `ui/locators/logo-picker.ts` | Locators for the shared logo picker (contract 5.2i, 2026-12-13 (b)): one set of ids per prefix, in the Letterhead editor (`letterhead`) and in the masthead form (`masthead-form`). |
+| `ui/locators/masthead.ts` | Locators for main contractor profiles, which people call mastheads (contract 5.2i, 2026-12-13 (b)): the Customers filter and the Masthead tag, the Masthead part of a customer's page, the choice, the form, and the tag in the Billed To list. |
 | `ui/locators/order-sheet.ts` | Locators for a new order sheet (contract 5.5.1, 5.5.4). |
 | `ui/locators/orders.ts` | Locators for the delivery order list: cards, the customer lock on ticks, the gathered group and the move bar (contract 5.2b, 2026-12-10 (d)). |
 | `ui/locators/papers.ts` | Locators for the letterhead editor and the two paper views, `print-do` and `print-invoice` (contract 5.2e, 2026-12-11 (h)). |
@@ -275,4 +299,4 @@ Every selector lives here.
 | `ui/locators/timeline.ts` | Locators for the Classic scrubber, a keyboard slider since 2026-12-10 (contract 5.2d). |
 | `ui/removed-ids.ts` | Test ids and words the app no longer has, so no scenario can quietly depend on them again. |
 
-202 files.
+226 files.
