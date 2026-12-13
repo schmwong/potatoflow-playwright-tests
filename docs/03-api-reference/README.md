@@ -77,6 +77,7 @@ What a person does, grouped by domain. A task composes interactions and other ta
 | `tasks/customers/SearchTheBilledTo.ts` | SearchTheBilledTo: on a new order sheet, type words into the Billed To name box, which opens the type-ahead and narrows it (contract 5.2g). |
 | `tasks/customers/SearchTheCustomers.ts` | SearchTheCustomers: type words into the Customers search box. |
 | `tasks/customers/SortTheCustomers.ts` | SortTheCustomers: press A → Z or Z → A above the Customers list. |
+| `tasks/enrolment/BringTheDirectoryBack.ts` | Let the directory pull through again on a browser that was made to fail it, then open the app again and wait for the sync line to read "Up to date" (contract, seed section: "A browser that has not received a masthead", "Getting out of the state"). |
 | `tasks/enrolment/EnrolDevice.ts` | EnrolDevice: sign a fresh browser context in as a seeded person, the real way, with the run's enrolment helper playing the person who approves (contract section 3, "Signing a browser in"). |
 | `tasks/invoices/AddTheCustomerForTheDraft.ts` | AddTheCustomerForTheDraft: in the Change customer dialog, type a name, press Add New Customer, fill the phone and address in the dialog that opens and add the customer. |
 | `tasks/invoices/CancelTheEdit.ts` | CancelTheEdit: on the invoice edit screen, press Cancel Edit in the panel and wait for the invoice in view mode (contract 5.5.7: the invoice and its orders are untouched). |
@@ -124,6 +125,7 @@ What a person does, grouped by domain. A task composes interactions and other ta
 | `tasks/navigation/TryAgainOnTheSetUpScreen.ts` | TryAgainOnTheSetUpScreen: press Try again on the set-up screen. |
 | `tasks/navigation/WaitForTheAppToOpen.ts` | WaitForTheAppToOpen: after a load or reload, wait until the app shows a screen; if it says "PotatoFlow could not open.", press the product's own Retry after a short pause. |
 | `tasks/order-masthead/ChooseTheOrdersMasthead.ts` | Pick a masthead by hand in the choice under Billed To: a masthead's name, or "Our letterhead". |
+| `tasks/order-masthead/OpenTheOrderNumbered.ts` | Open the order with this number from the Orders list: search the list for the number, then press the card. |
 | `tasks/order-masthead/OpenThePaperOfTheOrder.ts` | A viewer opens the order: the paper view, not the sheet. |
 | `tasks/order-masthead/OpenTheSavedOrder.ts` | Open the saved order of a customer on a wide window and wait for its sheet. |
 | `tasks/order-masthead/PressEditOnTheOrder.ts` | Press Edit on a saved order's sheet and wait for the Billed To box. |
@@ -132,6 +134,7 @@ What a person does, grouped by domain. A task composes interactions and other ta
 | `tasks/order-masthead/SubmitAnOrderFor.ts` | Write and submit an order for a customer that already exists, on a wide window, and stay on the saved order. |
 | `tasks/order-masthead/TypeTheOrderedBy.ts` | Turn "Same as Billed To" off and type who is to print under Ordered By. |
 | `tasks/order-masthead/UseThisCustomersMasthead.ts` | Press "Use this customer's masthead": the choice follows Billed To again. |
+| `tasks/order-masthead/WriteAnOrderFor.ts` | Start a new order on a wide window for a customer that already exists, and fill it in, without pressing Submit. |
 | `tasks/orders/AnswerTheMoveQuestion.ts` | AnswerTheMoveQuestion: answer "Move this DO?" with Move it or Cancel (contract 5.2f). |
 | `tasks/orders/ChangeTheOrder.ts` | ChangeTheOrder: on an order sheet in edit mode, type a new delivery address and a new first item, without saving the order. |
 | `tasks/orders/FillOrderSheet.ts` | FillOrderSheet: task, fill the new order sheet: who is billed (a new customer is added with Add New Customer, an existing one is typed in full), the delivery address "same as billed", and the first line. |
@@ -311,4 +314,4 @@ Every selector lives here.
 | `ui/locators/timeline.ts` | Locators for the Classic scrubber, a keyboard slider since 2026-12-10 (contract 5.2d). |
 | `ui/removed-ids.ts` | Test ids and words the app no longer has, so no scenario can quietly depend on them again. |
 
-238 files.
+241 files.
