@@ -6,6 +6,7 @@
 import { CheckElement } from '../../checks/CheckElement';
 import { anywhere, exactly, looselySpaced } from '../../support/words';
 import { OrderMastheadLocators as O, mastheadOptionOf } from '../../ui/locators/order-masthead';
+import { OrderSheetLocators } from '../../ui/locators/order-sheet';
 import { Observation } from '../common/Observation';
 
 /** The exact words of the order's Masthead parts. */
@@ -17,6 +18,12 @@ export const ORDER_MASTHEAD_WORDS = {
   orderedByNote: 'Not printed while it is the same as Billed To, because the masthead already names them. Type different names to print them.',
   follow: "Use this customer's masthead",
   phoneOurs: 'Uses our letterhead',
+  waiting: "This customer's masthead has not reached this computer yet. Please try again the next time this computer connects.",
+  sheetMissing: 'The masthead for this order has not reached this computer yet. It cannot be printed until it does.',
+  printMissing: 'The masthead for this order has not reached this computer yet. Connect to the internet for a moment, then come back here.',
+  saveRefused: "This customer's masthead has not reached this computer yet. Please try again after the next sync.",
+  nameWhileMissing: '—',
+  notGivenYet: 'Given when you submit',
   phoneMasthead: (label: string): string => `Masthead: ${label}`,
 } as const;
 
@@ -190,5 +197,78 @@ export const TheOrderMasthead = {
   isDrawn: () =>
     Observation.that('the Masthead choice is drawn under Billed To', (actor) =>
       actor.checks(CheckElement.of(O.choice, 'the Masthead choice').isShown(), CheckElement.of(O.select, 'the Masthead selector').isShown()),
+    ),
+
+  /** A saved order on a computer that does not hold its masthead: the waiting state, no head on the paper, Print disabled. */
+  isWaitingForTheMasthead: () =>
+    Observation.that('the saved order is waiting for a masthead: notices shown, no head on the paper, Print disabled', (actor) =>
+      actor.checks(
+        CheckElement.of(O.choice, 'the Masthead choice').hasAttribute('data-masthead', 'waiting'),
+        CheckElement.of(O.waiting, 'the sentence under the choice').hasText(exactly(ORDER_MASTHEAD_WORDS.waiting)),
+        CheckElement.of(O.sheetMissing, 'the notice at the head of the paper').hasText(exactly(ORDER_MASTHEAD_WORDS.sheetMissing)),
+        CheckElement.of(O.name, 'the name of the masthead').hasText(exactly(ORDER_MASTHEAD_WORDS.nameWhileMissing)),
+        CheckElement.of(O.letterhead, 'the head of the paper').isAbsent(),
+        CheckElement.of(O.print, 'Print').isDisabled(),
+      ),
+    ),
+
+  /** A new order for that customer shows the same notices, and Print is not drawn for an order that is not saved. */
+  newOrderIsWaitingForTheMasthead: () =>
+    Observation.that('the new order shows the waiting notices and no Print', (actor) =>
+      actor.checks(
+        CheckElement.of(O.choice, 'the Masthead choice').hasAttribute('data-masthead', 'waiting'),
+        CheckElement.of(O.waiting, 'the sentence under the choice').hasText(exactly(ORDER_MASTHEAD_WORDS.waiting)),
+        CheckElement.of(O.sheetMissing, 'the notice at the head of the paper').hasText(exactly(ORDER_MASTHEAD_WORDS.sheetMissing)),
+        CheckElement.of(O.print, 'Print').isAbsent(),
+      ),
+    ),
+
+  /** Submit was refused for want of the masthead and nothing was saved. */
+  refusedTheSaveForWantOfTheMasthead: () =>
+    Observation.that('Submit was refused because the masthead is not on this computer, and no number was given', (actor) =>
+      actor.checks(
+        CheckElement.of(O.orderProblem, 'the sentence under Submit').hasText(exactly(ORDER_MASTHEAD_WORDS.saveRefused)),
+        CheckElement.of(OrderSheetLocators.doNumber, 'the order number').hasText(exactly(ORDER_MASTHEAD_WORDS.notGivenYet)),
+      ),
+    ),
+
+  /** The order was saved and has its number. */
+  wasSaved: () =>
+    Observation.that('the order was saved and has its number', (actor) =>
+      actor.checks(CheckElement.of(OrderSheetLocators.savedDoNumber, 'the number of the saved order').isShown(), CheckElement.of(O.orderProblem, 'the sentence under Submit').isAbsent()),
+    ),
+
+  /** A viewer's paper view of an order whose masthead is not on this computer. */
+  paperViewIsWaitingForTheMasthead: () =>
+    Observation.that('the paper view says the masthead has not arrived and Print is disabled', (actor) =>
+      actor.checks(
+        CheckElement.of(O.printMissing, 'the notice on the paper view').hasText(exactly(ORDER_MASTHEAD_WORDS.printMissing)),
+        CheckElement.of(O.paperPrint, 'Print').isDisabled(),
+        CheckElement.of(O.choice, 'the Masthead choice').isAbsent(),
+      ),
+    ),
+
+  /** The masthead is on this computer again: the contractor's head on the paper, its name in words, Print enabled. */
+  isBackWithTheMasthead: (label: string, heading: string) =>
+    Observation.that('the masthead is on this computer: its head on the paper, its name in words, Print enabled', (actor) =>
+      actor.checks(
+        CheckElement.of(O.choice, 'the Masthead choice').hasAttribute('data-masthead', 'contractor'),
+        CheckElement.of(O.name, 'the name of the masthead').hasText(exactly(label)),
+        CheckElement.of(O.letterhead, 'the head of the paper').hasAttribute('data-source', 'contractor'),
+        CheckElement.of(O.letterheadName, 'the printed heading').hasText(looselySpaced(heading)),
+        CheckElement.of(O.sheetMissing, 'the notice at the head of the paper').isAbsent(),
+        CheckElement.of(O.print, 'Print').isEnabled(),
+      ),
+    ),
+
+  /** A viewer's paper view once the masthead is back. */
+  paperViewIsBackWithTheMasthead: (heading: string) =>
+    Observation.that('the paper view carries the masthead and Print is enabled', (actor) =>
+      actor.checks(
+        CheckElement.of(O.letterhead, 'the head of the paper').hasAttribute('data-source', 'contractor'),
+        CheckElement.of(O.letterheadName, 'the printed heading').hasText(looselySpaced(heading)),
+        CheckElement.of(O.printMissing, 'the notice on the paper view').isAbsent(),
+        CheckElement.of(O.paperPrint, 'Print').isEnabled(),
+      ),
     ),
 };

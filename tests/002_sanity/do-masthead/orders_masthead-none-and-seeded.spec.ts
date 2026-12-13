@@ -21,6 +21,9 @@ import { seedWorld } from '../../support/env';
 import { customerOfMasthead, seededMastheadNamed } from '../../support/seed';
 
 test.describe('The Masthead choice on a new order, with none and with the seeded ones', { tag: ['@sanity', '@needs-identity', '@orders'] }, () => {
+  // The seven-year world is busy (about 1,400 orders on the computer), and a test there opens the app and a new order more than once.
+  test.slow();
+
   test('while the computer holds no masthead, the new order has no Masthead choice or note', async ({ manager }) => {
     test.skip(seedWorld() === 'uat', 'The seven-year world starts with three mastheads.');
     await when(manager).performs(StartAnOrderForTheCustomer.named('Acme Trading'));

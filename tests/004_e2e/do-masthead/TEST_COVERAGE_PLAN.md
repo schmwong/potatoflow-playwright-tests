@@ -1,7 +1,7 @@
 # The masthead on the delivery order: test coverage plan
 
-**Suite:** E2E (`tests/004_e2e/do-masthead/`)  **Source:** contract 5.2j (2026-12-13 (c)), with 5.2i for making a masthead and 5.2a for the sheet and the paper view
-**Test cases:** 22  **Fixtures:** `manager`, `viewer`, `admin`  **Updated:** 2026-12-13
+**Suite:** E2E (`tests/004_e2e/do-masthead/`)  **Source:** contract 5.2j (2026-12-13 (c) and (d)), with 5.2i for making a masthead and 5.2a for the sheet and the paper view
+**Test cases:** 28 (6 only in the seven-year world)  **Fixtures:** `manager`, `viewer`, `admin`, `freshBrowser`  **Updated:** 2026-12-13
 
 A customer's masthead (a main contractor profile) now reaches the order. On the wide sheet a Masthead choice sits under Billed To and follows it until it is picked by hand; the head of the paper is the masthead, live and read only; on a main contractor's paper nothing of our own name is printed and Ordered By prints only when other names are typed. A phone has one read-only line; a viewer opens the paper view. Each test makes a customer and a masthead of its own through the screens (online); `Acme Trading` and `Beta Foods` are seed customers with no masthead and are only picked.
 
@@ -37,7 +37,19 @@ A customer's masthead (a main contractor profile) now reaches the order. On the 
 | 21 | Phone line (none) | the phone form is opened for a seed customer | "Uses our letterhead" (`data-masthead` ours), no selector |
 | 22 | A viewer | a viewer opens the order the manager submitted | the paper view with the masthead's head, Print enabled, no choice, no Ordered By box |
 
+**`orders_masthead-not-on-this-computer.spec.ts` (6, seven-year world only): a masthead the computer does not hold**
+
+A manager signed in normally saves an order for a customer of a seeded masthead. A browser of the test's own is enrolled with its directory pull answering 503 from before the first page load (the recipe in the seed section of the contract), so it holds the order and the customer but not the masthead. Skipped in the small world, which has no masthead; run with `npm run e2e:serve:uat`.
+
+| # | Test | When | Then |
+|---|------|------|------|
+| 23 | Manager, saved order | the saved order is opened (found by its DO number) | the choice is `waiting`; the waiting sentence and the notice at the head of the paper show; the masthead's name reads "—"; no head is drawn; Print is disabled |
+| 24 | Manager, new order | a new order for the same customer is written and Submit is pressed | the same notices, no Print; "This customer's masthead has not reached this computer yet. Please try again after the next sync." under Submit and the number still "Given when you submit" |
+| 25 | Our letterhead lets it save | Our letterhead is picked and Submit is pressed | the order is saved and has its number |
+| 26 | Viewer, saved order | the saved order is opened | the paper view's "not arrived" notice, Print disabled, no sheet choice |
+| 27 | Recovery (manager) | the directory is let through, the app is opened until "Up to date" and the order is opened again | the choice is `contractor`, the name is in words, the head is the masthead's (`data-source` contractor), no notice, Print is enabled |
+| 28 | Recovery (viewer) | the same | the paper's head is the masthead's, no notice, Print is enabled |
+
 **Not covered, and why:**
-- **A masthead that has not reached the computer** (`sheet-masthead-missing`, `masthead-waiting`, `print-masthead-missing`, Print disabled, and the refusal "This customer's masthead has not reached this computer yet. Please try again after the next sync."): the contract gives no way to put a computer in that state (the shape of what a pull carries is not part of it), so a test cannot make it happen. To be covered once the contract names a way.
-- A viewer's `sheet-masthead-name`: a viewer lands on the paper view, not the sheet (see the journal); the same words are covered for a manager's locked order (test 16).
-- Offline picks; the Order again copy (it follows Billed To); JPEG, WebP, SVG logos on the paper; the phone's `waiting` line; printing to paper; the History line of a changed masthead.
+- Offline picks; the phone's `waiting` line; the Order again copy; JPEG, WebP and SVG logos on the paper; printing to paper; the History line of a changed masthead.
+- A viewer's `sheet-masthead-name`: a viewer does not open the sheet (contract (d)); the same words are covered for a manager's saved and locked order (tests 12 and 16).

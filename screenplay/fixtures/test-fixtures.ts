@@ -20,6 +20,8 @@ import type { BrowserContext, Page } from '@playwright/test';
 import { BrowseTheWeb } from '../abilities/BrowseTheWeb';
 import { CallAPI } from '../abilities/CallAPI';
 import { Actor } from '../core/Actor';
+import type { Task } from '../core/Task';
+import { BringTheDirectoryBack } from '../tasks/enrolment/BringTheDirectoryBack';
 import { MEMORY } from '../support/memory';
 import { seedWorld } from '../../tests/support/env';
 import type { Person } from '../../tests/support/people';
@@ -30,8 +32,22 @@ import { managerOf, SEEDED_PEOPLE, test as enrolmentTest, type SeededPersonName 
 export interface FreshBrowser {
   /** Enrol a new browser as the manager of this run's world. The actor is on the first screen, caught up unless asked not to wait. */
   ofTheManager(options?: { leaveTheFirstCatchUpRunning?: boolean }): Promise<Actor>;
+  /**
+   * A browser of the test's own whose directory pull fails (the masthead recipe), so it holds the orders and the customers but no
+   * masthead. Each comes with the task that lets the directory through again.
+   */
+  withoutTheDirectory: {
+    ofTheManager(): Promise<BrowserWithoutMastheads>;
+    ofTheViewer(): Promise<BrowserWithoutMastheads>;
+  };
   /** A second, blank tab of the same browser as `actor`: it shares the sign-in and the local database. */
   secondTabOf(actor: Actor): Promise<Actor>;
+}
+
+/** A fresh browser that cannot get the directory, and the task that gives it back. */
+export interface BrowserWithoutMastheads {
+  actor: Actor;
+  bringTheDirectoryBack: Task;
 }
 
 interface Fixtures {
@@ -88,6 +104,18 @@ export const test = enrolmentTest.extend<Fixtures>({
         const { context, actor } = await enrolledBrowsers.enrolAFreshContext(managerOf(seedWorld()), options?.leaveTheFirstCatchUpRunning ?? false);
         contexts.push(context);
         return actor;
+      },
+      withoutTheDirectory: {
+        ofTheManager: async () => {
+          const { context, actor } = await enrolledBrowsers.enrolAFreshContext(managerOf(seedWorld()), false, { withoutTheDirectory: true });
+          contexts.push(context);
+          return { actor, bringTheDirectoryBack: BringTheDirectoryBack.on(context) };
+        },
+        ofTheViewer: async () => {
+          const { context, actor } = await enrolledBrowsers.enrolAFreshContext(SEEDED_PEOPLE.vic, false, { withoutTheDirectory: true });
+          contexts.push(context);
+          return { actor, bringTheDirectoryBack: BringTheDirectoryBack.on(context) };
+        },
       },
       secondTabOf: async (actor) => Actor.named(`${actor} (second tab)`).whoCan(await actor.abilityTo(BrowseTheWeb).inANewTab()),
     });

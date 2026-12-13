@@ -47,6 +47,11 @@ export const OrderMastheadLocators = {
   /** The words of the paper's Ordered By box exist only when there is something to print there. */
   paperOrderedBy: byTestId('paper-ordered-by'),
   paperPage: byTestId('print-do'),
+  /** The notice that takes the head of the paper while the masthead is not on this computer (sheet), and its twin on the paper view. */
+  sheetMissing: byTestId('sheet-masthead-missing'),
+  printMissing: byTestId('print-masthead-missing'),
+  /** The sentence a refused Submit shows. */
+  orderProblem: byTestId('order-problem'),
   /** The sheet of an order that cannot be changed (an issued invoice). */
   lockedSheet: byTestId('screen-order-locked'),
 } as const;
@@ -56,3 +61,9 @@ export const mastheadOptionOf =
   (label: string): Target =>
   (page) =>
     page.getByTestId('masthead-select').locator('option').filter({ hasText: new RegExp(`^\\s*${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`) });
+
+/** The card of the order with this number on the Orders list (search the list for the number first). */
+export const orderCardNumbered =
+  (orderNumber: string): Target =>
+  (page) =>
+    page.getByTestId('orders-item').filter({ hasText: orderNumber }).first();
