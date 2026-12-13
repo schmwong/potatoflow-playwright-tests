@@ -43,6 +43,9 @@ export const managerOf = (world: 'e2e' | 'uat'): SeededPersonName => (world === 
 /** Enrolment, with the back-off for "Too many tries" and the seven-year world's first sync, may take minutes. */
 const ENROLMENT_TIMEOUT_MS = 300_000;
 
+/** The request that brings a computer the mastheads (contract, seed section: "A browser that has not received a masthead"). */
+export const DIRECTORY_PULL = '**/api/directory/pull**';
+
 /** The signed-in browsers of one worker: one context and one page per person, enrolled on first use. */
 export class EnrolledBrowsers {
   private readonly pages = new Map<string, Promise<Page>>();
@@ -73,8 +76,15 @@ export class EnrolledBrowsers {
    * page may be put through. With `leaveTheFirstCatchUpRunning` the actor is on the first screen as soon as it shows.
    * The caller closes the context at the end of the test.
    */
-  async enrolAFreshContext(person: SeededPersonName, leaveTheFirstCatchUpRunning: boolean): Promise<{ context: BrowserContext; actor: Actor }> {
+  async enrolAFreshContext(
+    person: SeededPersonName,
+    leaveTheFirstCatchUpRunning: boolean,
+    options?: { withoutTheDirectory?: boolean },
+  ): Promise<{ context: BrowserContext; actor: Actor }> {
     const context = await this.browser.newContext({ ...devices['Desktop Chrome'], baseURL: baseUrl() });
+    // The masthead recipe (contract 5.2j and the seed section): the directory pull answers 503 from before the first page loads, so
+    // the browser holds the orders and customers but no masthead. A 503 is answered, never an abort: an abort leaves the sync line "Offline".
+    if (options?.withoutTheDirectory) await context.route(DIRECTORY_PULL, (route) => route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ code: 'UNAVAILABLE' }) }));
     const browse = await BrowseTheWeb.using(await context.newPage()).instrument();
     const actor = Actor.named(`The new browser of ${person}`).whoCan(browse, this.control);
     const enrol = EnrolDevice.as(person);

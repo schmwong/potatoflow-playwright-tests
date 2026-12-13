@@ -14,6 +14,8 @@ export interface SeedSummary {
   months?: { month: string; orders: number }[];
   span?: { first: string; last: string };
   people: { name: string; userId: string; displayName: string; role: string; deviceId: string }[];
+  /** UAT world only (since 2026-12-13 (c)): the made-up main contractor mastheads, with the `code`s of the customers they are attached to. */
+  mastheads?: { label: string; heading: string; hasLogo: boolean; customers: string[] }[];
   parties: { code: string; name: string; id: string; plays: 'billed' | 'receiver' }[];
   deliveryOrders: {
     id: string;
@@ -37,4 +39,44 @@ export function seededPerson(name: string): SeedSummary['people'][number] {
   const person = readSeedSummary().people.find((p) => p.name === name);
   if (!person) throw new Error(`The seed of this run has no person named ${name} (world: ${readSeedSummary().world ?? 'e2e'}).`);
   return person;
+}
+
+/** A main contractor masthead of the seven-year world, with the customers it is attached to read by name from `parties`. */
+export interface SeededMasthead {
+  label: string;
+  heading: string;
+  hasLogo: boolean;
+  customers: { code: string; name: string }[];
+}
+
+/**
+ * The made-up mastheads the `uat` world holds (contract 2026-12-13 (c)): their names, headings, whether they have a logo, and the
+ * customers they are attached to. Empty in the small `e2e` world, which has none. Read the codes here; never hard-code them.
+ */
+export function seededMastheads(): SeededMasthead[] {
+  const summary = readSeedSummary();
+  return (summary.mastheads ?? []).map((masthead) => ({
+    label: masthead.label,
+    heading: masthead.heading,
+    hasLogo: masthead.hasLogo,
+    customers: masthead.customers.map((code) => {
+      const party = summary.parties.find((p) => p.code === code);
+      if (!party) throw new Error(`The seed summary lists a masthead for the customer code ${code}, which is not in parties.`);
+      return { code, name: party.name };
+    }),
+  }));
+}
+
+/** The seeded masthead with this name (the name staff see), or an error saying the run's world does not hold it. */
+export function seededMastheadNamed(label: string): SeededMasthead {
+  const found = seededMastheads().find((masthead) => masthead.label === label);
+  if (!found) throw new Error(`The seed of this run (world: ${readSeedSummary().world ?? 'e2e'}) has no masthead named ${label}.`);
+  return found;
+}
+
+/** The name of the n-th customer (from 0) a seeded masthead is attached to. */
+export function customerOfMasthead(masthead: SeededMasthead, n: number): string {
+  const customer = masthead.customers[n];
+  if (!customer) throw new Error(`The seeded masthead ${masthead.label} has ${masthead.customers.length} customer(s), not ${n + 1}.`);
+  return customer.name;
 }
