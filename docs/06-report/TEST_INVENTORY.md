@@ -1,9 +1,9 @@
 # Test inventory
 
 **Last updated:** 2026-12-13  **Last run:** 2026-12-13, through the harness against the paired application branch
-`feat/main-contractor-profiles-screens-and-logo-picker`, contract 2026-12-13 (b): 329 passed, 0 failed, 2 skipped (331 tests); unit specs 19 passed.
+`feat/main-contractor-profiles-do-sheet-and-uat-seed`, contract 2026-12-13 (c): 353 passed, 0 failed, 7 skipped (360 tests); unit specs 19 passed.
 
-The signed-in browser tests run on browsers signed in through the run's enrolment helper. The 2 skips are the `@pending` placeholders, not written yet. A skip is never counted as a pass.
+The signed-in browser tests run on browsers signed in through the run's enrolment helper. The 7 skips are the 2 `@pending` placeholders (not written yet) and 5 tests that run only in the seven-year world (`npm run e2e:serve:uat`; they check the seeded mastheads and are skipped in the small world, which has none). A skip is never counted as a pass.
 
 ## Summary by tier
 
@@ -11,10 +11,10 @@ The signed-in browser tests run on browsers signed in through the run's enrolmen
 |------|--------|-------------------|---------|--------|---------|--------|
 | Unit | `tests/000_unit_test/` | 0 | 0 (no server) | 19 | 0 | 0 |
 | Smoke | `tests/001_smoke/` | 1 | 9 | 10 | 0 | 0 |
-| Sanity | `tests/002_sanity/` | 42 | 73 | 115 | 0 | 0 |
+| Sanity | `tests/002_sanity/` | 42 | 80 | 117 | 5 | 0 |
 | Integration | `tests/003_integration/` | 102 | 39 | 139 | 2 | 0 |
-| E2E | `tests/004_e2e/` | 0 | 65 | 65 | 0 | 0 |
-| **Total (server runs)** | | **145** | **186** | **329** | **2** | **0** |
+| E2E | `tests/004_e2e/` | 0 | 87 | 87 | 0 | 0 |
+| **Total (server runs)** | | **145** | **215** | **353** | **7** | **0** |
 
 Browser smoke: 5 fresh-browser tests and 4 signed-in tests.
 
@@ -45,10 +45,13 @@ Browser smoke: 5 fresh-browser tests and 4 signed-in tests.
 | Change customer on a draft invoice | `004_e2e/rebill-draft` | 4 | yes |
 | Billed To, Delivery To and Ordered By | `002_sanity/billed-to-wording` | 4 | yes |
 | Logo picker in the Letterhead editor | `002_sanity/logo-picker` | 4 | yes (account admin) |
-| Main contractors filter and the Action Centre entry | `002_sanity/main-contractor-filter` | 8 | yes (manager, viewer, account admin) |
+| Main contractors filter and the Action Centre entry | `002_sanity/main-contractor-filter` | 9 (1 only in the seven-year world) | yes (manager, viewer, account admin) |
 | The Masthead part of a customer's page | `004_e2e/main-contractor-profiles` | 10 | yes |
 | The masthead form and its logo picker | `004_e2e/main-contractor-profiles` | 8 | yes |
 | Main contractors on the Customers screen, in Billed To, and for a viewer | `004_e2e/main-contractor-profiles` | 8 | yes (manager, viewer) |
+| The Masthead choice on a new order, with none and with the seeded ones | `002_sanity/do-masthead` | 6 (4 only in the seven-year world) | yes (manager) |
+| The masthead on the delivery order sheet | `004_e2e/do-masthead` | 16 | yes (manager, account admin) |
+| The masthead on the paper, the phone and for a viewer | `004_e2e/do-masthead` | 6 | yes (manager, viewer, account admin) |
 | View preferences | `003_integration/view-preferences` | 6 | yes |
 | What each role sees | `003_integration/role-enforcement` | 3 | yes |
 | The local database across tabs and through the first catch-up | `003_integration/local-database` | 4 | yes (a browser of the test's own) |
@@ -74,3 +77,4 @@ Each sanity module has its `TEST_COVERAGE_PLAN.md` and `TEST_IMPLEMENTATION.md`.
 | 2026-12-13 | 277 | 0 | 2 | 279 | Contract 2026-12-12 (b): the Customers directory (14 end-to-end tests: a page for each customer, + Add customer, A to Z / Z to A and the rail); `EditTheCustomer` opens the customer's page first; only the 2 `@pending` skip. Four earlier full runs each had one or two real failures, three of them setup timeouts in unrelated order tests (see the journal) |
 | 2026-12-13 | 291 | 0 | 2 | 293 | Contract 2026-12-13 (a): Change customer on a draft invoice (6 sanity and 4 end-to-end tests) and the Billed To / Delivery To / Ordered By wording (4 sanity tests); no existing test needed changing; only the 2 `@pending` skip.
 | 2026-12-13 | 329 | 0 | 2 | 331 | Contract 2026-12-13 (b): main contractor profiles (mastheads) on the Customers screen and the shared logo picker (12 sanity and 26 end-to-end tests); no existing Letterhead test asserted the old logo copy; only the 2 `@pending` skip.
+| 2026-12-13 | 353 | 0 | 7 | 360 | Contract 2026-12-13 (c): the masthead on the delivery order sheet, the paper, the phone line and for a viewer (6 sanity and 22 end-to-end tests), and the seeded mastheads of the seven-year world (5 tests that run only there); the Main contractors empty-state test is skipped in the seven-year world. 7 skips: the 2 `@pending` placeholders and the 5 seven-year-world tests. |

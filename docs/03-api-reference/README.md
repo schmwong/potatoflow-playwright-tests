@@ -47,6 +47,7 @@ One Playwright action on one element. They take a Target from `ui/locators`.
 | `interactions/RecordTheNumbers.ts` | RecordTheNumbers: atomic interaction, start writing down every number some elements show, so a later question can say whether a number ever went the wrong way while the actor moved between screens. |
 | `interactions/ReloadPage.ts` | ReloadPage: atomic interaction, reload the page (what is kept on this computer must survive it). |
 | `interactions/ResizeWindow.ts` | ResizeWindow: atomic interaction, give the browser window a phone's size. |
+| `interactions/SelectOption.ts` | Choose an option of a `select` by the words it shows. |
 | `interactions/TurnWheel.ts` | TurnWheel: atomic interaction, turn the mouse wheel where the mouse already is. |
 | `interactions/WaitFor.ts` | WaitFor: atomic interaction, wait until a target is on the screen (or reads a number big enough). |
 
@@ -122,6 +123,15 @@ What a person does, grouped by domain. A task composes interactions and other ta
 | `tasks/navigation/ReloadThePage.ts` | ReloadThePage: reload the page, to see what the app kept (the Ruler or the density) across a reload. |
 | `tasks/navigation/TryAgainOnTheSetUpScreen.ts` | TryAgainOnTheSetUpScreen: press Try again on the set-up screen. |
 | `tasks/navigation/WaitForTheAppToOpen.ts` | WaitForTheAppToOpen: after a load or reload, wait until the app shows a screen; if it says "PotatoFlow could not open.", press the product's own Retry after a short pause. |
+| `tasks/order-masthead/ChooseTheOrdersMasthead.ts` | Pick a masthead by hand in the choice under Billed To: a masthead's name, or "Our letterhead". |
+| `tasks/order-masthead/OpenThePaperOfTheOrder.ts` | A viewer opens the order: the paper view, not the sheet. |
+| `tasks/order-masthead/OpenTheSavedOrder.ts` | Open the saved order of a customer on a wide window and wait for its sheet. |
+| `tasks/order-masthead/PressEditOnTheOrder.ts` | Press Edit on a saved order's sheet and wait for the Billed To box. |
+| `tasks/order-masthead/StartAnOrderForTheCustomer.ts` | Open a new order on a wide window and pick a customer that already exists in Billed To. |
+| `tasks/order-masthead/StartAnOrderOnAPhoneForTheCustomer.ts` | Open a new order on a phone-sized window and pick a customer that already exists in Billed To. |
+| `tasks/order-masthead/SubmitAnOrderFor.ts` | Write and submit an order for a customer that already exists, on a wide window, and stay on the saved order. |
+| `tasks/order-masthead/TypeTheOrderedBy.ts` | Turn "Same as Billed To" off and type who is to print under Ordered By. |
+| `tasks/order-masthead/UseThisCustomersMasthead.ts` | Press "Use this customer's masthead": the choice follows Billed To again. |
 | `tasks/orders/AnswerTheMoveQuestion.ts` | AnswerTheMoveQuestion: answer "Move this DO?" with Move it or Cancel (contract 5.2f). |
 | `tasks/orders/ChangeTheOrder.ts` | ChangeTheOrder: on an order sheet in edit mode, type a new delivery address and a new first item, without saving the order. |
 | `tasks/orders/FillOrderSheet.ts` | FillOrderSheet: task, fill the new order sheet: who is billed (a new customer is added with Add New Customer, an existing one is typed in full), the delivery address "same as billed", and the first line. |
@@ -217,6 +227,7 @@ What a person sees. Self-validating; they compose checks.
 | `questions/logo/TheLogoPicker.ts` | TheLogoPicker: Questions about the shared logo picker, in the Letterhead editor and in the masthead form: its helper line and file box, the seven sentences that refuse a picture, and a picture that is ready (contract 5.2i, 2026-12-13 (b)). |
 | `questions/masthead/TheCustomerMasthead.ts` | TheCustomerMasthead: Questions about the Masthead part of a customer's page: what is attached, the sentence of what the last press did, and which buttons a manager has and a viewer has not (contract 5.2i, 2026-12-13 (b)). |
 | `questions/masthead/TheMastheadForm.ts` | TheMastheadForm: Questions about the form that makes or edits a masthead, and about the choice of a masthead to attach (contract 5.2i, 2026-12-13 (b)). |
+| `questions/order-masthead/TheOrderMasthead.ts` | Questions about the masthead on a delivery order: the choice under Billed To, the head of the paper, the notes, the Ordered By rule, the paper view and the phone's one line (contract 5.2j, 2026-12-13 (c)). |
 | `questions/orders/TheBilledToWording.ts` | TheBilledToWording: Questions about the three words that stand for three different people: Billed To (who pays), Delivery To (who gets the goods) and Ordered By (what prints on the DO), on the order sheet, the order form of a phone and the order card of a phone (contract 2026-12-13 (a)). |
 | `questions/orders/TheCustomerLock.ts` | TheCustomerLock: Questions about the customer lock on ticks, the gathered group and the move bar (contract 5.2b, 2026-12-10 (d)). |
 | `questions/orders/TheOrderCard.ts` | TheOrderCard: Questions about one delivery order card of a customer: its hierarchy, its 48 px touch targets, and where its order sits (contract 5.2b, 2026-12-10 (d)). |
@@ -292,6 +303,7 @@ Every selector lives here.
 | `ui/locators/invoices.ts` | Locators for the invoice list and an invoice screen (contract 5.5.5, 5.5.6). |
 | `ui/locators/logo-picker.ts` | Locators for the shared logo picker (contract 5.2i, 2026-12-13 (b)): one set of ids per prefix, in the Letterhead editor (`letterhead`) and in the masthead form (`masthead-form`). |
 | `ui/locators/masthead.ts` | Locators for main contractor profiles, which people call mastheads (contract 5.2i, 2026-12-13 (b)): the Customers filter and the Masthead tag, the Masthead part of a customer's page, the choice, the form, and the tag in the Billed To list. |
+| `ui/locators/order-masthead.ts` | Locators for the masthead on the delivery order: the choice under Billed To, the paper's head, the notes, the phone's one line and the paper views (contract 5.2j / 2026-12-13 (c)). |
 | `ui/locators/order-sheet.ts` | Locators for a new order sheet (contract 5.5.1, 5.5.4). |
 | `ui/locators/orders.ts` | Locators for the delivery order list: cards, the customer lock on ticks, the gathered group and the move bar (contract 5.2b, 2026-12-10 (d)). |
 | `ui/locators/papers.ts` | Locators for the letterhead editor and the two paper views, `print-do` and `print-invoice` (contract 5.2e, 2026-12-11 (h)). |
@@ -299,4 +311,4 @@ Every selector lives here.
 | `ui/locators/timeline.ts` | Locators for the Classic scrubber, a keyboard slider since 2026-12-10 (contract 5.2d). |
 | `ui/removed-ids.ts` | Test ids and words the app no longer has, so no scenario can quietly depend on them again. |
 
-226 files.
+238 files.
