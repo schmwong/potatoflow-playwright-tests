@@ -1,7 +1,12 @@
 # Test inventory
 
-**Last updated:** 2026-12-13  **Last run:** 2026-12-13, through the harness against the paired application branch
-`feat/main-contractor-profiles-do-sheet-and-uat-seed`, contract 2026-12-13 (d): 353 passed, 0 failed, 13 skipped (366 tests); unit specs 19 passed.
+**Last updated:** 2026-12-15  **Last run:** 2026-12-15, through the harness against the paired application branch
+`feat/do-discounts-and-surcharges-invoice-review-ui`, contract 2026-12-14 (a): 387 passed, 18 failed, 13 skipped (418 tests); unit specs 19 passed.
+The 52 new tests of discounts and surcharges pass when their four spec files are run on their own and passed 52 of 52 in one full run. In the last
+full run 17 older tests and 1 new one failed, all for one of two reasons: the first press of **Submit order** on a second order for an existing
+customer sometimes does nothing, and an enrolment of the admin browser is refused after an earlier test timed out (`ADMIN_EXISTS`). The same
+tests pass when run alone. The failing set differs from run to run (16 in the first full run, 18 in the second and third), and the previous
+full run, against the previous application branch, had 0 failures. This is reported to the user as a finding for the application session.
 
 The signed-in browser tests run on browsers signed in through the run's enrolment helper. The 13 skips are the 2 `@pending` placeholders (not written yet) and 11 tests that run only in the seven-year world (`npm run e2e:serve:uat`; they check the seeded mastheads and the missing-masthead state, and are skipped in the small world, which has none). A skip is never counted as a pass.
 
@@ -11,10 +16,10 @@ The signed-in browser tests run on browsers signed in through the run's enrolmen
 |------|--------|-------------------|---------|--------|---------|--------|
 | Unit | `tests/000_unit_test/` | 0 | 0 (no server) | 19 | 0 | 0 |
 | Smoke | `tests/001_smoke/` | 1 | 9 | 10 | 0 | 0 |
-| Sanity | `tests/002_sanity/` | 42 | 80 | 117 | 5 | 0 |
-| Integration | `tests/003_integration/` | 102 | 39 | 139 | 2 | 0 |
-| E2E | `tests/004_e2e/` | 0 | 93 | 87 | 6 | 0 |
-| **Total (server runs)** | | **145** | **221** | **353** | **13** | **0** |
+| Sanity | `tests/002_sanity/` | 42 | 80 | 114 | 5 | 3 |
+| Integration | `tests/003_integration/` | 102 | 39 | 138 | 2 | 1 |
+| E2E | `tests/004_e2e/` | 0 | 145 | 125 | 6 | 14 |
+| **Total (server runs)** | | **145** | **273** | **387** | **13** | **18** |
 
 Browser smoke: 5 fresh-browser tests and 4 signed-in tests.
 
@@ -58,6 +63,10 @@ Browser smoke: 5 fresh-browser tests and 4 signed-in tests.
 | The local database across tabs and through the first catch-up | `003_integration/local-database` | 4 | yes (a browser of the test's own) |
 | Not written yet (`@pending`, `test.fixme`) | `003_integration/pending` | 2 | yes |
 | Order to invoice | `004_e2e/order-to-invoice` | 4 | yes |
+| Discounts and surcharges on a draft invoice (desktop) | `004_e2e/invoice-modifiers` | 14 | yes (manager) |
+| Refusals of discounts and surcharges (wording, the ten-line cap, a disabled Issue) | `004_e2e/invoice-modifiers` | 16 | yes (manager) |
+| Discounts and surcharges on Edit invoice | `004_e2e/invoice-modifiers` | 10 | yes (manager) |
+| Discounts and surcharges on a phone, on a paid or voided invoice, and by role | `004_e2e/invoice-modifiers` | 12 | yes (manager, viewer, account admin) |
 
 Each sanity module has its `TEST_COVERAGE_PLAN.md` and `TEST_IMPLEMENTATION.md`.
 
@@ -79,3 +88,4 @@ Each sanity module has its `TEST_COVERAGE_PLAN.md` and `TEST_IMPLEMENTATION.md`.
 | 2026-12-13 | 291 | 0 | 2 | 293 | Contract 2026-12-13 (a): Change customer on a draft invoice (6 sanity and 4 end-to-end tests) and the Billed To / Delivery To / Ordered By wording (4 sanity tests); no existing test needed changing; only the 2 `@pending` skip.
 | 2026-12-13 | 329 | 0 | 2 | 331 | Contract 2026-12-13 (b): main contractor profiles (mastheads) on the Customers screen and the shared logo picker (12 sanity and 26 end-to-end tests); no existing Letterhead test asserted the old logo copy; only the 2 `@pending` skip.
 | 2026-12-13 | 353 | 0 | 13 | 366 | Contract 2026-12-13 (c) and (d): the masthead on the delivery order sheet, the paper, the phone line and for a viewer (6 sanity and 28 end-to-end tests), the seeded mastheads of the seven-year world (5 tests that run only there) and the masthead-not-on-this-computer state, reached by failing the directory pull of a browser of the test's own (6 end-to-end tests that run only in the seven-year world); the Main contractors empty-state test is skipped in the seven-year world. 13 skips: the 2 `@pending` placeholders and the 11 seven-year-world tests. |
+| 2026-12-15 | 387 | 18 | 13 | 418 | Contract 2026-12-14 (a): discounts and surcharges on a draft invoice and on Edit invoice, on a desktop and a phone, and by role (52 end-to-end tests, all passing on their own). The suite is not green against this application branch: 16, 18 and 18 failures in three full runs, all in older tests that submit a second order for an existing customer, plus the admin enrolment refusals that follow a timed-out test; the same tests pass alone. |
