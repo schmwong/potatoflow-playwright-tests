@@ -43,6 +43,17 @@ the documented exception: they take a Target and return a Target. `npm run check
 `screenplay/` outside `ui/locators/` and `abilities/BrowseTheWeb.ts`, and on any selector in a spec. Ids the contract has removed
 live only in `screenplay/ui/removed-ids.ts`.
 
+## Which layer proves what
+
+The two repositories share one rule, written in `docs/contract/testing-pyramid.md` (Accepted 2026-12-19): **a behaviour is proved at the
+lowest layer that can show it; only what no lower layer can show is proved in a browser.** The app proves arithmetic, rounding, limits,
+validation and the wording of refusals below the browser. A test here shows that the screen carries a rule **once**, with one example
+for each kind of rule, and earns its place by something only the whole shows: a test id and a visible word, what a role sees or may do,
+focus, layout and touch-target size, navigation, the wiring between screen, worker and server. The shape follows: more sanity tests (one
+rule each) than integration tests, more integration tests than e2e journeys; a feature adds mostly sanity tests and at most one or two
+journeys. A test that fails in a full run and passes alone is a defect to reproduce low down, not to retry. The inventory records the
+counts per tier and the suite time with every paired pull request.
+
 ## The tiers
 
 Tests sit in folders by maturity, and each carries exactly one tier tag.
