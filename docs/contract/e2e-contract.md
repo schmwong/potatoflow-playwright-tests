@@ -1,8 +1,10 @@
 # PotatoFlow end-to-end contract
 
-**Contract version 2026-12-13 (d)** (see the changelog at the end). Black-box interface only: how a run is started, what is seeded, the HTTP routes tests may call, and the screens, test ids and
+**Contract version 2026-12-19 (a)** (see the changelog at the end). Black-box interface only: how a run is started, what is seeded, the HTTP routes tests may call, and the screens, test ids and
 visible states a browser test can drive. It holds no source, schema, secrets or private design detail. If a test needs something that is not here, say so and ask
 the user to have it added; do not look for it elsewhere.
+
+Which layer proves what (rules below the browser, a browser test shows the wiring once, how the browser tiers should be shaped and how a long or failing run is investigated): see `testing-pyramid.md` in this folder.
 
 Status of the pieces: the run harness, the HTTP routes and the screens below exist today. Since 2026-12-10 (e) a browser becomes a seeded person
 through the enrolment helper at `E2E_CONTROL_URL` (section 3, "Signing a browser in").
@@ -896,6 +898,49 @@ A customer's masthead (5.2i) now reaches the order. **Nothing of the old order s
 
 **Untouched:** every id and word of the order sheet, the paper, the inspector, the phone form and the print page that existed before this entry. `data-source` and `data-accent` are new attributes, not new ids.
 
+### 5.2k Discounts and surcharges on a draft invoice and on Edit invoice (2026-12-14 (a))
+
+A manager can add **discounts and surcharges** to each order of a draft invoice, and to each order of an edit of an issued invoice. They are lines of the invoice under that order; they are **never on a delivery order**. Nothing is written to the ledger while they are typed: they are kept in the draft's working copy after a short pause (about 800 ms, like the items) and become part of the order only when the invoice is issued. Additive: no existing id or word changes.
+
+**Where.** (1) A plain draft invoice (a manager; `invoice-status` Not Issued, not an edit): on a desktop one block `invoice-modifiers` sits under the paper (and is replaced by the items editor while `invoice-editor` is open), with one `invoice-modifier-order` for each order (heading "DO-000012 · 2026-12-14"); on a phone each `invoice-order` card holds its own box. (2) Edit invoice (`screen-invoice-edit`): the box is inside each `invoice-edit-order` (on the paper, or the phone card), after the items. A viewer, an issued, paid or voided invoice and an edit of someone else's show **no box**; they show the lines read-only (below).
+
+**The box of one order.** `<p>` is `invoice-modifier` on the invoice review and `invoice-edit-modifier` on Edit invoice.
+
+| Element | Id | What it is |
+|---|---|---|
+| The box | `<p>-section` | A region; accessible name "DO-000012: Discounts and surcharges"; heading "Discounts and surcharges" |
+| One line | `<p>-row` | One for each discount or surcharge, **discounts first**, each kept in the order it was added. `<i>` below counts from 0 over the lines of the box |
+| Kind | `<p>-kind-<i>` | The word "Discount" or "Surcharge" |
+| Name | `<p>-name-<i>` | Text box, at most 60 characters; accessible name "DO-000012 Discount 1: Name" |
+| How much | `<p>-mode-<i>` | A select: value `amount` "Amount ($)" or value `percent` "Percent (%)". Changing it empties the figure |
+| The figure | `<p>-value-<i>` | Text box. Amount: dollars (`5`, `5.50`, `$5.50`; at most 2 decimals; blank is $0.00). Percent: `10`, `7.5`, `0.25`, `10%` (at most 2 decimals, 0 to 100; blank is 0%) |
+| What it comes to | `<p>-amount-<i>` | "−$1.80" for a discount (the sign is the real minus U+2212), "$2.50" for a surcharge. A percent is worked out on the order's items only, rounded half up, never on another line; "$0.00" while the figure cannot be read |
+| Remove | `<p>-remove-<i>` | A round "−" button; accessible name "Remove discount Loyal customer" (or "Remove surcharge Fuel") |
+| Add | `<p>-add-discount` "+ Add a discount", `<p>-add-surcharge` "+ Add a surcharge" (the "+" is drawn but hidden from the accessible name, so `getByRole('button', { name: 'Add a discount' })` finds it) | A new line is named "Discount" or "Surcharge" (then "Discount 2", "Surcharge 2"…), is an amount, and is empty. A new discount goes above the surcharges. Both are disabled at 10 lines |
+| No lines | `<p>-none` | "No discounts or surcharges." |
+| At the limit | `<p>-full` | "An order can have at most 10 discounts and surcharges." |
+| Problem | `<p>-problem` | `role="alert"`. Shown **at once**, beside the lines, while typing, and never changes what was typed (nothing is clamped) |
+| Sums | `<p>-items`, `<p>-total` | Under the lines, only when there is a line: "Items $18.00", "Order total $16.20" |
+| Reminder | (text) | "These show on the invoice only. They never print on the delivery order." |
+
+On the invoice review (not on Edit invoice) `invoice-modifier-saved` (`role="status"`) under the boxes says "Everything you typed is kept." or "Your last change is not kept yet. It will be tried again." (or the plain sentence of a refusal, for example that the draft is gone).
+
+**The sentences of a problem** (exactly; the first one found is shown): "Give the discount a name." / "Give the surcharge a name."; "The name of a discount can have at most 60 characters."; "Please check the amount of the discount. Type it like 5 or 5.50."; "Please check the percent of the discount. Type a number like 7.5, up to one hundred."; "The discounts are more than the items. Please lower them." (discounts above the items subtotal; exactly the items subtotal is allowed; the figures stay as typed and the order total shows the items until it is fixed); "An order can have at most 10 discounts and surcharges." ("surcharge" in place of "discount" for a surcharge line).
+
+**Issue is refused while there is a problem.** On a draft the Issue button `invoice-issue` is disabled and `invoice-issue-blocked` says "DO-000012: <the sentence>" (the order number in front). On Edit invoice the Issue button stays enabled and pressing it shows `invoice-edit-problem` with "DO-000012: <the sentence>" and sends nothing. Pressing Issue first writes what was typed (no wait is needed in a test).
+
+**Totals.** `invoice-total` (draft, and issued) and `invoice-edit-total` and `invoice-edit-order-total` include the lines: items, less the discounts, plus the surcharges. The order total in the inspector's list (`invoice-order`) and on the phone card is the order's total with them. **Not yet changed (a later change): the paper and the PDF (`invoice-paper`, its total, `invoice-edit`'s paper) still show items only, and the History does not yet say what a modifier change was.**
+
+**Read-only lines.** For a viewer, and for an invoice that is not a draft, each order shows one `invoice-order-modifier` line for each discount or surcharge: "Discount: Loyal customer −$1.80" or "Surcharge: Fuel $2.50" (inside `invoice-order`, in the inspector on a desktop and on the card on a phone). On a desktop the inspector's list shows them for every invoice, a manager's draft included (beside the boxes).
+
+**What the person sees afterwards.** Issuing makes a new version of each order whose lines changed (the order's `REVISED` event; its number does not change); the printed delivery order is the same as before (no line, no price, no mark), and a change of the lines alone never says "edited after printing". An edit that changes only these lines is a change (it is not "thrown away as unchanged").
+
+**Roles.** `manager`: the boxes. `viewer`: the read-only lines. `account_admin`: no invoices (unchanged).
+
+**Seeds.** None new (the seven-year world gets invoices with modifiers in a later change). A test makes its own: add a draft, press "+ Add a discount", type a name and a figure.
+
+**Existing selectors:** none removed or renamed; `invoice-issue`, `invoice-issue-blocked`, `invoice-edit-problem`, `invoice-total`, `invoice-edit-total` and `invoice-edit-order-total` keep their ids (their figures now include the lines).
+
 ### 5.3 Invoices list, review and the paper view
 
 `home-invoices` opens `screen-invoices` (title "Invoices"): `invoices-search`, `invoices-none`, and one **`invoices-item`** per invoice, drafts first then the newest. Inside it the button `invoices-open` holds three lines and notes:
@@ -1109,6 +1154,9 @@ a real one. Contract tests must not assert on key-derived text from a real key.
 
 ## Changelog
 
+- **2026-12-19 (a) (the testing pyramid is Accepted; documentation only):** `testing-pyramid.md` is Accepted by the owner. The rules are unchanged. This repository keeps a copy of it next to this file (`docs/contract/testing-pyramid.md`) and points to it from its strategy file.
+- **2026-12-16 (a) (the testing pyramid; documentation only, no id, word or behaviour changed):** New file `testing-pyramid.md`: a behaviour is proved at the lowest layer that can show it; a browser test shows the wiring once; a defect found at a high layer gets its regression test at the lowest layer; the browser tiers should fall in number as they rise; a jump in suite time or failures is investigated from the bottom. It records the shape on that day (9 / 80 / 39 / 145 browser tests in smoke, sanity, integration and e2e) and asks this repository to review the 52 invoice-modifier tests against rule 1.
+- **2026-12-14 (a) (DO discounts and surcharges: the + and − boxes on a draft invoice and on Edit invoice; additive ids, no existing id or word changed; paired Playwright branch `feat/do-discounts-and-surcharges-invoice-review-ui`):** New ids, all described in 5.2k: `invoice-modifiers`, `invoice-modifier-order`, `invoice-modifier-saved`, `invoice-order-modifier`, and for both prefixes `invoice-modifier` and `invoice-edit-modifier`: `-section`, `-row`, `-kind-<i>`, `-name-<i>`, `-mode-<i>`, `-value-<i>`, `-amount-<i>`, `-remove-<i>`, `-add-discount`, `-add-surcharge`, `-none`, `-full`, `-problem`, `-items`, `-total`. New words: "Discounts and surcharges", "+ Add a discount", "+ Add a surcharge", "Amount ($)", "Percent (%)", the problem sentences and the two lines of `invoice-modifier-saved` (all in 5.2k). Changed behaviour: the invoice and order totals include the lines; `invoice-issue` is disabled with `invoice-issue-blocked` while a line has a problem; an edit that changes only these lines is a change. Unchanged until a later change: the paper and PDF, the History wording, the UAT seed. A printed delivery order shows nothing of them.
 - **2026-12-13 (d) (Main contractor profiles: documentation only, no id, word or behaviour changed; paired Playwright branch `feat/main-contractor-profiles-do-sheet-and-uat-seed`):** (1) A viewer opens an order on its read-only paper (the print page), not on the sheet: the masthead shows on `letterhead` (`data-source`), and none of `sheet-masthead`, `sheet-masthead-name`, `masthead-select`, `masthead-follow`, the notes or `ordered-by-masthead-note` exists for a viewer; `sheet-masthead-name` is for a manager's order that is not open for editing. (2) A recipe to put a browser in the "masthead not on this computer" state with a failing `/api/directory/pull` route on the context, and what it shows, in 5.2j and in section 3 ("A browser that has not received a masthead").
 - **2026-12-13 (c) (Main contractor profiles: the Masthead choice under Billed To, the live masthead on the paper, the Ordered By rule, the "not here yet" notice, the phone line, and UAT masthead fixtures; additive ids and attributes, no existing id or word changed; paired Playwright branch `feat/main-contractor-profiles-do-sheet-and-uat-seed`):** New ids: `sheet-masthead`, `masthead-select`, `masthead-follow`, `sheet-masthead-name`, `masthead-note`, `masthead-fallback-note`, `masthead-waiting`, `sheet-masthead-missing`, `ordered-by-masthead-note`, `print-masthead-missing`, `order-masthead-line`. New attributes: `data-accent="masthead"` on `sheet-billed-to` (only with a main contractor's masthead), `data-masthead` on `sheet-masthead` and `order-masthead-line`, `data-source` (`contractor` or `ours`) on `letterhead`. Behaviour: a main contractor's masthead (with a UEN line) replaces our letterhead on the paper and the print, nothing of ours is printed there, Ordered By prints on such a paper only when typed words differ from Billed To, Print is disabled and nothing is printed while the masthead is not on the computer, and saving for a customer whose masthead has not arrived is refused with a plain sentence. Seed: three masthead profiles in the `uat` world (section 3). Existing ids are untouched. See 5.2j.
 - **2026-12-13 (b) (Main contractor profiles: the Customers filter and Masthead tag, the Masthead part of a customer's page, the Action Centre entry, the shared logo picker, and the tag in Billed To pickers; additive ids plus CHANGED WORDS on the Letterhead logo; paired Playwright branch `feat/main-contractor-profiles-screens-and-logo-picker`):** New ids: `centre-main-contractors`; `customers-filter`, `customers-filter-all`, `customers-filter-main-contractors`, `customers-filter-hint`, `customers-item-masthead-tag`, `customer-details-masthead-tag`; `customer-masthead` and its parts, `masthead-choose*`, `masthead-form*` (5.2i); `picker-masthead-tag`; `letterhead-logo-hint` and `letterhead-logo-preparing`. Changed words: the Letterhead logo helper is now "PNG, JPG, WebP, or SVG · Auto-resizes to fit header · Max 10 MB input, ~100 KB saved" and the logo sentences are the seven in 5.2i plus "The logo was not accepted. Please choose another picture." Behaviour: the Letterhead file box also accepts WebP, SVG and BMP. Existing ids are untouched. See 5.2i.
