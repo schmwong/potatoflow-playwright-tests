@@ -1,16 +1,26 @@
 # Test inventory
 
-**Last updated:** 2026-12-15  **Last run:** 2026-12-15, through the harness against the paired application branch
-`feat/do-discounts-and-surcharges-invoice-review-ui`, contract 2026-12-14 (a): 387 passed, 18 failed, 13 skipped (418 tests); unit specs 19 passed.
-The 52 new tests of discounts and surcharges pass when their four spec files are run on their own and passed 52 of 52 in one full run. In the last
-full run 17 older tests and 1 new one failed, all for one of two reasons: the first press of **Submit order** on a second order for an existing
-customer sometimes does nothing, and an enrolment of the admin browser is refused after an earlier test timed out (`ADMIN_EXISTS`). The same
-tests pass when run alone. The failing set differs from run to run (16 in the first full run, 18 in the second and third), and the previous
-full run, against the previous application branch, had 0 failures. This is reported to the user as a finding for the application session.
+**Last updated:** 2026-12-19  **Tests listed:** 393 (smoke 10, sanity 122, integration 141, e2e 120) and 19 unit specs.
+
+**Last full run:** 2026-12-15, through the harness against the paired application branch `feat/do-discounts-and-surcharges-invoice-review-ui` after its fix
+for the first press of **Submit order**, contract 2026-12-14 (a), 418 tests (before the 2026-12-19 trim): 394 passed, 11 failed, 13 skipped, 1.3 hours
+(the previous application branch took 35 minutes for 366 tests). No `Submit order` failure remained. Four older tests timed out waiting for an order card,
+a group or a draft count late in the run, and seven `snapshot-at-issue` tests then failed with `ADMIN_EXISTS`, which follows a timeout; the same tests pass alone.
+
+**Stage 1 run:** 2026-12-19, same application branch, after the 52 invoice-modifier tests were right-sized to 27 against the testing pyramid
+(`docs/contract/testing-pyramid.md`): the 27 modifier tests, order-to-invoice, rebill-draft, snapshot-at-issue and all of `002_sanity` (164 tests):
+158 passed, 1 failed, 5 skipped, 31.0 minutes. The one failure is a sanity test of the customer lock (`the lock lets go when the order is moved to the
+customer's other draft invoice`) that ran into its 30 second timeout. The host had about 1.6 GB of 15.5 GB of memory free when the run began.
+The same spec alone passes in 2.4 minutes, each test taking 9 to 13 seconds; after the three sanity specs that come before it the same tests take 19 to 25
+seconds, so the time of a test's set-up (making its orders through the screens) grows with the number of orders already in the run's world.
+That is the likely reason the full run takes about two and a half times as long as it did on 2026-12-13, and it is reported to the user as a finding
+for the application session. No full-suite gate run was made after the trim: Stage 1 was not green.
 
 The signed-in browser tests run on browsers signed in through the run's enrolment helper. The 13 skips are the 2 `@pending` placeholders (not written yet) and 11 tests that run only in the seven-year world (`npm run e2e:serve:uat`; they check the seeded mastheads and the missing-masthead state, and are skipped in the small world, which has none). A skip is never counted as a pass.
 
 ## Summary by tier
+
+The counts of passed, skipped and failed are those of the last full run (2026-12-15, 418 tests, before the trim); the E2E row has 25 fewer tests now.
 
 | Tier | Folder | HTTP (no browser) | Browser | Passed | Skipped | Failed |
 |------|--------|-------------------|---------|--------|---------|--------|
@@ -63,10 +73,10 @@ Browser smoke: 5 fresh-browser tests and 4 signed-in tests.
 | The local database across tabs and through the first catch-up | `003_integration/local-database` | 4 | yes (a browser of the test's own) |
 | Not written yet (`@pending`, `test.fixme`) | `003_integration/pending` | 2 | yes |
 | Order to invoice | `004_e2e/order-to-invoice` | 4 | yes |
-| Discounts and surcharges on a draft invoice (desktop) | `004_e2e/invoice-modifiers` | 14 | yes (manager) |
-| Refusals of discounts and surcharges (wording, the ten-line cap, a disabled Issue) | `004_e2e/invoice-modifiers` | 16 | yes (manager) |
-| Discounts and surcharges on Edit invoice | `004_e2e/invoice-modifiers` | 10 | yes (manager) |
-| Discounts and surcharges on a phone, on a paid or voided invoice, and by role | `004_e2e/invoice-modifiers` | 12 | yes (manager, viewer, account admin) |
+| Discounts and surcharges on a draft invoice (desktop) | `004_e2e/invoice-modifiers` | 7 | yes (manager) |
+| Refusals of discounts and surcharges (wording, the ten-line cap, a disabled Issue) | `004_e2e/invoice-modifiers` | 5 | yes (manager) |
+| Discounts and surcharges on Edit invoice | `004_e2e/invoice-modifiers` | 7 | yes (manager) |
+| Discounts and surcharges on a phone, and by role | `004_e2e/invoice-modifiers` | 8 | yes (manager, viewer, account admin) |
 
 Each sanity module has its `TEST_COVERAGE_PLAN.md` and `TEST_IMPLEMENTATION.md`.
 
@@ -89,3 +99,5 @@ Each sanity module has its `TEST_COVERAGE_PLAN.md` and `TEST_IMPLEMENTATION.md`.
 | 2026-12-13 | 329 | 0 | 2 | 331 | Contract 2026-12-13 (b): main contractor profiles (mastheads) on the Customers screen and the shared logo picker (12 sanity and 26 end-to-end tests); no existing Letterhead test asserted the old logo copy; only the 2 `@pending` skip.
 | 2026-12-13 | 353 | 0 | 13 | 366 | Contract 2026-12-13 (c) and (d): the masthead on the delivery order sheet, the paper, the phone line and for a viewer (6 sanity and 28 end-to-end tests), the seeded mastheads of the seven-year world (5 tests that run only there) and the masthead-not-on-this-computer state, reached by failing the directory pull of a browser of the test's own (6 end-to-end tests that run only in the seven-year world); the Main contractors empty-state test is skipped in the seven-year world. 13 skips: the 2 `@pending` placeholders and the 11 seven-year-world tests. |
 | 2026-12-15 | 387 | 18 | 13 | 418 | Contract 2026-12-14 (a): discounts and surcharges on a draft invoice and on Edit invoice, on a desktop and a phone, and by role (52 end-to-end tests, all passing on their own). The suite is not green against this application branch: 16, 18 and 18 failures in three full runs, all in older tests that submit a second order for an existing customer, plus the admin enrolment refusals that follow a timed-out test; the same tests pass alone. |
+| 2026-12-15 | 394 | 11 | 13 | 418 | The same 52 tests, after the application's fix for the first press of **Submit order**: none of those failures remained; 4 older tests timed out late in the run and 7 more failed with `ADMIN_EXISTS` after them; 1.3 hours. |
+| 2026-12-19 | 158 | 1 | 5 | 164 | Stage 1 (not a full run): the invoice-modifier tests right-sized from 52 to 27 against the testing pyramid, order-to-invoice, rebill-draft, snapshot-at-issue and all of `002_sanity`; 31.0 minutes. The one failure is a 30 second timeout of a customer-lock sanity test whose set-up is slower late in a run. The suite now lists 393 tests. |

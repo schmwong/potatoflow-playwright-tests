@@ -98,7 +98,6 @@ What a person does, grouped by domain. A task composes interactions and other ta
 | `tasks/invoices/IssueTheDraftInvoiceOf.ts` | IssueTheDraftInvoiceOf: from the first screen, open the customer's draft invoice and issue it, and wait for the issued invoice (Edit invoice is on it). |
 | `tasks/invoices/IssueTheInvoice.ts` | IssueTheInvoice: press Issue invoice. |
 | `tasks/invoices/MakeAnIssuedInvoice.ts` | MakeAnIssuedInvoice: make one delivery order for a customer of the test's own, issue its draft invoice, and stay on that issued invoice (`screen-invoice`, with Edit invoice). |
-| `tasks/invoices/MarkTheInvoicePaid.ts` | MarkTheInvoicePaid: mark the open issued invoice paid and confirm. |
 | `tasks/invoices/NoteTheInvoiceFigures.ts` | NoteTheInvoiceFigures: on an open invoice, remember its number (`invoice-number`) and the sum its total shows (`invoice-total` reads "Total" then the amount; only the amount, such as `$25.00`, is kept), to compare after an edit. |
 | `tasks/invoices/NoteTheInvoiceNumber.ts` | NoteTheInvoiceNumber: remember the number on a customer issued invoice card, to compare later. |
 | `tasks/invoices/OpenTheChangeCustomerDialog.ts` | OpenTheChangeCustomerDialog: on an open plain draft invoice, press Change customer and wait for its dialog (contract 5.5.5, 2026-12-13 (a)). |
@@ -329,4 +328,4 @@ Every selector lives here.
 | `ui/locators/timeline.ts` | Locators for the Classic scrubber, a keyboard slider since 2026-12-10 (contract 5.2d). |
 | `ui/removed-ids.ts` | Test ids and words the app no longer has, so no scenario can quietly depend on them again. |
 
-256 files.
+255 files.
