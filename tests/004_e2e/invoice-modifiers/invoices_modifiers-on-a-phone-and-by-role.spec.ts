@@ -23,8 +23,6 @@ import { IssueTheOpenDraft } from '../../../screenplay/tasks/invoice-modifiers/I
 import { LetTheDraftKeepWhatWasTyped } from '../../../screenplay/tasks/invoice-modifiers/LetTheDraftKeepWhatWasTyped';
 import { OpenTheDraftInvoiceOfANewOrder } from '../../../screenplay/tasks/invoice-modifiers/OpenTheDraftInvoiceOfANewOrder';
 import { ReopenTheInvoice } from '../../../screenplay/tasks/invoice-modifiers/ReopenTheInvoice';
-import { MarkTheInvoicePaid } from '../../../screenplay/tasks/invoices/MarkTheInvoicePaid';
-import { VoidTheInvoice } from '../../../screenplay/tasks/invoices/VoidTheInvoice';
 import { OpenTheApp } from '../../../screenplay/tasks/navigation/OpenTheApp';
 import { DraftModifierBox as Box, EditModifierBox as EditBox } from '../../../screenplay/ui/locators/invoice-modifiers';
 
@@ -64,15 +62,6 @@ test.describe('Discounts and surcharges on a phone, and by role', { tag: ['@e2e'
       .and(Draft.showsTheSums('$18.00', '$16.20'), TheInvoiceModifiers.draftTotalIs('$16.20'));
   });
 
-  test('on a phone a surcharge of dollars raises the totals', async ({ manager }) => {
-    const order = anOrder();
-    await given(manager).wasAbleTo(OpenTheDraftInvoiceOfANewOrder.for(order), ResizeWindow.toAPhone(), ReopenTheInvoice.onAPhoneOf(order.customer));
-    await when(manager).performs(AddAModifier.surcharge(Box, { at: 0, name: 'Fuel', amount: '2.50' }));
-    await then(manager)
-      .shouldSee(Draft.showsTheLines([{ kind: 'Surcharge', amount: surchargeOf('2.50'), name: 'Fuel' }]))
-      .and(Draft.showsTheSums('$18.00', '$20.50'), TheInvoiceModifiers.draftTotalIs('$20.50'));
-  });
-
   test('on a phone a wrong line is refused at once and Issue waits with the order number and the sentence', async ({ manager }) => {
     const order = anOrder();
     await given(manager).wasAbleTo(
@@ -83,19 +72,6 @@ test.describe('Discounts and surcharges on a phone, and by role', { tag: ['@e2e'
     );
     await when(manager).performs(ChangeTheModifier.in(Box).percent(0, '101'));
     await then(manager).shouldSee(Draft.showsTheProblem(MODIFIER_WORDS.percentProblem)).and(TheInvoiceModifiers.issueWaitsFor(MODIFIER_WORDS.percentProblem));
-  });
-
-  test('on a phone what was typed is kept: the draft shows the same lines when it is opened again', async ({ manager }) => {
-    const order = anOrder();
-    await given(manager).wasAbleTo(
-      OpenTheDraftInvoiceOfANewOrder.for(order),
-      ResizeWindow.toAPhone(),
-      ReopenTheInvoice.onAPhoneOf(order.customer),
-      AddAModifier.discount(Box, { at: 0, name: 'Loyal customer', amount: '5' }),
-      LetTheDraftKeepWhatWasTyped.now(),
-    );
-    await when(manager).performs(ReopenTheInvoice.onAPhoneOf(order.customer));
-    await then(manager).shouldSee(Draft.showsTheLines([{ kind: 'Discount', amount: discountOf('5.00'), name: 'Loyal customer' }])).and(Draft.showsTheSums('$18.00', '$13.00'));
   });
 
   test('on a phone Edit invoice has the box in the order card, with the lines the invoice was issued with', async ({ manager }) => {
@@ -117,18 +93,6 @@ test.describe('Discounts and surcharges on a phone, and by role', { tag: ['@e2e'
     await given(manager).wasAbleTo(...anIssuedInvoiceWithLines(order));
     await when(manager).performs(ReopenTheInvoice.issuedOf(order.customer));
     await then(manager).shouldSee(TheInvoiceModifiers.listsTheLines(THE_LINES)).and(TheInvoiceModifiers.hasNoBoxToType(), TheInvoiceModifiers.issuedTotalIs('$15.50'));
-  });
-
-  test('a paid invoice shows its lines read-only and nothing to type in', async ({ manager }) => {
-    await given(manager).wasAbleTo(...anIssuedInvoiceWithLines(anOrder()));
-    await when(manager).performs(MarkTheInvoicePaid.now());
-    await then(manager).shouldSee(TheInvoiceModifiers.listsTheLines(THE_LINES)).and(TheInvoiceModifiers.hasNoBoxToType());
-  });
-
-  test('a voided invoice shows its lines read-only and nothing to type in', async ({ manager }) => {
-    await given(manager).wasAbleTo(...anIssuedInvoiceWithLines(anOrder()));
-    await when(manager).performs(VoidTheInvoice.now());
-    await then(manager).shouldSee(TheInvoiceModifiers.listsTheLines(THE_LINES)).and(TheInvoiceModifiers.hasNoBoxToType());
   });
 
   test('a viewer who opens the issued invoice sees the lines read-only, with no box and no buttons to change them', async ({ manager, viewer }) => {

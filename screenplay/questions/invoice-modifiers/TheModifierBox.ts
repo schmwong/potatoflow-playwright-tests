@@ -82,31 +82,9 @@ export const TheModifierBox = {
         ),
       ),
 
-    /** There is room for another line: no limit sentence and both Add buttons are enabled. */
-    hasRoom: () =>
-      Observation.that('the box has room: no limit sentence and both Add buttons enabled', (actor) =>
-        actor.checks(
-          CheckElement.of(box.full, 'the limit').isAbsent(),
-          CheckElement.of(box.addDiscount, '+ Add a discount').isEnabled(),
-          CheckElement.of(box.addSurcharge, '+ Add a surcharge').isEnabled(),
-        ),
-      ),
-
-    /** The names the box gave the lines it was asked to add. */
-    namesTheLines: (names: string[]) =>
-      Observation.that(`the lines are named ${names.join(', ')}`, (actor) =>
-        actor.checks(...names.map((name, i) => CheckElement.of(box.name(i), `the name of line ${i + 1}`).hasValue(name))),
-      ),
-
     /** The name box of line `at` holds exactly this (the box keeps at most 60 characters). */
     keepsTheName: (at: number, name: string) =>
       Observation.that(`line ${at + 1} keeps the name as ${name.length} characters`, (actor) => actor.checks(CheckElement.of(box.name(at), 'the name').hasValue(name))),
-
-    /** Line `at` is an empty figure in the mode named (changing the mode empties the figure). */
-    hasAnEmptyFigure: (at: number, mode: string) =>
-      Observation.that(`line ${at + 1} is ${mode} with an empty figure`, (actor) =>
-        actor.checks(CheckElement.of(box.value(at), 'the figure').hasValue(''), CheckElement.of(box.mode(at), 'how much').hasValue(mode === MODIFIER_WORDS.percentMode ? 'percent' : 'amount')),
-      ),
 
     /** Line `at` holds this figure as typed, in the mode (the text of its select is "Amount ($)" or "Percent (%)"). */
     holdsTheFigure: (at: number, mode: 'amount' | 'percent', figure: string | RegExp) =>
@@ -114,14 +92,5 @@ export const TheModifierBox = {
         actor.checks(CheckElement.of(box.mode(at), 'how much').hasValue(mode), CheckElement.of(box.value(at), 'the figure').hasValue(figure)),
       ),
 
-    /** The box is drawn for this order: its region with the heading, and both Add buttons. */
-    isDrawn: () =>
-      Observation.that('the box is drawn with both Add buttons', (actor) =>
-        actor.checks(
-          CheckElement.of(box.section, 'the box').isShown(),
-          CheckElement.of(box.addDiscount, '+ Add a discount').isShown(),
-          CheckElement.of(box.addSurcharge, '+ Add a surcharge').isShown(),
-        ),
-      ),
   }),
 };

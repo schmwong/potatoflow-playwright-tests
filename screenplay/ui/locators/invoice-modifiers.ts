@@ -75,8 +75,6 @@ export const InvoiceModifierLocators = {
   readOnlyLines: byTestId('invoice-order-modifier'),
   /** The sentence on a viewer's invoice: "You can look at this invoice, but not change it.". */
   viewOnly: byTestId('invoice-view-only'),
-  /** The order card of a phone, which holds its own box (a desktop lists the orders in the inspector instead). */
-  orderCard: byTestId('invoice-order'),
   /** The box inside an order card: on a phone it is here and nowhere else. */
   sectionInOrderCard: ((page) => page.getByTestId('invoice-order').getByTestId('invoice-modifier-section')) as Target,
   /** The Add buttons, wherever the page puts them (they are none for a viewer or an invoice that is not a draft). */

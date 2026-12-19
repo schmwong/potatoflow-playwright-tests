@@ -16,10 +16,7 @@ export const MODIFIER_WORDS = {
   surcharge: 'Surcharge',
   discountsMoreThanItems: 'The discounts are more than the items. Please lower them.',
   percentProblem: 'Please check the percent of the discount. Type a number like 7.5, up to one hundred.',
-  amountProblem: 'Please check the amount of the discount. Type it like 5 or 5.50.',
-  surchargeAmountProblem: 'Please check the amount of the surcharge. Type it like 5 or 5.50.',
   discountNeedsAName: 'Give the discount a name.',
-  surchargeNeedsAName: 'Give the surcharge a name.',
 } as const;
 
 /** What a discount of this much comes to on screen: `discountOf('1.80')` is "−$1.80". */

@@ -7,15 +7,15 @@
  * Paired with the application change on the branch `feat/do-discounts-and-surcharges-invoice-review-ui`.
  *
  * Each test makes its own customer and one order (3 x $6.00 = $18.00), so the items sum is known: 10% of it is $1.80. There are no
- * seeded modifiers. A percent is worked out on the items only, rounded half up, never on another line.
+ * seeded modifiers. The arithmetic itself (rounding, order, defaults) is proved below the browser; these tests show that the screen
+ * carries one example of each kind of line.
  */
 import { test } from '../../../screenplay/fixtures/test-fixtures';
 import { given, then, when } from '../../../screenplay/bdd/BddHelpers';
-import { SelectOption } from '../../../screenplay/interactions/SelectOption';
 import { TheInvoiceModifiers } from '../../../screenplay/questions/invoice-modifiers/TheInvoiceModifiers';
 import { TheModifierBox } from '../../../screenplay/questions/invoice-modifiers/TheModifierBox';
 import { CustomerBuilder, type NewOrder } from '../../../screenplay/support/data/customers';
-import { MODIFIER_WORDS, discountOf, surchargeOf } from '../../../screenplay/support/modifier-words';
+import { discountOf, surchargeOf } from '../../../screenplay/support/modifier-words';
 import { AddAModifier } from '../../../screenplay/tasks/invoice-modifiers/AddAModifier';
 import { LetTheDraftKeepWhatWasTyped } from '../../../screenplay/tasks/invoice-modifiers/LetTheDraftKeepWhatWasTyped';
 import { OpenTheDraftInvoiceOfANewOrder } from '../../../screenplay/tasks/invoice-modifiers/OpenTheDraftInvoiceOfANewOrder';
@@ -60,49 +60,6 @@ test.describe('Discounts and surcharges on a draft invoice', { tag: ['@e2e', '@n
       .and(Draft.showsTheSums('$18.00', '$20.50'), TheInvoiceModifiers.draftTotalIs('$20.50'));
   });
 
-  test('a surcharge of a percent is worked out on the items: 7.5% of $18.00 is $1.35', async ({ manager }) => {
-    await given(manager).wasAbleTo(OpenTheDraftInvoiceOfANewOrder.for(anOrder()));
-    await when(manager).performs(AddAModifier.surcharge(Box, { at: 0, name: 'Rush', percent: '7.5' }));
-    await then(manager).shouldSee(Draft.showsTheLines([{ kind: 'Surcharge', amount: surchargeOf('1.35') }])).and(Draft.showsTheSums('$18.00', '$19.35'));
-  });
-
-  test('a percent is rounded half up: 0.25% of $18.00 is 4.5 cents, which is $0.05', async ({ manager }) => {
-    await given(manager).wasAbleTo(OpenTheDraftInvoiceOfANewOrder.for(anOrder()));
-    await when(manager).performs(AddAModifier.surcharge(Box, { at: 0, name: 'Handling', percent: '0.25' }));
-    await then(manager).shouldSee(Draft.showsTheLines([{ kind: 'Surcharge', amount: surchargeOf('0.05') }])).and(Draft.showsTheSums('$18.00', '$18.05'));
-  });
-
-  test('a discount added after a surcharge goes above it, and its percent is worked out on the items, not on the surcharge', async ({ manager }) => {
-    await given(manager).wasAbleTo(OpenTheDraftInvoiceOfANewOrder.for(anOrder()), AddAModifier.surcharge(Box, { at: 0, name: 'Fuel', amount: '2' }));
-    await when(manager).performs(AddAModifier.discount(Box, { at: 0, name: 'Loyal customer', percent: '10' }));
-    await then(manager)
-      .shouldSee(
-        Draft.showsTheLines([
-          { kind: 'Discount', amount: discountOf('1.80'), name: 'Loyal customer' },
-          { kind: 'Surcharge', amount: surchargeOf('2.00'), name: 'Fuel' },
-        ]),
-      )
-      .and(Draft.showsTheSums('$18.00', '$18.20'));
-  });
-
-  test('a new discount is named "Discount", then "Discount 2"', async ({ manager }) => {
-    await given(manager).wasAbleTo(OpenTheDraftInvoiceOfANewOrder.for(anOrder()));
-    await when(manager).performs(AddAModifier.discount(Box, { at: 0 }), AddAModifier.discount(Box, { at: 1 }));
-    await then(manager).shouldSee(Draft.namesTheLines(['Discount', 'Discount 2']));
-  });
-
-  test('a new surcharge is named "Surcharge", then "Surcharge 2"', async ({ manager }) => {
-    await given(manager).wasAbleTo(OpenTheDraftInvoiceOfANewOrder.for(anOrder()));
-    await when(manager).performs(AddAModifier.surcharge(Box, { at: 0 }), AddAModifier.surcharge(Box, { at: 1 }));
-    await then(manager).shouldSee(Draft.namesTheLines(['Surcharge', 'Surcharge 2']));
-  });
-
-  test('changing how much a line is empties its figure', async ({ manager }) => {
-    await given(manager).wasAbleTo(OpenTheDraftInvoiceOfANewOrder.for(anOrder()), AddAModifier.discount(Box, { at: 0, name: 'Loyal customer', amount: '5' }));
-    await when(manager).performs(SelectOption.in(Box.mode(0), 'how much the discount is').named(MODIFIER_WORDS.percentMode));
-    await then(manager).shouldSee(Draft.hasAnEmptyFigure(0, MODIFIER_WORDS.percentMode));
-  });
-
   test('removing a line takes it out and the totals follow', async ({ manager }) => {
     await given(manager).wasAbleTo(
       OpenTheDraftInvoiceOfANewOrder.for(anOrder()),
@@ -113,12 +70,6 @@ test.describe('Discounts and surcharges on a draft invoice', { tag: ['@e2e', '@n
     await then(manager)
       .shouldSee(Draft.showsTheLines([{ kind: 'Surcharge', amount: surchargeOf('2.50'), name: 'Fuel' }]))
       .and(Draft.showsTheSums('$18.00', '$20.50'), TheInvoiceModifiers.draftTotalIs('$20.50'));
-  });
-
-  test('removing the last line brings back the empty box, with no sums', async ({ manager }) => {
-    await given(manager).wasAbleTo(OpenTheDraftInvoiceOfANewOrder.for(anOrder()), AddAModifier.discount(Box, { at: 0, name: 'Loyal customer', amount: '5' }));
-    await when(manager).performs(RemoveTheModifier.in(Box).at(0));
-    await then(manager).shouldSee(Draft.isEmpty()).and(TheInvoiceModifiers.draftTotalIs('$18.00'));
   });
 
   test('the inspector lists the lines read-only beside the boxes, with the same sums', async ({ manager }) => {

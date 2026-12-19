@@ -45,9 +45,6 @@ export const TheInvoiceModifiers = {
       actor.checks(CheckElement.of(M.readOnlyLines, 'the read-only lines').hasCount(lines.length), CheckText.of(M.readOnlyLines, 'the read-only lines').inThisOrder(lines)),
     ),
 
-  /** No read-only line is listed. */
-  listsNoLines: () => Observation.that('no read-only line is listed', (actor) => actor.checks(CheckElement.of(M.readOnlyLines, 'the read-only lines').isAbsent())),
-
   /** No box, no Add button and no box to type in: what a viewer and an invoice that is not a draft show. */
   hasNoBoxToType: () =>
     Observation.that('there is no box of discounts and surcharges, no Add button and nothing to type in', (actor) =>

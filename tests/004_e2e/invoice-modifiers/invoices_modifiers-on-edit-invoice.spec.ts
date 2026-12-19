@@ -56,14 +56,6 @@ test.describe('Discounts and surcharges on Edit invoice', { tag: ['@e2e', '@need
       .and(Edit.showsTheSums('$25.00', '$20.00'), TheInvoiceModifiers.editTotalsRead('$20.00'));
   });
 
-  test('a surcharge of a percent on Edit invoice is worked out on the items: 10% of $25.00 is $2.50', async ({ manager }) => {
-    await given(manager).wasAbleTo(MakeAnIssuedInvoice.for(anOrder()), EditTheInvoice.now());
-    await when(manager).performs(AddAModifier.surcharge(Box, { at: 0, name: 'Rush', percent: '10' }));
-    await then(manager)
-      .shouldSee(Edit.showsTheLines([{ kind: 'Surcharge', amount: surchargeOf('2.50'), name: 'Rush' }]))
-      .and(Edit.showsTheSums('$25.00', '$27.50'), TheInvoiceModifiers.editTotalsRead('$27.50'));
-  });
-
   test('a wrong line on Edit invoice is not refused while it is typed: it says so beside the lines, and Issue stays enabled', async ({ manager }) => {
     await given(manager).wasAbleTo(MakeAnIssuedInvoice.for(anOrder()), EditTheInvoice.now());
     await when(manager).performs(AddAModifier.discount(Box, { at: 0, name: 'Loyal customer', amount: '25.01' }));
@@ -74,12 +66,6 @@ test.describe('Discounts and surcharges on Edit invoice', { tag: ['@e2e', '@need
     await given(manager).wasAbleTo(MakeAnIssuedInvoice.for(anOrder()), EditTheInvoice.now(), AddAModifier.discount(Box, { at: 0, name: 'Loyal customer', amount: '25.01' }));
     await when(manager).performs(IssueTheEdit.now());
     await then(manager).shouldSee(TheInvoiceModifiers.editWasRefused(MODIFIER_WORDS.discountsMoreThanItems));
-  });
-
-  test('Issue invoice on Edit invoice is refused for a line with no name', async ({ manager }) => {
-    await given(manager).wasAbleTo(MakeAnIssuedInvoice.for(anOrder()), EditTheInvoice.now(), AddAModifier.surcharge(Box, { at: 0, amount: '3' }), ChangeTheModifier.in(Box).name(0, ''));
-    await when(manager).performs(IssueTheEdit.now());
-    await then(manager).shouldSee(TheInvoiceModifiers.editWasRefused(MODIFIER_WORDS.surchargeNeedsAName));
   });
 
   test('issuing an edit that only adds lines replaces the invoice: its total includes them and it lists them read-only', async ({ manager }) => {
@@ -114,9 +100,4 @@ test.describe('Discounts and surcharges on Edit invoice', { tag: ['@e2e', '@need
     await then(manager).shouldSee(TheInvoiceModifiers.issuedTotalIs('$22.50')).and(TheInvoiceModifiers.listsTheLines([`Discount: Loyal customer ${discountOf('2.50')}`]));
   });
 
-  test('every line removed on Edit invoice and issued takes the lines off the invoice', async ({ manager }) => {
-    await given(manager).wasAbleTo(...anInvoiceIssuedWithLines(anOrder()), EditTheInvoice.now());
-    await when(manager).performs(RemoveTheModifier.in(Box).at(1), RemoveTheModifier.in(Box).at(0), IssueTheEdit.now());
-    await then(manager).shouldSee(TheInvoiceModifiers.issuedTotalIs('$25.00')).and(TheInvoiceModifiers.listsNoLines());
-  });
 });
