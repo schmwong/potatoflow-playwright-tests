@@ -1,35 +1,32 @@
 # Test inventory
 
-**Last updated:** 2026-12-19  **Tests listed:** 393 (smoke 10, sanity 122, integration 141, e2e 120) and 19 unit specs.
+**Last updated:** 2026-12-23  **Tests listed:** 393 (smoke 10, sanity 122, integration 141, e2e 120) and 19 unit specs.
 
-**Last full run:** 2026-12-15, through the harness against the paired application branch `feat/do-discounts-and-surcharges-invoice-review-ui` after its fix
-for the first press of **Submit order**, contract 2026-12-14 (a), 418 tests (before the 2026-12-19 trim): 394 passed, 11 failed, 13 skipped, 1.3 hours
-(the previous application branch took 35 minutes for 366 tests). No `Submit order` failure remained. Four older tests timed out waiting for an order card,
-a group or a draft count late in the run, and seven `snapshot-at-issue` tests then failed with `ADMIN_EXISTS`, which follows a timeout; the same tests pass alone.
+**Last full run (the gate):** 2026-12-23, through the harness with one worker against the paired application branch `feat/do-discounts-and-surcharges-invoice-review-ui`,
+contract 2026-12-19 (a): 377 passed, 3 failed, 13 skipped (393 tests), **55.2 minutes**. The 3 failures are the last three tests of the customer-lock sanity spec, each a
+30 second timeout; the same spec alone passes. Nothing else failed: the 27 invoice-modifier tests and the three specs that failed in earlier runs all passed, with no `ADMIN_EXISTS` refusal.
+The host was not quiet (Edge and Chrome open; 0.49 GB of 15.5 GB free before the run): during the run host CPU averaged 29% (62% in the five minutes in which the customer-lock tests ran),
+free memory averaged 1.3 GB and fell to 232 MB at the lowest, and disk bursts reached 304 MB/s. Earlier full runs on this branch: 394 passed, 11 failed in 1.3 hours (2026-12-15, 418 tests, before the invoice-modifier tests were cut to 27);
+the previous application branch took 35 minutes for 366 tests (2026-12-13).
 
-**Stage 1 run:** 2026-12-19, same application branch, after the 52 invoice-modifier tests were right-sized to 27 against the testing pyramid
-(`docs/contract/testing-pyramid.md`): the 27 modifier tests, order-to-invoice, rebill-draft, snapshot-at-issue and all of `002_sanity` (164 tests):
-158 passed, 1 failed, 5 skipped, 31.0 minutes. The one failure is a sanity test of the customer lock (`the lock lets go when the order is moved to the
-customer's other draft invoice`) that ran into its 30 second timeout. The host had about 1.6 GB of 15.5 GB of memory free when the run began.
-The same spec alone passes in 2.4 minutes, each test taking 9 to 13 seconds; after the three sanity specs that come before it the same tests take 19 to 25
-seconds, so the time of a test's set-up (making its orders through the screens) grows with the number of orders already in the run's world.
-That is the likely reason the full run takes about two and a half times as long as it did on 2026-12-13, and it is reported to the user as a finding
-for the application session. No full-suite gate run was made after the trim: Stage 1 was not green.
+**What the probe of 2026-12-23 found:** nothing is carried between tests at the page layer; the page's own costs are small (about 0.8 s of an 11 s iteration, layout and style at most about 60 ms a tick); the order-save step does not grow with the world.
+Wait time grows by about 0.3 s per added three orders in app open, customer type-ahead and list render, off the page's main thread (reported to the application session), and by about 0.5 s per percentage point of host CPU.
+The set-up of a customer-lock test (three orders through the screens) is 9 to 13 s alone and 20 to 44 s on a busy host, against a 30 s limit.
 
 The signed-in browser tests run on browsers signed in through the run's enrolment helper. The 13 skips are the 2 `@pending` placeholders (not written yet) and 11 tests that run only in the seven-year world (`npm run e2e:serve:uat`; they check the seeded mastheads and the missing-masthead state, and are skipped in the small world, which has none). A skip is never counted as a pass.
 
 ## Summary by tier
 
-The counts of passed, skipped and failed are those of the last full run (2026-12-15, 418 tests, before the trim); the E2E row has 25 fewer tests now.
+Counts of the gate run of 2026-12-23 (393 tests, 55.2 minutes).
 
 | Tier | Folder | HTTP (no browser) | Browser | Passed | Skipped | Failed |
 |------|--------|-------------------|---------|--------|---------|--------|
 | Unit | `tests/000_unit_test/` | 0 | 0 (no server) | 19 | 0 | 0 |
 | Smoke | `tests/001_smoke/` | 1 | 9 | 10 | 0 | 0 |
 | Sanity | `tests/002_sanity/` | 42 | 80 | 114 | 5 | 3 |
-| Integration | `tests/003_integration/` | 102 | 39 | 138 | 2 | 1 |
-| E2E | `tests/004_e2e/` | 0 | 145 | 125 | 6 | 14 |
-| **Total (server runs)** | | **145** | **273** | **387** | **13** | **18** |
+| Integration | `tests/003_integration/` | 102 | 39 | 139 | 2 | 0 |
+| E2E | `tests/004_e2e/` | 0 | 120 | 114 | 6 | 0 |
+| **Total (server runs)** | | **145** | **248** | **377** | **13** | **3** |
 
 Browser smoke: 5 fresh-browser tests and 4 signed-in tests.
 
@@ -101,3 +98,4 @@ Each sanity module has its `TEST_COVERAGE_PLAN.md` and `TEST_IMPLEMENTATION.md`.
 | 2026-12-15 | 387 | 18 | 13 | 418 | Contract 2026-12-14 (a): discounts and surcharges on a draft invoice and on Edit invoice, on a desktop and a phone, and by role (52 end-to-end tests, all passing on their own). The suite is not green against this application branch: 16, 18 and 18 failures in three full runs, all in older tests that submit a second order for an existing customer, plus the admin enrolment refusals that follow a timed-out test; the same tests pass alone. |
 | 2026-12-15 | 394 | 11 | 13 | 418 | The same 52 tests, after the application's fix for the first press of **Submit order**: none of those failures remained; 4 older tests timed out late in the run and 7 more failed with `ADMIN_EXISTS` after them; 1.3 hours. |
 | 2026-12-19 | 158 | 1 | 5 | 164 | Stage 1 (not a full run): the invoice-modifier tests right-sized from 52 to 27 against the testing pyramid, order-to-invoice, rebill-draft, snapshot-at-issue and all of `002_sanity`; 31.0 minutes. The one failure is a 30 second timeout of a customer-lock sanity test whose set-up is slower late in a run. The suite now lists 393 tests. |
+| 2026-12-23 | 377 | 3 | 13 | 393 | The gate: one worker, 55.2 minutes, host not quiet. Contract 2026-12-19 (a); the 27 right-sized invoice-modifier tests all pass. The 3 failures are 30 second timeouts of the last three customer-lock sanity tests; nothing else failed. |
