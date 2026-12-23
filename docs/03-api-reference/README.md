@@ -79,6 +79,16 @@ What a person does, grouped by domain. A task composes interactions and other ta
 | `tasks/customers/SortTheCustomers.ts` | SortTheCustomers: press A → Z or Z → A above the Customers list. |
 | `tasks/enrolment/BringTheDirectoryBack.ts` | Let the directory pull through again on a browser that was made to fail it, then open the app again and wait for the sync line to read "Up to date" (contract, seed section: "A browser that has not received a masthead", "Getting out of the state"). |
 | `tasks/enrolment/EnrolDevice.ts` | EnrolDevice: sign a fresh browser context in as a seeded person, the real way, with the run's enrolment helper playing the person who approves (contract section 3, "Signing a browser in"). |
+| `tasks/invoice-modifiers/AddAModifier.ts` | AddAModifier: press "+ Add a discount" or "+ Add a surcharge" in an order's box, and type the new line. |
+| `tasks/invoice-modifiers/ChangeTheModifier.ts` | ChangeTheModifier: change one line of an order's box: its name, or its figure as dollars or as a percent. |
+| `tasks/invoice-modifiers/EditTheInvoiceOnAPhone.ts` | EditTheInvoiceOnAPhone: on an issued invoice opened on a phone, press Edit invoice and wait for the box of discounts and surcharges in the first order's card. |
+| `tasks/invoice-modifiers/FillTheBoxWithLines.ts` | FillTheBoxWithLines: add surcharges one after another until an order's box has this many lines. |
+| `tasks/invoice-modifiers/IssueTheEdit.ts` | IssueTheEdit: on Edit invoice press Issue invoice (it writes what was typed first). |
+| `tasks/invoice-modifiers/IssueTheOpenDraft.ts` | IssueTheOpenDraft: on the open draft invoice press Issue invoice (it writes what was typed in the boxes first) and wait for the issued invoice, with Edit invoice on it. |
+| `tasks/invoice-modifiers/LetTheDraftKeepWhatWasTyped.ts` | LetTheDraftKeepWhatWasTyped: wait out the short pause after which a draft invoice keeps what was typed in the boxes. |
+| `tasks/invoice-modifiers/OpenTheDraftInvoiceOfANewOrder.ts` | OpenTheDraftInvoiceOfANewOrder: make one delivery order for a customer of the test's own and open the draft invoice it is on, ready for the boxes of discounts and surcharges. |
+| `tasks/invoice-modifiers/RemoveTheModifier.ts` | RemoveTheModifier: press the round "−" beside a line of an order's box. |
+| `tasks/invoice-modifiers/ReopenTheInvoice.ts` | ReopenTheInvoice: open the app afresh (a reload) and open the customer's draft or issued invoice from the list. |
 | `tasks/invoices/AddTheCustomerForTheDraft.ts` | AddTheCustomerForTheDraft: in the Change customer dialog, type a name, press Add New Customer, fill the phone and address in the dialog that opens and add the customer. |
 | `tasks/invoices/CancelTheEdit.ts` | CancelTheEdit: on the invoice edit screen, press Cancel Edit in the panel and wait for the invoice in view mode (contract 5.5.7: the invoice and its orders are untouched). |
 | `tasks/invoices/ChangeTheQuantity.ts` | ChangeTheQuantity: on the invoice edit screen, type a new quantity into one item of one order on the paper (`invoice-edit-quantity-<i>` inside the `n`-th `invoice-edit-order`). |
@@ -222,6 +232,8 @@ What a person sees. Self-validating; they compose checks.
 | `questions/customers/TheNewCustomerDialog.ts` | TheNewCustomerDialog: Questions about the Add New Customer dialog: its words, its refusals, and the two warnings about a customer that is already there (contract 5.2f, 2026-12-11 (f)). |
 | `questions/customers/TheOrderSheetCustomer.ts` | TheOrderSheetCustomer: Questions about Billed To on an order sheet and Edit Customer Details under it (contract 5.2e, 2026-12-11 (e)). |
 | `questions/enrolment/SetupCode.ts` | SetupCode: the two-digit number the set-up screen shows while a pairing window is open. |
+| `questions/invoice-modifiers/TheInvoiceModifiers.ts` | TheInvoiceModifiers: Questions about what an invoice screen does with the discounts and surcharges: the totals that include them, the Issue button that waits for a problem, the lines read-only, and who gets no box (contract 5.2k, 2026-12-14 (a)). |
+| `questions/invoice-modifiers/TheModifierBox.ts` | TheModifierBox: Questions about the box of discounts and surcharges under an order, on a draft invoice or on Edit invoice (contract 5.2k, 2026-12-14 (a)): its lines, what each comes to, the sums under them, the problem sentence and the limit. |
 | `questions/invoices/TheDraftInvoice.ts` | TheDraftInvoice: Questions about an open plain draft invoice and its Change customer dialog: who it is billed to, the orders and total on it, and what the dialog says before and after (contract 5.5.5, 2026-12-13 (a)). |
 | `questions/invoices/TheInvoiceEdit.ts` | TheInvoiceEdit: what changing an issued invoice on a desktop shows (`screen-invoice-edit`), and the invoice it leaves behind (contract 5.5.1, 5.5.7 and changelog 2026-12-11 (d)). |
 | `questions/invoices/TheInvoices.ts` | TheInvoices: Questions about the invoice list and an open invoice: where each invoice sits, that a number never changes, and that a note does not repeat its badge (contract 2026-12-09 (a), 2026-12-10 (d)). |
@@ -292,6 +304,7 @@ Test data builders and the keys an actor remembers under.
 | `support/data/pictures.ts` | Test data: small pictures made in memory for the logo picker (contract 5.2i), so no picture file is kept in the repository. |
 | `support/data/requests.ts` | Test data for the HTTP specs: request numbers, display names nobody else uses, and the lists of routes by who may call them. |
 | `support/memory.ts` | The keys an actor remembers things under, in one place so a typo cannot hide. |
+| `support/modifier-words.ts` | The words of the discounts and surcharges (contract 5.2k, 2026-12-14 (a)), written once. |
 | `support/words.ts` | Small helpers for matching the words a screen shows. |
 
 ## Locators and removed ids
@@ -303,6 +316,7 @@ Every selector lives here.
 | `ui/locators/byTestId.ts` | Builds a Target from a `data-testid`. |
 | `ui/locators/customers.ts` | Locators for the Customers screen and the Edit Customer Details form (contract 5.2e, 2026-12-11 (e)). |
 | `ui/locators/enrolment.ts` | Locators for signing a browser in: the set-up screen, the picker and the screen a person lands on. |
+| `ui/locators/invoice-modifiers.ts` | Locators of the discounts and surcharges of an invoice (contract 5.2k, 2026-12-14 (a)): the box under each order of a draft invoice (`invoice-modifier-*`), the same box on Edit invoice (`invoice-edit-modifier-*`), the lines read-only (`invoice-order-modifier`) and the refusals beside Issue. |
 | `ui/locators/invoices.ts` | Locators for the invoice list and an invoice screen (contract 5.5.5, 5.5.6). |
 | `ui/locators/logo-picker.ts` | Locators for the shared logo picker (contract 5.2i, 2026-12-13 (b)): one set of ids per prefix, in the Letterhead editor (`letterhead`) and in the masthead form (`masthead-form`). |
 | `ui/locators/masthead.ts` | Locators for main contractor profiles, which people call mastheads (contract 5.2i, 2026-12-13 (b)): the Customers filter and the Masthead tag, the Masthead part of a customer's page, the choice, the form, and the tag in the Billed To list. |
@@ -314,4 +328,4 @@ Every selector lives here.
 | `ui/locators/timeline.ts` | Locators for the Classic scrubber, a keyboard slider since 2026-12-10 (contract 5.2d). |
 | `ui/removed-ids.ts` | Test ids and words the app no longer has, so no scenario can quietly depend on them again. |
 
-241 files.
+255 files.
