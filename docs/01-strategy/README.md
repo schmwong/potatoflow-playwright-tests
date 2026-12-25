@@ -54,6 +54,10 @@ rule each) than integration tests, more integration tests than e2e journeys; a f
 journeys. A test that fails in a full run and passes alone is a defect to reproduce low down, not to retry. The inventory records the
 counts per tier and the suite time with every paired pull request.
 
+## The pull-request gate
+
+How the gate is started, the four inputs of this repository's `app-gate` workflow and the one status it reports (`playwright/e2e`, counts only) are written in `docs/contract/pr-gate.md` (Accepted 2026-12-25; the workflows are not written yet). In short: a pull request is gated on the smoke tier plus the specs the matched branch adds or changes, never the full suite; the tests come from the branch with the same name as the application branch, otherwise `main`; only standard `ubuntu-latest` runners are used; and the status stays advisory until the gate has run green on `main`.
+
 ## The tiers
 
 Tests sit in folders by maturity, and each carries exactly one tier tag.
