@@ -1,41 +1,58 @@
-# The pull-request gate: inputs and the status it reports
+# The pull-request gate: inputs and the result it gives
 
-Status: **Accepted (owner, 2026-12-25) for the flow below; the workflows are not written yet.** They are written once the application repository can build the light test package.
+Status: **Accepted (owner, 2026-12-25) for the flow below; the `app-gate` workflow is in `.github/workflows/app-gate.yml` (contract 2026-12-25 (d)).** It can run once the application repository can build the light test package and the two repository secrets named below are set.
 
 ## Flow
 
 ```
-an application pull request asks for the gate -> the application repository's gate workflow (short, never waits)
+an application pull request asks for the gate -> the application repository's gate workflow (short, never waits for the tests)
     1. builds a light test package, once for this gate run (not the release package; built on demand, never for a push that does not ask)
     2. sets the commit status `playwright/e2e` to pending on the PR head
-    3. dispatches the Playwright repository's `app-gate` workflow (default branch) with the inputs below
-    4. exits
--> `app-gate` (this repository, `workflow_dispatch` only, standard public runner)
+    3. dispatches this repository's `app-gate` workflow (default branch) with the inputs below
+    4. polls the `app-gate` run until it is finished, reads its result, and posts the final `playwright/e2e` status itself
+-> `app-gate` (this repository, `workflow_dispatch` only, standard public `ubuntu-latest` runner)
     1. chooses the tests: the Playwright branch with the same name as the app branch if it exists, otherwise main
-    2. fetches the packaged app of the given application build run (read-only token; never committed, never uploaded as an artifact)
-    3. starts a fresh isolated test server from it (see `test-server-and-seed.md`) and runs the **PR tiers**: the smoke tier and the specs that the matched Playwright branch adds or changes (sanity and integration); the full suite is not part of the PR gate
-    4. posts the final status to the app commit, `if: always()` so a crash reports `error`
+    2. downloads the light test package of the given application build run (read-only token; never committed, never uploaded as an artifact, never printed)
+    3. starts a fresh isolated test server from it, the run of `e2e-contract.md` section 1, and runs the **PR tiers**: the smoke tier and the specs that the matched Playwright branch adds or changes (sanity, integration and e2e); the full suite is not part of the PR gate
+    4. ends with a pass or a fail and one line of counts in its log
 ```
 
 The workflow always runs from this repository's default branch, so an app pull request cannot change the tests that gate it.
 
+**Poll-only.** This repository never writes to the application repository: it holds no token that can post a status or change anything there. The only secret it holds for the gate is a read-only one, used to download the package. The application repository's pipeline finds the run by its title and reads the result.
+
 ## Inputs of `app-gate`
+
+Declare exactly these inputs; the dispatch is refused if it sends one that is not listed. All of them are shown on the public run page, so none may carry anything private: no pull request number, no title, no URL.
 
 | Input | Meaning |
 |---|---|
-| `sha` | The commit the status is posted on |
-| `pr` | The pull request number (for the run's title only) |
+| `gate_id` | One id for this gate run, made by the application pipeline (letters, digits, `.`, `_`, `-`; at most 64). It is the run's title, `gate <gate_id>`, and how the pipeline finds the run again |
 | `branch` | The app branch name, used to choose the test branch |
-| `run_id` | The application build run that made the package |
+| `sha` | The app commit the gate is for, a label only: this repository does nothing with it |
+| `run_id` | The application build run that made the light test package (digits) |
 
-## The status
+## What the workflow needs
 
-| Field | Value |
+| Need | Detail |
 |---|---|
-| Context | `playwright/e2e` |
-| States | `pending`, `success`, `failure`, `error` (`error` means the run itself broke, for example a crash or a failed download, not a failing test) |
-| Description | Counts only, for example `42 passed, 0 failed`. Never test names that quote app internals, never response bodies, never server output |
-| Target link | None |
+| Secret `APP_REPO_TOKEN` | Read-only access to the application repository's build runs, used only by the download step. Never printed |
+| Secret `APP_REPO` | The application repository's `owner/name`. It is a secret only so that the name is not written in this public repository |
+| The package | An artifact named `test-package` on the build run `run_id`. Its root answers to the run command of `e2e-contract.md` section 1 (`npm run e2e:serve -- <test command>`) with no `npm ci` or build step on this side: the package is installed and built when it is made |
+| Runner | `ubuntu-latest` only. Node 24 on the runner (the application's version); the tests themselves need Node 20 or newer |
+| Settings | Workflow permissions stay `read`; full-length commit SHAs are required for every action the workflow uses (`sha_pinning_required`) |
+
+## The result
+
+The application pipeline reads the outcome of the finished run, and its counts line:
+
+| Run | Result it posts as `playwright/e2e` |
+|---|---|
+| Succeeded | `success` |
+| The step `Run the tests` failed | `failure` |
+| Any other step failed, the run was cancelled or timed out, or no run with the `gate_id` appeared | `error`. `error` means the run itself broke, for example a failed download or a server that did not start, not a failing test |
+
+The counts are one line at the end of the run's log: `gate counts: passed=<n> failed=<n> skipped=<n> flaky=<n>` (zeros when the run did not get as far as running tests). Status description: counts only, for example `42 passed, 0 failed`. Never test names that quote app internals, never response bodies, never server output. Target link: none. All other output of the tests, the server and the downloads is written to files on the runner and never printed; no trace, video, screenshot, report or package is uploaded.
 
 On GitHub Free the status is **advisory**: nothing blocks the merge button.
 
@@ -47,6 +64,7 @@ development sign-in, so it needs a different way to sign in and a different way 
 
 ## Other gate rules (Accepted 2026-12-25)
 
-- **Same-named branches.** A Playwright pull request is gated against the app branch with the same name, or app `main` if there is none; after each merge to `main` in either repository, Playwright `main` runs against app `main` (counts only). The workflows run only on `workflow_dispatch`; how a Playwright pull request starts its run is still open.
+- **Same-named branches.** A Playwright pull request is gated against the app branch with the same name, or app `main` if there is none; after each merge to `main` in either repository, Playwright `main` runs against app `main` (counts only). The workflow runs only on `workflow_dispatch`, never on `pull_request` or `pull_request_target`; how a Playwright pull request starts its run is still open.
 - **Runners and results.** Standard `ubuntu-latest` runners only; results go to a private repository, run folders older than about 90 days are deleted by a scheduled job, and public logs carry counts only.
 - **The required status.** The status stays advisory; it is made required only after the gate workflow has run green on `main`.
+- **What the PR tiers do not see.** A change to the shared test code (the Screenplay kit) runs the smoke tier and only the specs that changed; the full suite is what proves such a change, and it is not part of this gate.

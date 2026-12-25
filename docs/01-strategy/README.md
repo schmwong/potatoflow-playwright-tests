@@ -56,7 +56,7 @@ counts per tier and the suite time with every paired pull request.
 
 ## The pull-request gate
 
-How the gate is started, the four inputs of this repository's `app-gate` workflow and the one status it reports (`playwright/e2e`, counts only) are written in `docs/contract/pr-gate.md` (Accepted 2026-12-25; the workflows are not written yet). In short: a pull request is gated on the smoke tier plus the specs the matched branch adds or changes, never the full suite; the tests come from the branch with the same name as the application branch, otherwise `main`; only standard `ubuntu-latest` runners are used; and the status stays advisory until the gate has run green on `main`.
+How the gate is started, the inputs of this repository's `app-gate` workflow (`.github/workflows/app-gate.yml`) and how the application repository reads its result and posts the one status (`playwright/e2e`, counts only) are written in `docs/contract/pr-gate.md` (Accepted 2026-12-25; poll-only since 2026-12-25 (d)). In short: a pull request is gated on the smoke tier plus the specs the matched branch adds or changes, never the full suite; the tests come from the branch with the same name as the application branch, otherwise `main`; only standard `ubuntu-latest` runners are used; and the status stays advisory until the gate has run green on `main`.
 
 ## The tiers
 
