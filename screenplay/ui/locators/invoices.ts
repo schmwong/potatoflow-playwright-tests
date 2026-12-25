@@ -25,6 +25,21 @@ export const invoiceCardsBilledTo =
     return state ? cards.and(page.locator(`[data-stage="${state}"]`)) : cards;
   };
 
+/**
+ * Every invoice card in one state that holds at least `orders` orders (from 1 to 9: "4 orders", or "1 order", on its second line) and is
+ * billed to one of these customers, in the order of the list (drafts first, then the newest). A test that wants the invoices the seven-year
+ * world made passes the seeded customers' names, so an invoice that a test of the same run made for a customer of its own is never one.
+ */
+export const invoiceCardsWithOrders =
+  (state: InvoiceState, orders: number, billedTo: string[]): Target =>
+  (page) => {
+    const anyOf = billedTo.map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+    return page
+      .locator(`[data-testid="invoices-item"][data-stage="${state}"]`)
+      .filter({ has: page.getByTestId('invoices-party').filter({ hasText: new RegExp(anyOf) }) })
+      .filter({ hasText: new RegExp(`(?:^|[^\\d])(?:[${orders}-9]|\\d{2,}) orders?`) });
+  };
+
 /** The headline of an invoice card: its number, or "Draft invoice". */
 export const invoiceTitleOf =
   (card: Target): Target =>

@@ -80,3 +80,8 @@ export function customerOfMasthead(masthead: SeededMasthead, n: number): string 
   if (!customer) throw new Error(`The seeded masthead ${masthead.label} has ${masthead.customers.length} customer(s), not ${n + 1}.`);
   return customer.name;
 }
+
+/** The names of the customers the seed made (`parties`), as the invoice cards read them. A test of the same run makes customers of its own. */
+export function seededCustomerNames(): string[] {
+  return readSeedSummary().parties.map((party) => party.name);
+}
