@@ -1,6 +1,6 @@
 # PotatoFlow end-to-end contract
 
-**Contract version 2026-12-19 (a)** (see the changelog at the end). Black-box interface only: how a run is started, what is seeded, the HTTP routes tests may call, and the screens, test ids and
+**Contract version 2026-12-25 (a)** (see the changelog at the end). Black-box interface only: how a run is started, what is seeded, the HTTP routes tests may call, and the screens, test ids and
 visible states a browser test can drive. It holds no source, schema, secrets or private design detail. If a test needs something that is not here, say so and ask
 the user to have it added; do not look for it elsewhere.
 
@@ -929,7 +929,7 @@ On the invoice review (not on Edit invoice) `invoice-modifier-saved` (`role="sta
 
 **Issue is refused while there is a problem.** On a draft the Issue button `invoice-issue` is disabled and `invoice-issue-blocked` says "DO-000012: <the sentence>" (the order number in front). On Edit invoice the Issue button stays enabled and pressing it shows `invoice-edit-problem` with "DO-000012: <the sentence>" and sends nothing. Pressing Issue first writes what was typed (no wait is needed in a test).
 
-**Totals.** `invoice-total` (draft, and issued) and `invoice-edit-total` and `invoice-edit-order-total` include the lines: items, less the discounts, plus the surcharges. The order total in the inspector's list (`invoice-order`) and on the phone card is the order's total with them. **Not yet changed (a later change): the paper and the PDF (`invoice-paper`, its total, `invoice-edit`'s paper) still show items only, and the History does not yet say what a modifier change was.**
+**Totals.** `invoice-total` (draft, and issued) and `invoice-edit-total` and `invoice-edit-order-total` include the lines: items, less the discounts, plus the surcharges. The order total in the inspector's list (`invoice-order`) and on the phone card is the order's total with them. **Since 2026-12-25 (a) (section 5.2l) the paper and the PDF (`invoice-paper`, its total, and the paper of Edit invoice) show the same lines and the same total, and the History says what a change of these lines was.**
 
 **Read-only lines.** For a viewer, and for an invoice that is not a draft, each order shows one `invoice-order-modifier` line for each discount or surcharge: "Discount: Loyal customer −$1.80" or "Surcharge: Fuel $2.50" (inside `invoice-order`, in the inspector on a desktop and on the card on a phone). On a desktop the inspector's list shows them for every invoice, a manager's draft included (beside the boxes).
 
@@ -937,9 +937,38 @@ On the invoice review (not on Edit invoice) `invoice-modifier-saved` (`role="sta
 
 **Roles.** `manager`: the boxes. `viewer`: the read-only lines. `account_admin`: no invoices (unchanged).
 
-**Seeds.** None new (the seven-year world gets invoices with modifiers in a later change). A test makes its own: add a draft, press "+ Add a discount", type a name and a figure.
+**Seeds.** The small fixed world has none; a test makes its own: add a draft, press "+ Add a discount", type a name and a figure. The seven-year UAT world (`E2E_SEED_WORLD=uat`) has some since 2026-12-25 (a) (section 5.2l).
 
 **Existing selectors:** none removed or renamed; `invoice-issue`, `invoice-issue-blocked`, `invoice-edit-problem`, `invoice-total`, `invoice-edit-total` and `invoice-edit-order-total` keep their ids (their figures now include the lines).
+
+### 5.2l Discounts and surcharges on the invoice paper and the PDF, in History, and in the UAT world (2026-12-25 (a))
+
+Additive: no existing id or word changes. **One thing existing tests may meet:** an invoice paper whose orders carry discounts or surcharges now has extra rows and a different total than before 2026-12-25 (a) (it used to show items only). A test that compared `invoice-paper-total`, or the rows of `invoice-paper-order`, with the **items only** of an order that has these lines must now expect the lines and the total shown on the screen. A test of an order with no such lines sees no change.
+
+**The paper.** `invoice-paper` (everywhere it is drawn: the invoice screen, Edit invoice, the print page) draws, inside each `invoice-paper-order` table, **directly under that order's item rows**, one row for each discount or surcharge **whose worked-out amount is above $0.00**: discounts first, then surcharges, each group in the order the lines were added. The PDF is the browser's print dialog of the same paper, so it holds the same rows.
+
+| Id | What it is |
+|---|---|
+| `invoice-paper-modifier` | One row. Attribute `data-kind` is `discount` or `surcharge` |
+| `invoice-paper-modifier-label` | The name as typed (spaces at the ends removed). A line that is a percentage has the percent after the name in brackets: "Early payment (5%)", "Rush order (7.5%)". A line that is a fixed amount has no brackets: "After-hours delivery" |
+| `invoice-paper-modifier-amount` | What it comes to, in the amount column. A discount is a minus figure written with a plain hyphen: "-$1.80". A surcharge is "$2.50". (The boxes on the screen, section 5.2k, write the real minus U+2212; the paper writes a plain hyphen, so a test must match each one by its own character) |
+
+The row has an empty quantity and an empty unit price. **A line that comes to $0.00 is not drawn** (a fixed $0.00, or a percentage that rounds to $0.00 on a small order); it is still on the order and still shown in its box on the screen. An order with nothing to draw looks exactly as it did before (no extra row). `invoice-paper-total` is the invoice's total: the sum of every order's items less its discounts plus its surcharges, the same figure as `invoice-total` on the screen, for a draft (lines typed but not issued), an issued and a paid invoice. On Edit invoice the paper shows the lines as they are typed and the total follows them (it did not before 2026-12-25 (a)); while the discounts of an order are above its items (the screen says so and Issue waits) the paper shows that order at its items with no discount rows, so its rows and its total agree.
+
+**A printed delivery order shows no trace.** The delivery order's paper, its sheet and its PDF have no row, no price, no word "discount" or "surcharge" and no mark, whatever its invoice carries, before and after Issue. A version that changed only these lines never marks the order "edited after printing".
+
+**History.** An order's History (`order-history`) gets, for a version that added, changed or took off lines, its ordinary event "Changed (version n)" (`-headline`) with **one `-detail` for each line**, after the details of any changed item lines, in this plain style (exactly; `<name>` is the line's name):
+
+- "Discount added: <name>, $5.00" (a fixed amount) or "Discount added: <name>, 7.5%" (a percentage; written as people read it: 5%, 7.5%, 0.25%)
+- "Discount changed: <name>, $2.00 to $3.50" or "Surcharge changed: <name>, 5% to 8%" (the same name and kind, a different amount or percentage)
+- "Discount removed: <name>" and "Surcharge removed: <name>"
+- "Surcharge added: <name>, $12.00"
+
+A line whose name changed is a removal and an addition. A change of an amount to a percentage reads "Discount changed: <name>, $5.00 to 5%". The invoice's own History (`invoice-history`) is unchanged.
+
+**Seeds (the seven-year UAT world only; `--seed uat`).** Three invoices of the newest months carry them, and the legacy world has none. (1) The newest **draft invoice with at least three orders**: lines typed but not issued (the manager's working copy of that draft; no new version of any order yet). On its orders in turn: "Early payment" 5% off; "Regular customer" $5.00 off and "After-hours delivery" $12.00 on; no lines; and, when it has a fourth, "Goodwill" $0.00 off and "Rush order" 7.5% on. (2) The newest **issued, unpaid invoice**: its first order carries "Anniversary" 10% off and "Weekend delivery" 5% on. (3) The newest **paid invoice with at least two orders**: its first carries "Volume" 2.5% off and "Special packaging" $8.50 on, and its second a "Goodwill" discount of $0.00 (which the paper leaves out). For (2) and (3) the lines are an order version, so those orders' Histories each hold a "Changed (version 2)" with the lines above, and the invoice's total is the figure the paper shows. A fixed discount that is more than a small order's items is replaced by 1% in the plan so the world never holds a set the app would refuse. Nothing is added to the small fixed world.
+
+**Existing selectors:** none removed or renamed.
 
 ### 5.3 Invoices list, review and the paper view
 
@@ -1154,6 +1183,7 @@ a real one. Contract tests must not assert on key-derived text from a real key.
 
 ## Changelog
 
+- **2026-12-25 (a) (DO discounts and surcharges: the lines on the invoice paper and the PDF, the History sentences, and UAT invoices that carry them; additive ids, no existing id or word changed; paired Playwright branch `feat/do-discounts-and-surcharges-paper-history-seed`):** New ids, all in 5.2l: `invoice-paper-modifier` (with `data-kind` `discount` or `surcharge`), `invoice-paper-modifier-label` ("Early payment (5%)" for a percentage, the plain name for a fixed amount) and `invoice-paper-modifier-amount` ("-$1.80" for a discount with a plain hyphen, "$2.50" for a surcharge). Changed behaviour: the paper's rows and `invoice-paper-total` now include an order's discounts and surcharges (items, less discounts, plus surcharges), so they agree with `invoice-total`; a line that comes to $0.00 is left off the paper; the paper of Edit invoice now follows the typed lines in its total. New History details on an order's "Changed (version n)": "Discount added: <name>, $5.00", "Surcharge changed: <name>, 5% to 8%", "Discount removed: <name>" and the other three of the same shape. A printed delivery order still shows no trace. The UAT world (not the legacy world, not the small fixed world) has three invoices that carry them (a draft with lines typed, an issued one and a paid one with a $0.00 line); a world made before this change needs a fresh seed to have them.
 - **2026-12-19 (a) (the testing pyramid is Accepted; documentation only):** `testing-pyramid.md` is Accepted by the owner. The rules are unchanged. This repository keeps a copy of it next to this file (`docs/contract/testing-pyramid.md`) and points to it from its strategy file.
 - **2026-12-16 (a) (the testing pyramid; documentation only, no id, word or behaviour changed):** New file `testing-pyramid.md`: a behaviour is proved at the lowest layer that can show it; a browser test shows the wiring once; a defect found at a high layer gets its regression test at the lowest layer; the browser tiers should fall in number as they rise; a jump in suite time or failures is investigated from the bottom. It records the shape on that day (9 / 80 / 39 / 145 browser tests in smoke, sanity, integration and e2e) and asks this repository to review the 52 invoice-modifier tests against rule 1.
 - **2026-12-14 (a) (DO discounts and surcharges: the + and − boxes on a draft invoice and on Edit invoice; additive ids, no existing id or word changed; paired Playwright branch `feat/do-discounts-and-surcharges-invoice-review-ui`):** New ids, all described in 5.2k: `invoice-modifiers`, `invoice-modifier-order`, `invoice-modifier-saved`, `invoice-order-modifier`, and for both prefixes `invoice-modifier` and `invoice-edit-modifier`: `-section`, `-row`, `-kind-<i>`, `-name-<i>`, `-mode-<i>`, `-value-<i>`, `-amount-<i>`, `-remove-<i>`, `-add-discount`, `-add-surcharge`, `-none`, `-full`, `-problem`, `-items`, `-total`. New words: "Discounts and surcharges", "+ Add a discount", "+ Add a surcharge", "Amount ($)", "Percent (%)", the problem sentences and the two lines of `invoice-modifier-saved` (all in 5.2k). Changed behaviour: the invoice and order totals include the lines; `invoice-issue` is disabled with `invoice-issue-blocked` while a line has a problem; an edit that changes only these lines is a change. Unchanged until a later change: the paper and PDF, the History wording, the UAT seed. A printed delivery order shows nothing of them.
