@@ -75,6 +75,14 @@ export class CheckElement implements Check {
         make(`has ${name} as expected on no match`, async (locator, message) => {
           await expect.poll(async () => !(await attributeOnEvery(locator, name)).some((found) => found === value), { message }).toBe(true);
         }),
+      /** Every match is read in page order, and the attribute of each is exactly this list (as many matches as values). */
+      haveAttributes: (name: string, values: string[]): CheckElement =>
+        make(`has ${name} as expected on each match, in this order`, async (locator, message) => {
+          await expect.poll(async () => {
+            const found = await attributeOnEvery(locator, name);
+            return found.length === values.length && found.every((value, n) => value === values[n]);
+          }, { message }).toBe(true);
+        }),
       /** The first match's words do not match the pattern, counting how often it occurs rather than quoting it. */
       doesNotShow: (pattern: RegExp): CheckElement =>
         make('does not show the words refused', (locator, message) => expect(locator.first(), message).not.toContainText(pattern)),

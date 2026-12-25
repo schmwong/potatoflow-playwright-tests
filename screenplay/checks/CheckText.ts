@@ -48,6 +48,27 @@ export class CheckText implements Check {
             return places.every((place, n) => place >= 0 && (n === 0 || place > (places[n - 1] ?? -1)));
           }, { message }).toBe(true);
         }),
+      /**
+       * Every match is read in page order, and the list is exactly these words: as many matches, each match's words (spaces at
+       * the ends removed) the same as the word at its place, or fitting the pattern given at its place. A failure says that the
+       * list differs, never what the page said.
+       */
+      areExactly: (words: (string | RegExp)[]): CheckText =>
+        make('lists exactly the words expected, in this order', async (locator, _actor, message) => {
+          await expect.poll(async () => {
+            const all = (await locator.allInnerTexts()).map((text) => text.trim());
+            return all.length === words.length && all.every((text, n) => (words[n] instanceof RegExp ? (words[n] as RegExp).test(text) : text === words[n]));
+          }, { message }).toBe(true);
+        }),
+      /** The list holds exactly these words and no others, in any order (each match's words, spaces at the ends removed). */
+      areTheseInAnyOrder: (words: string[]): CheckText =>
+        make('lists exactly the words expected, in any order', async (locator, _actor, message) => {
+          await expect.poll(async () => {
+            const all = (await locator.allInnerTexts()).map((text) => text.trim()).sort();
+            const wanted = [...words].sort();
+            return all.length === wanted.length && all.every((text, n) => text === wanted[n]);
+          }, { message }).toBe(true);
+        }),
       /** The words of the first match are exactly what the actor noted under the key. */
       isTheNoted: (key: string): CheckText =>
         make('is as noted', async (locator, actor, message) => {

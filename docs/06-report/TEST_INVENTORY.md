@@ -1,6 +1,8 @@
 # Test inventory
 
-**Last updated:** 2026-12-23  **Tests listed:** 393 (smoke 10, sanity 122, integration 141, e2e 120) and 19 unit specs.
+**Last updated:** 2026-12-25  **Tests listed:** 405 (smoke 10, sanity 122, integration 141, e2e 132) and 19 unit specs.
+
+**Since the gate:** 12 end-to-end tests were added on 2026-12-25 for contract 2026-12-25 (a) (see the history); the counts below are the gate's, before them.
 
 **Last full run (the gate):** 2026-12-23, through the harness with one worker against the paired application branch `feat/do-discounts-and-surcharges-invoice-review-ui`,
 contract 2026-12-19 (a): 377 passed, 3 failed, 13 skipped (393 tests), **55.2 minutes**. The 3 failures are the last three tests of the customer-lock sanity spec, each a
@@ -74,6 +76,9 @@ Browser smoke: 5 fresh-browser tests and 4 signed-in tests.
 | Refusals of discounts and surcharges (wording, the ten-line cap, a disabled Issue) | `004_e2e/invoice-modifiers` | 5 | yes (manager) |
 | Discounts and surcharges on Edit invoice | `004_e2e/invoice-modifiers` | 7 | yes (manager) |
 | Discounts and surcharges on a phone, and by role | `004_e2e/invoice-modifiers` | 8 | yes (manager, viewer, account admin) |
+| Discounts and surcharges on the invoice paper, the phone print page and the printed delivery order | `004_e2e/invoice-modifiers` | 6 | yes (manager, account admin) |
+| Discounts and surcharges in an order's History | `004_e2e/invoice-modifiers` | 3 | yes (manager) |
+| Discounts and surcharges on the seven-year world's invoices (skipped on the small world) | `004_e2e/invoice-modifiers` | 3 | yes (manager; seven-year world only) |
 
 Each sanity module has its `TEST_COVERAGE_PLAN.md` and `TEST_IMPLEMENTATION.md`.
 
@@ -99,3 +104,4 @@ Each sanity module has its `TEST_COVERAGE_PLAN.md` and `TEST_IMPLEMENTATION.md`.
 | 2026-12-15 | 394 | 11 | 13 | 418 | The same 52 tests, after the application's fix for the first press of **Submit order**: none of those failures remained; 4 older tests timed out late in the run and 7 more failed with `ADMIN_EXISTS` after them; 1.3 hours. |
 | 2026-12-19 | 158 | 1 | 5 | 164 | Stage 1 (not a full run): the invoice-modifier tests right-sized from 52 to 27 against the testing pyramid, order-to-invoice, rebill-draft, snapshot-at-issue and all of `002_sanity`; 31.0 minutes. The one failure is a 30 second timeout of a customer-lock sanity test whose set-up is slower late in a run. The suite now lists 393 tests. |
 | 2026-12-23 | 377 | 3 | 13 | 393 | The gate: one worker, 55.2 minutes, host not quiet. Contract 2026-12-19 (a); the 27 right-sized invoice-modifier tests all pass. The 3 failures are 30 second timeouts of the last three customer-lock sanity tests; nothing else failed. |
+| 2026-12-25 | 39 | 0 | 0 | 39 | Not a full run: contract 2026-12-25 (a); the 12 new end-to-end tests (paper, History, seven-year world) and the 27 invoice-modifier tests all pass on the paired application build (the small world: 36 passed, 3 skipped; the seven-year world: the 3 seeded-invoice tests passed). The older specs that read a paper (`002_sanity/invoice-edit`, order-to-invoice, rebill-draft, snapshot-at-issue: 20 tests) also pass. |
