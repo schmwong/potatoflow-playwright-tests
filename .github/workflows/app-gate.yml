@@ -110,13 +110,42 @@ jobs:
           } > "$RUNNER_TEMP/install.log" 2>&1 || { echo "install failed"; exit 1; }
           echo "installed"
 
+      - name: Resolve the application repository
+        id: app-repo
+        shell: bash
+        env:
+          APP_REPO: ${{ secrets.APP_REPO }}
+          THIS_OWNER: ${{ github.repository_owner }}
+        run: |
+          # The token action takes the owner and the repository name apart and logs them, so each part is
+          # masked here first: the name of the application repository must not reach this public log.
+          [[ "$APP_REPO" =~ ^([A-Za-z0-9-]{1,39})/([A-Za-z0-9._-]{4,100})$ ]] || { echo "APP_REPO is not set or is not owner/name"; exit 1; }
+          owner="${BASH_REMATCH[1]}"
+          name="${BASH_REMATCH[2]}"
+          echo "::add-mask::$name"
+          [ "$owner" = "$THIS_OWNER" ] || echo "::add-mask::$owner"
+          { echo "owner=$owner"; echo "name=$name"; } >> "$GITHUB_OUTPUT"
+          echo "application repository resolved"
+
+      # A short-lived token (about an hour) for one repository with Actions: read only. It is revoked when the
+      # job ends and is given to no step except the next one.
+      - name: Create the app token
+        id: app-token
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.APP_CLIENT_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          owner: ${{ steps.app-repo.outputs.owner }}
+          repositories: ${{ steps.app-repo.outputs.name }}
+          permission-actions: read
+
       - name: Fetch the package
         shell: bash
         env:
-          GH_TOKEN: ${{ secrets.APP_REPO_TOKEN }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
           APP_REPO: ${{ secrets.APP_REPO }}
         run: |
-          if [ -z "$GH_TOKEN" ] || [ -z "$APP_REPO" ]; then echo "the package secrets are not set"; exit 1; fi
+          if [ -z "$GH_TOKEN" ] || [ -z "$APP_REPO" ]; then echo "the app token or the repository is not set"; exit 1; fi
           rm -rf "$RUNNER_TEMP/package"
           mkdir -p "$RUNNER_TEMP/package"
           gh run download "$APP_RUN_ID" --repo "$APP_REPO" --name e2e-package --dir "$RUNNER_TEMP/package" \
