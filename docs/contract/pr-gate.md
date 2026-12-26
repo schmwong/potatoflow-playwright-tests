@@ -17,7 +17,7 @@ an application pull request asks for the gate -> the application repository's ga
     4. classifies the exit code of the tests, prints one notice line with the result and one line of counts, and ends so that the run's conclusion agrees with the result
 ```
 
-The workflow always runs from this repository's default branch, so an app pull request cannot change the tests that gate it.
+The workflow always runs from this repository's default branch, so an app pull request cannot change the tests that gate it. The environment that holds its credentials (below) accepts runs from `main` only, so a dispatch of another branch's copy of the workflow cannot read them.
 
 **Poll-only.** This repository never writes to the application repository: it holds no token that can post a status or change anything there. Its only credential for the gate is a short-lived read-only token, made at run time by a GitHub App and used to download the package (see `docs/07-ci/cross-repo-auth.md`). The application repository's pipeline finds the run by its title and reads the result.
 
@@ -36,6 +36,7 @@ Declare exactly these inputs; the dispatch is refused if it sends one that is no
 
 | Need | Detail |
 |---|---|
+| Environment `e2e-gate` | The job runs in this GitHub environment, restricted to the `main` branch, and the three values below are held in it |
 | Variable `APP_CLIENT_ID` and secret `APP_PRIVATE_KEY` | The client ID and private key of a GitHub App that is installed on the application repository only. The workflow makes a token of about an hour from them, for that one repository with **Actions: read** only, and uses it only in `Fetch the package`. Never printed |
 | Secret `APP_REPO` | The application repository's `owner/name`. It is a secret only so that the name is not written in this public repository; the workflow masks it before use |
 | The package | An artifact named `e2e-package` on the build run `run_id`. Its zip unpacks straight into an empty folder, and that folder is the package root (it holds a `package.json`). The package has no `scripts` and no `node_modules`, so `npm run e2e:serve` does not work in it; it is verified and started with its own two commands (below). Nothing is installed or built on this side |
@@ -52,7 +53,7 @@ The steps of the run are named exactly `Fetch the package`, `Verify the package`
 | `0` | `success` |
 | `1` (a failing test, or no test found) | `failure` |
 | Any other code: `2` (the server did not start), `127` (the test command could not start), or anything else | `error` |
-| `Run the tests` did not run (the inputs, the checkout, the install, the app token, `Fetch the package` or `Verify the package` failed), or the run was cancelled or timed out | `error` |
+| `Run the tests` did not run (the inputs, the checkout, the install, the app token, `Fetch the package` or `Verify the package` failed), or the run was cancelled, timed out, or was refused because it was not started from `main` | `error` |
 
 `error` means the run itself broke, for example a failed download or a server that did not start, not a failing test.
 
