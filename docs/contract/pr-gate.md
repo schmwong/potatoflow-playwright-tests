@@ -1,6 +1,6 @@
 # The pull-request gate: inputs and the result it gives
 
-Status: **Accepted (owner, 2026-12-25) for the flow below; the `app-gate` workflow is in `.github/workflows/app-gate.yml` (contract 2026-12-25 (d) and (e)).** It can run once the application repository can build the light test package and the two repository secrets named below are set.
+Status: **Accepted (owner, 2026-12-25) for the flow below; the `app-gate` workflow is in `.github/workflows/app-gate.yml` (contract 2026-12-25 (d) and (e)).** It can run once the application repository can build the light test package and the repository variable and secrets named below are set.
 
 ## Flow
 
@@ -12,14 +12,14 @@ an application pull request asks for the gate -> the application repository's ga
     4. polls the `app-gate` run until it is finished, reads its result, and posts the final `playwright/e2e` status itself
 -> `app-gate` (this repository, `workflow_dispatch` only, standard public `ubuntu-latest` runner)
     1. chooses the tests: the Playwright branch with the same name as the app branch if it exists, otherwise main
-    2. fetches the light test package of the given application build run, an artifact named `e2e-package` (read-only token; never committed, never uploaded as an artifact, never printed), and unpacks it into an empty folder
+    2. fetches the light test package of the given application build run, an artifact named `e2e-package` (a short-lived read-only token; never committed, never uploaded as an artifact, never printed), and unpacks it into an empty folder
     3. verifies the package, then starts a fresh isolated test server from it (the same run as `e2e-contract.md` section 1, started with the package's own launcher) and runs the **PR tiers**: the smoke tier and the specs that the matched Playwright branch adds or changes (sanity, integration and e2e); the full suite is not part of the PR gate
     4. classifies the exit code of the tests, prints one notice line with the result and one line of counts, and ends so that the run's conclusion agrees with the result
 ```
 
 The workflow always runs from this repository's default branch, so an app pull request cannot change the tests that gate it.
 
-**Poll-only.** This repository never writes to the application repository: it holds no token that can post a status or change anything there. The only secret it holds for the gate is a read-only one, used to download the package. The application repository's pipeline finds the run by its title and reads the result.
+**Poll-only.** This repository never writes to the application repository: it holds no token that can post a status or change anything there. Its only credential for the gate is a short-lived read-only token, made at run time by a GitHub App and used to download the package (see `docs/07-ci/cross-repo-auth.md`). The application repository's pipeline finds the run by its title and reads the result.
 
 ## Inputs of `app-gate`
 
@@ -36,8 +36,8 @@ Declare exactly these inputs; the dispatch is refused if it sends one that is no
 
 | Need | Detail |
 |---|---|
-| Secret `APP_REPO_TOKEN` | Read-only access to the application repository's build runs, used only by the download step. Never printed |
-| Secret `APP_REPO` | The application repository's `owner/name`. It is a secret only so that the name is not written in this public repository |
+| Variable `APP_CLIENT_ID` and secret `APP_PRIVATE_KEY` | The client ID and private key of a GitHub App that is installed on the application repository only. The workflow makes a token of about an hour from them, for that one repository with **Actions: read** only, and uses it only in `Fetch the package`. Never printed |
+| Secret `APP_REPO` | The application repository's `owner/name`. It is a secret only so that the name is not written in this public repository; the workflow masks it before use |
 | The package | An artifact named `e2e-package` on the build run `run_id`. Its zip unpacks straight into an empty folder, and that folder is the package root (it holds a `package.json`). The package has no `scripts` and no `node_modules`, so `npm run e2e:serve` does not work in it; it is verified and started with its own two commands (below). Nothing is installed or built on this side |
 | Package commands | From the package root: `node dev-scripts/e2e/package.ts --verify .` first, then `node dev-scripts/e2e/run.ts -- <test command>`, which starts the run, runs the command with the variables of `e2e-contract.md` section 3 set, and stops the run |
 | Runner | `ubuntu-latest` only. Node 24 on the runner (the application's version); the tests themselves need Node 20 or newer |
@@ -52,7 +52,7 @@ The steps of the run are named exactly `Fetch the package`, `Verify the package`
 | `0` | `success` |
 | `1` (a failing test, or no test found) | `failure` |
 | Any other code: `2` (the server did not start), `127` (the test command could not start), or anything else | `error` |
-| `Run the tests` did not run (the inputs, the checkout, the install, `Fetch the package` or `Verify the package` failed), or the run was cancelled or timed out | `error` |
+| `Run the tests` did not run (the inputs, the checkout, the install, the app token, `Fetch the package` or `Verify the package` failed), or the run was cancelled or timed out | `error` |
 
 `error` means the run itself broke, for example a failed download or a server that did not start, not a failing test.
 
