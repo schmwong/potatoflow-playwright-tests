@@ -1,6 +1,6 @@
 # The pull-request gate: inputs and the result it gives
 
-Status: **Accepted (owner, 2026-12-25) for the flow below; the `app-gate` workflow is in `.github/workflows/app-gate.yml` (contract 2026-12-25 (d)).** It can run once the application repository can build the light test package and the two repository secrets named below are set.
+Status: **Accepted (owner, 2026-12-25) for the flow below; the `app-gate` workflow is in `.github/workflows/app-gate.yml` (contract 2026-12-25 (d) and (e)).** It can run once the application repository can build the light test package and the two repository secrets named below are set.
 
 ## Flow
 
@@ -12,9 +12,9 @@ an application pull request asks for the gate -> the application repository's ga
     4. polls the `app-gate` run until it is finished, reads its result, and posts the final `playwright/e2e` status itself
 -> `app-gate` (this repository, `workflow_dispatch` only, standard public `ubuntu-latest` runner)
     1. chooses the tests: the Playwright branch with the same name as the app branch if it exists, otherwise main
-    2. downloads the light test package of the given application build run (read-only token; never committed, never uploaded as an artifact, never printed)
-    3. starts a fresh isolated test server from it, the run of `e2e-contract.md` section 1, and runs the **PR tiers**: the smoke tier and the specs that the matched Playwright branch adds or changes (sanity, integration and e2e); the full suite is not part of the PR gate
-    4. ends with a pass or a fail and one line of counts in its log
+    2. fetches the light test package of the given application build run, an artifact named `e2e-package` (read-only token; never committed, never uploaded as an artifact, never printed), and unpacks it into an empty folder
+    3. verifies the package, then starts a fresh isolated test server from it (the same run as `e2e-contract.md` section 1, started with the package's own launcher) and runs the **PR tiers**: the smoke tier and the specs that the matched Playwright branch adds or changes (sanity, integration and e2e); the full suite is not part of the PR gate
+    4. classifies the exit code of the tests, prints one notice line with the result and one line of counts, and ends so that the run's conclusion agrees with the result
 ```
 
 The workflow always runs from this repository's default branch, so an app pull request cannot change the tests that gate it.
@@ -27,7 +27,7 @@ Declare exactly these inputs; the dispatch is refused if it sends one that is no
 
 | Input | Meaning |
 |---|---|
-| `gate_id` | One id for this gate run, made by the application pipeline (letters, digits, `.`, `_`, `-`; at most 64). It is the run's title, `gate <gate_id>`, and how the pipeline finds the run again |
+| `gate_id` | One id for this gate run, made by the application pipeline (letters, digits and `-`; at most 64). It is the run's title, `gate <gate_id>`, and how the pipeline finds the run again |
 | `branch` | The app branch name, used to choose the test branch |
 | `sha` | The app commit the gate is for, a label only: this repository does nothing with it |
 | `run_id` | The application build run that made the light test package (digits) |
@@ -38,21 +38,27 @@ Declare exactly these inputs; the dispatch is refused if it sends one that is no
 |---|---|
 | Secret `APP_REPO_TOKEN` | Read-only access to the application repository's build runs, used only by the download step. Never printed |
 | Secret `APP_REPO` | The application repository's `owner/name`. It is a secret only so that the name is not written in this public repository |
-| The package | An artifact named `test-package` on the build run `run_id`. Its root answers to the run command of `e2e-contract.md` section 1 (`npm run e2e:serve -- <test command>`) with no `npm ci` or build step on this side: the package is installed and built when it is made |
+| The package | An artifact named `e2e-package` on the build run `run_id`. Its zip unpacks straight into an empty folder, and that folder is the package root (it holds a `package.json`). The package has no `scripts` and no `node_modules`, so `npm run e2e:serve` does not work in it; it is verified and started with its own two commands (below). Nothing is installed or built on this side |
+| Package commands | From the package root: `node dev-scripts/e2e/package.ts --verify .` first, then `node dev-scripts/e2e/run.ts -- <test command>`, which starts the run, runs the command with the variables of `e2e-contract.md` section 3 set, and stops the run |
 | Runner | `ubuntu-latest` only. Node 24 on the runner (the application's version); the tests themselves need Node 20 or newer |
 | Settings | Workflow permissions stay `read`; full-length commit SHAs are required for every action the workflow uses (`sha_pinning_required`) |
 
 ## The result
 
-The application pipeline reads the outcome of the finished run, and its counts line:
+The steps of the run are named exactly `Fetch the package`, `Verify the package`, `Run the tests` and `Classify`. `Run the tests` does not decide the result: it records the exit code of `dev-scripts/e2e/run.ts` and carries on (`continue-on-error`), and `Classify` decides.
 
-| Run | Result it posts as `playwright/e2e` |
+| Exit code of the tests | Result |
 |---|---|
-| Succeeded | `success` |
-| The step `Run the tests` failed | `failure` |
-| Any other step failed, the run was cancelled or timed out, or no run with the `gate_id` appeared | `error`. `error` means the run itself broke, for example a failed download or a server that did not start, not a failing test |
+| `0` | `success` |
+| `1` (a failing test, or no test found) | `failure` |
+| Any other code: `2` (the server did not start), `127` (the test command could not start), or anything else | `error` |
+| `Run the tests` did not run (the inputs, the checkout, the install, `Fetch the package` or `Verify the package` failed), or the run was cancelled or timed out | `error` |
 
-The counts are one line at the end of the run's log: `gate counts: passed=<n> failed=<n> skipped=<n> flaky=<n>` (zeros when the run did not get as far as running tests). Status description: counts only, for example `42 passed, 0 failed`. Never test names that quote app internals, never response bodies, never server output. Target link: none. All other output of the tests, the server and the downloads is written to files on the runner and never printed; no trace, video, screenshot, report or package is uploaded.
+`error` means the run itself broke, for example a failed download or a server that did not start, not a failing test.
+
+`Classify` prints one notice line, `gate result: success`, `gate result: failure` or `gate result: error`, and fails unless the result is `success`, so the run's conclusion agrees with it: only a successful run is `success`. The application pipeline posts `playwright/e2e` from the notice line; a finished run without one (cancelled or timed out), or no run with the `gate_id` at all, is `error`.
+
+The counts are one more line at the end of the run's log: `gate counts: passed=<n> failed=<n> skipped=<n> flaky=<n>` (zeros when the run did not get as far as running tests). Status description: counts only, for example `42 passed, 0 failed`. Never test names that quote app internals, never response bodies, never server output. Target link: none. All other output of the tests, the server and the downloads is written to files on the runner and never printed; no trace, video, screenshot, report or package is uploaded.
 
 On GitHub Free the status is **advisory**: nothing blocks the merge button.
 

@@ -3,7 +3,8 @@
 #
 # - Starts only on workflow_dispatch (no pull request trigger of any kind), from the default branch.
 # - Poll-only: it writes nothing to the application repository. The application pipeline finds this run by
-#   its title (`gate <gate_id>`), waits for it and reads the outcome and the counts line.
+#   its title (`gate <gate_id>`), waits for it and reads the result (a notice line `gate result: ...`; the
+#   run's conclusion agrees with it) and the counts line.
 # - Every input arrives through env: and is checked before use; no input is put into a script text.
 # - Output of installs, the server and the tests goes to files and is never printed. Only counts are.
 name: app-gate
@@ -13,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       gate_id:
-        description: One id for this gate run, made by the caller (letters, digits, dot, underscore, dash)
+        description: One id for this gate run, made by the caller (letters, digits and dashes)
         required: true
         type: string
       branch:
@@ -45,7 +46,7 @@ jobs:
       - name: Check the inputs
         shell: bash
         run: |
-          [[ "$GATE_ID" =~ ^[A-Za-z0-9._-]{1,64}$ ]] || { echo "gate_id is not valid"; exit 1; }
+          [[ "$GATE_ID" =~ ^[A-Za-z0-9-]{1,64}$ ]] || { echo "gate_id is not valid"; exit 1; }
           [[ "$APP_RUN_ID" =~ ^[0-9]{1,20}$ ]] || { echo "run_id is not valid"; exit 1; }
           [[ "$APP_SHA" =~ ^[0-9a-f]{7,64}$ ]] || { echo "sha is not valid"; exit 1; }
           if [[ ! "$APP_BRANCH" =~ ^[A-Za-z0-9._/-]{1,100}$ || "$APP_BRANCH" == -* || "$APP_BRANCH" == *..* ]]; then
@@ -109,46 +110,73 @@ jobs:
           } > "$RUNNER_TEMP/install.log" 2>&1 || { echo "install failed"; exit 1; }
           echo "installed"
 
-      - name: Download the light test package
+      - name: Fetch the package
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.APP_REPO_TOKEN }}
           APP_REPO: ${{ secrets.APP_REPO }}
         run: |
           if [ -z "$GH_TOKEN" ] || [ -z "$APP_REPO" ]; then echo "the package secrets are not set"; exit 1; fi
-          gh run download "$APP_RUN_ID" --repo "$APP_REPO" --name test-package --dir "$RUNNER_TEMP/package" \
-            > "$RUNNER_TEMP/download.log" 2>&1 || { echo "package download failed"; exit 1; }
-          echo "package downloaded"
+          rm -rf "$RUNNER_TEMP/package"
+          mkdir -p "$RUNNER_TEMP/package"
+          gh run download "$APP_RUN_ID" --repo "$APP_REPO" --name e2e-package --dir "$RUNNER_TEMP/package" \
+            > "$RUNNER_TEMP/fetch.log" 2>&1 || { echo "package download failed"; exit 1; }
+          # The archive unpacks straight into the empty folder: its root is the package root.
+          [ -f "$RUNNER_TEMP/package/package.json" ] || { echo "the package has no root"; exit 1; }
+          echo "package fetched"
 
+      - name: Verify the package
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/package"
+          node dev-scripts/e2e/package.ts --verify . > "$RUNNER_TEMP/verify.log" 2>&1 \
+            || { echo "package verification failed"; exit 1; }
+          echo "package verified"
+
+      # continue-on-error: this step can fail for a test failure or because the run itself broke. Its exit code
+      # is recorded and the step after it decides the result.
       - name: Run the tests
+        id: run
+        continue-on-error: true
         shell: bash
         run: |
           targets=(tests/001_smoke)
           while IFS= read -r spec; do
             [ -n "$spec" ] && targets+=("$spec")
           done < "$RUNNER_TEMP/specs.txt"
-          rm -f "$RUNNER_TEMP/report.json" "$RUNNER_TEMP/run-broke"
+          rm -f "$RUNNER_TEMP/report.json"
           set +e
           (
             cd "$RUNNER_TEMP/package" \
               && PLAYWRIGHT_JSON_OUTPUT_NAME="$RUNNER_TEMP/report.json" \
-                 npm run e2e:serve -- npm --prefix "$GITHUB_WORKSPACE" test -- \
+                 node dev-scripts/e2e/run.ts -- npm --prefix "$GITHUB_WORKSPACE" test -- \
                  --workers=1 --retries=0 --reporter=json "${targets[@]}"
           ) > "$RUNNER_TEMP/run.log" 2> "$RUNNER_TEMP/run.err"
           rc=$?
           set -e
-          if [ "$rc" -eq 0 ]; then echo "tests passed"; exit 0; fi
-          failed=$(node "$RUNNER_TEMP/gate-counts.mjs" "$RUNNER_TEMP/report.json" | grep -oE 'failed=[0-9]+' | cut -d= -f2)
-          if [ "${failed:-0}" -gt 0 ]; then echo "tests failed"; exit 1; fi
-          # No failing test: the run itself broke (no server, no package that starts, no report).
-          touch "$RUNNER_TEMP/run-broke"
-          echo "the run did not complete"
+          echo "code=$rc" >> "$GITHUB_OUTPUT"
+          echo "tests finished with exit code $rc"
+          exit "$rc"
 
-      - name: Check that the run completed
+      # 0 is success; 1 is failure (a failing test, or no test found); anything else, or a skipped
+      # `Run the tests` step, is error (2 the server did not start, 127 the command could not start, ...).
+      # The step fails unless the result is success, so the run's conclusion agrees with the notice line.
+      - name: Classify
+        if: always()
         shell: bash
+        env:
+          RUN_OUTCOME: ${{ steps.run.outcome }}
+          RUN_CODE: ${{ steps.run.outputs.code }}
         run: |
-          if [ -f "$RUNNER_TEMP/run-broke" ]; then echo "error: the run itself broke"; exit 1; fi
-          echo "the run completed"
+          result=error
+          if [ "$RUN_OUTCOME" != skipped ]; then
+            case "$RUN_CODE" in
+              0) result=success ;;
+              1) result=failure ;;
+            esac
+          fi
+          echo "::notice title=gate::gate result: $result"
+          [ "$result" = success ] || exit 1
 
       - name: Report the counts
         if: always()
