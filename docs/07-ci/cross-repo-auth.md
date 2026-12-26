@@ -8,6 +8,7 @@ The `app-gate` workflow reads one thing from the private application repository:
 |---|---|
 | Action | `actions/create-github-app-token`, pinned by its full commit SHA in `.github/workflows/app-gate.yml` |
 | Token | About one hour, for the one application repository, **Actions: read** only (`permission-actions: read`). It is revoked when the job ends and is only in the env of `Fetch the package`, never of `Run the tests` |
+| Environment `e2e-gate` | The job runs in it and the three values below are held in it. It accepts runs from `main` only, so a dispatch of another branch's copy of the workflow is refused before any step runs and cannot read them |
 | Variable `APP_CLIENT_ID` | The app's client ID (not a secret) |
 | Secret `APP_PRIVATE_KEY` | The app's private key. The repository owner is a user account, so the keyless OIDC mode of the action is not available and one key is kept |
 | Secret `APP_REPO` | `owner/name` of the application repository, unchanged. The workflow masks both parts before the action logs them, so the name never reaches a public log |

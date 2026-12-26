@@ -36,6 +36,9 @@ permissions:
 jobs:
   gate:
     runs-on: ubuntu-latest
+    # The credentials of the gate are held in this environment, which only `main` may use: a dispatch of another
+    # branch's copy of this file does not get them (its job is refused before any step runs).
+    environment: e2e-gate
     timeout-minutes: 30
     env:
       GATE_ID: ${{ inputs.gate_id }}
