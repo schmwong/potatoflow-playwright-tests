@@ -39,7 +39,7 @@ jobs:
     # The credentials of the gate are held in this environment, which only `main` may use: a dispatch of another
     # branch's copy of this file does not get them (its job is refused before any step runs).
     environment: e2e-gate
-    timeout-minutes: 30
+    timeout-minutes: 20
     env:
       GATE_ID: ${{ inputs.gate_id }}
       APP_BRANCH: ${{ inputs.branch }}
@@ -103,6 +103,19 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
+          cache: npm
+
+      # Only the browser download is cached; the operating system libraries are installed by `--with-deps` in the
+      # install step on every run, so a cache hit never skips them. The key is exact, with no fallback key: an older
+      # browser build is never used for a newer lock file. The cache holds public files only, nothing of the
+      # application. It is restored here and saved right after the install (below), so a failing gate run still
+      # leaves the cache for the next one.
+      - name: Restore the Playwright browser cache
+        id: pw-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
 
       - name: Install the tests and the browser
         shell: bash
@@ -112,6 +125,13 @@ jobs:
             npx playwright install --with-deps chromium
           } > "$RUNNER_TEMP/install.log" 2>&1 || { echo "install failed"; exit 1; }
           echo "installed"
+
+      - name: Save the Playwright browser cache
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
 
       - name: Resolve the application repository
         id: app-repo
