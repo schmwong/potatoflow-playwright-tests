@@ -39,7 +39,7 @@ jobs:
     # The credentials of the gate are held in this environment, which only `main` may use: a dispatch of another
     # branch's copy of this file does not get them (its job is refused before any step runs).
     environment: e2e-gate
-    timeout-minutes: 30
+    timeout-minutes: 12
     env:
       GATE_ID: ${{ inputs.gate_id }}
       APP_BRANCH: ${{ inputs.branch }}
@@ -103,6 +103,17 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
+          cache: npm
+
+      # Only the browser download is cached; the operating system libraries are installed by `--with-deps` in the
+      # next step on every run, so a cache hit never skips them. The key is exact, with no fallback key: an older
+      # browser build is never used for a newer lock file. The cache holds public files only, nothing of the
+      # application, and is saved only when the job succeeds.
+      - name: Cache the Playwright browser
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
 
       - name: Install the tests and the browser
         shell: bash
