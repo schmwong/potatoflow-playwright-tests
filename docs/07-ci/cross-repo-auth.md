@@ -15,6 +15,6 @@ The `app-gate` workflow reads one thing from the private application repository:
 
 ## What is not here
 
-The setup guide itself (creating the app, installing it on the one repository, its permissions, rotating the key) is in the application repository's documentation, as its cross-repo auth guide. It is not copied here, because it names private things. That guide's change is **open and pending merge**; until it merges, ask the repository owner for the setup steps.
+The setup guide itself (creating the app, installing it on the one repository, its permissions, rotating the key) is in the application repository's documentation, as its cross-repo auth guide. It is not copied here, because it names private things. The guide is merged there. That repository is private, so it is not linked from here: ask the repository owner for the setup steps.
 
 Nothing from the application, no artifact, log or package, is stored in this repository (see `pr-gate.md` and `AGENTS.md`).
